@@ -1,0 +1,77 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { GraduationCap, Mail, Phone, MapPin, Tag, FileText, Briefcase } from 'lucide-react';
+
+const Footer: React.FC = () => {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const scrollTo = (id: string) => {
+    if (pathname !== '/') {
+      router.push('/');
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 300);
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <footer className="bg-gradient-to-b from-[#1e3a5f] to-[#162d4a] dark:from-[#0a0f1e] dark:to-[#060b17] text-white pt-14 pb-6 mt-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-10">
+
+          <div className="md:col-span-2">
+            <div className="flex items-center space-x-2 mb-4">
+              <div className="w-9 h-9 bg-gradient-to-br from-purple-400 to-[#7c3aed] rounded-xl flex items-center justify-center shadow-lg shadow-purple-900/30">
+                <GraduationCap className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xl font-bold">TestGenius</span>
+            </div>
+            <p className="text-gray-400 text-sm leading-relaxed max-w-xs">
+              A dynamic MCQ portal for students and professionals. Practice quizzes, read expert articles, and find your next career opportunity — all in one place.
+            </p>
+          </div>
+
+          <div>
+            <h4 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Explore</h4>
+            <ul className="space-y-2.5">
+              <li><Link href="/categories" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Tag className="w-3.5 h-3.5" /> Categories</Link></li>
+              <li><Link href="/blog" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><FileText className="w-3.5 h-3.5" /> Blog</Link></li>
+              <li><Link href="/jobs" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Briefcase className="w-3.5 h-3.5" /> Jobs</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
+            <ul className="space-y-2.5">
+              <li><Link href="/" className="text-gray-400 hover:text-white text-sm transition">Home</Link></li>
+              <li><button onClick={() => scrollTo('about')} className="text-gray-400 hover:text-white text-sm transition">About</button></li>
+              <li><button onClick={() => scrollTo('contact')} className="text-gray-400 hover:text-white text-sm transition">Contact</button></li>
+              {/* /login and /register live in the separate React app */}
+              <li><a href="/login" className="text-gray-400 hover:text-white text-sm transition">Login</a></li>
+              <li><a href="/register" className="text-gray-400 hover:text-white text-sm transition">Register Free</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h4>
+            <ul className="space-y-3">
+              <li className="flex items-center gap-2 text-gray-400 text-sm"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> support@testgenius.com</li>
+              <li className="flex items-center gap-2 text-gray-400 text-sm"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> +1 (555) 000-0000</li>
+              <li className="flex items-center gap-2 text-gray-400 text-sm"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available Worldwide</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-3">
+          <p className="text-gray-400 text-sm">© {new Date().getFullYear()} TestGenius. All rights reserved.</p>
+          <p className="text-gray-500 text-xs">Built for learners worldwide 🌍</p>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;

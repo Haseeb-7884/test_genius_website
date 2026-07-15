@@ -1,0 +1,156 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar } from 'lucide-react';
+import { fetchJobsListData, JobSort } from '../../lib/data';
+import { JobType } from '../../types';
+import SearchSortBar from '../../components/shared/SearchSortBar';
+
+export const metadata: Metadata = {
+  title: 'Jobs — Career Opportunities',
+  description: 'Explore open job positions across every subject TestGenius covers. Find your next career opportunity today.',
+  alternates: { canonical: '/jobs' },
+  openGraph: { title: 'Jobs | TestGenius', url: '/jobs', type: 'website' },
+};
+
+const categoryColors = [
+  'from-blue-500 to-blue-700', 'from-green-500 to-green-700',
+  'from-purple-500 to-purple-700', 'from-orange-500 to-orange-700',
+];
+
+const jobTypeBadge: Record<JobType, string> = {
+  'full-time':  'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400',
+  'part-time':  'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
+  'contract':   'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
+  'remote':     'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-400',
+  'internship': 'bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-400',
+};
+
+const sortOptions = [
+  { value: 'newest', label: 'Newest First' },
+  { value: 'featured', label: 'Featured First' },
+  { value: 'company', label: 'Company A–Z' },
+];
+
+interface Props {
+  searchParams: Promise<{ page?: string; search?: string; sort?: string }>;
+}
+
+export default async function JobsListPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const page = Math.max(0, parseInt(params.page || '0', 10) || 0);
+  const search = params.search || '';
+  const sort = (params.sort as JobSort) || 'newest';
+  const { jobs, total } = await fetchJobsListData(page, search, sort);
+  const totalPages = Math.ceil(total / 8);
+
+  // JobPosting-per-item list schema — helps these surface correctly for
+  // job-search-oriented queries and rich results.
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'TestGenius Jobs',
+    description: 'Open job positions across every subject TestGenius covers.',
+    url: 'https://testgenius.netlify.app/jobs',
+    hasPart: jobs.map((j) => ({
+      '@type': 'JobPosting',
+      title: j.title,
+      url: `https://testgenius.netlify.app/jobs/${j.slug}`,
+      datePosted: j.published_at || j.created_at,
+      hiringOrganization: { '@type': 'Organization', name: j.company },
+    })),
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <div className="relative bg-gradient-to-br from-[#1e3a5f] via-[#1e3a5f] to-emerald-800 py-16 px-4 overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-blob-2 pointer-events-none" />
+        <div className="max-w-6xl mx-auto relative text-center">
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white/10 backdrop-blur-sm text-emerald-200 rounded-full text-sm font-medium mb-4">
+            <Briefcase className="w-3.5 h-3.5" /> Career Opportunities
+          </span>
+          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">All Jobs</h1>
+          <p className="text-emerald-100">{total} open position{total !== 1 ? 's' : ''} waiting for you</p>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 py-10">
+        <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search jobs by title or company…" />
+
+        {jobs.length === 0 ? (
+          <div className="text-center py-16">
+            <Briefcase className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+            <p className="text-gray-500 dark:text-gray-400 text-lg">
+              {search ? `No jobs match "${search}".` : 'No jobs posted yet. Check back soon!'}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {jobs.map((job, i) => {
+                const color = categoryColors[i % categoryColors.length];
+                return (
+                  <Link
+                    key={job.id}
+                    href={`/jobs/${job.slug}`}
+                    className="animate-fade-up cursor-pointer group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-xl hover:shadow-emerald-900/5 transition-all hover:-translate-y-1.5 block"
+                    style={{ animationDelay: `${(i % 8) * 60}ms` }}
+                  >
+                    <div className={`h-1.5 bg-gradient-to-r ${color}`} />
+                    <div className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        {job.company_logo_url ? (
+                          <div className="relative w-11 h-11 bg-gray-50 dark:bg-black/20 rounded-xl p-1.5">
+                            <Image src={job.company_logo_url} alt={job.company} fill className="object-contain p-1.5" sizes="44px" />
+                          </div>
+                        ) : (
+                          <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center`}>
+                            <Building2 className="w-5 h-5 text-white" />
+                          </div>
+                        )}
+                        {job.is_featured && (
+                          <span className="flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-full">
+                            <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> Featured
+                          </span>
+                        )}
+                      </div>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold capitalize inline-block mb-2 ${jobTypeBadge[job.job_type]}`}>{job.job_type.replace('-', ' ')}</span>
+                      <h2 className="font-semibold text-sm text-[#1e3a5f] dark:text-white mb-1 line-clamp-2 group-hover:text-[#7c3aed] transition leading-snug">{job.title}</h2>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{job.company}</p>
+                      <div className="space-y-1 mb-3">
+                        {job.location && <p className="text-[11px] text-gray-400 flex items-center gap-1.5"><MapPin className="w-3 h-3" /> {job.location}</p>}
+                        {job.salary_range && <p className="text-[11px] text-gray-400 flex items-center gap-1.5"><DollarSign className="w-3 h-3" /> {job.salary_range}</p>}
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] pt-2.5 border-t border-gray-100 dark:border-gray-700">
+                        <span className="text-gray-400 flex items-center gap-1"><Calendar className="w-3 h-3" />{new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                        <span className="text-[#7c3aed] font-medium group-hover:underline">View →</span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="flex justify-center gap-2 mt-10">
+                {Array.from({ length: totalPages }, (_, i) => (
+                  <Link
+                    key={i}
+                    href={`/jobs?page=${i}${search ? `&search=${encodeURIComponent(search)}` : ''}${sort !== 'newest' ? `&sort=${sort}` : ''}`}
+                    className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition ${
+                      i === page ? 'bg-[#7c3aed] text-white shadow-lg shadow-purple-900/20' : 'border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
+                    }`}
+                  >
+                    {i + 1}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </>
+  );
+}
