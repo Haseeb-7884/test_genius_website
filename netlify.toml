@@ -1,0 +1,61 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  # Official Next.js runtime — this is what makes dynamic routes like
+  # /categories/[id] work correctly on direct navigation AND on refresh.
+  # Without this plugin active, Netlify may fall back to treating the app
+  # as a static export, which breaks dynamic/server-rendered routes.
+  package = "@netlify/plugin-nextjs"
+
+# Forward every route owned by the React app to its separate deployment.
+# Update the target domain once you're on your real purchased domain —
+# for now this points at your React app's current Netlify site name.
+[[redirects]]
+  from = "/admin/*"
+  to = "https://testgenius-portal.netlify.app/admin/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/enroller/*"
+  to = "https://testgenius-portal.netlify.app/enroller/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/dashboard/*"
+  to = "https://testgenius-portal.netlify.app/dashboard/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/login"
+  to = "https://testgenius-portal.netlify.app/login"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/register"
+  to = "https://testgenius-portal.netlify.app/register"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/quiz/*"
+  to = "https://testgenius-portal.netlify.app/quiz/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/results/*"
+  to = "https://testgenius-portal.netlify.app/results/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/auth/*"
+  to = "https://testgenius-portal.netlify.app/auth/:splat"
+  status = 200
+  force = true

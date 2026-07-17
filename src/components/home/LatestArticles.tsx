@@ -30,13 +30,14 @@ export default function LatestArticles({ blogs }: { blogs: BlogListItem[] }) {
                 const color = categoryColors[i % categoryColors.length];
                 return (
                   <Link key={blog.id} href={`/blog/${blog.slug}`}
-                    className="cursor-pointer group bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 block">
+                    className="animate-fade-up cursor-pointer group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-xl hover:shadow-purple-900/5 transition-all hover:-translate-y-1.5 block"
+                    style={{ animationDelay: `${i * 80}ms` }}>
                     {blog.cover_image_url ? (
-                      <div className="relative w-full h-40">
-                        <Image src={blog.cover_image_url} alt={blog.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+                      <div className="relative w-full h-44">
+                        <Image src={blog.cover_image_url} alt={blog.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, 33vw" />
                       </div>
                     ) : (
-                      <div className={`h-40 bg-gradient-to-br ${color} flex items-center justify-center`}>
+                      <div className={`h-44 bg-gradient-to-br ${color} flex items-center justify-center`}>
                         <FileText className="w-10 h-10 text-white/50" />
                       </div>
                     )}
@@ -44,9 +45,9 @@ export default function LatestArticles({ blogs }: { blogs: BlogListItem[] }) {
                       {blog.tags?.[0] && (
                         <span className="text-xs bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] px-2 py-0.5 rounded-full font-medium mb-3 inline-block">{blog.tags[0]}</span>
                       )}
-                      <h3 className="font-semibold text-[#1e3a5f] dark:text-white mb-2 line-clamp-2 group-hover:text-[#7c3aed] transition">{blog.title}</h3>
+                      <h3 className="font-semibold text-[#1e3a5f] dark:text-white mb-2 line-clamp-2 group-hover:text-[#7c3aed] transition leading-snug">{blog.title}</h3>
                       <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">{blog.excerpt}</p>
-                      <div className="flex items-center justify-between text-xs text-gray-400">
+                      <div className="flex items-center justify-between text-xs text-gray-400 pt-3 border-t border-gray-100 dark:border-gray-700">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           {new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}

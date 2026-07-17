@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ChevronRight, Brain, BookOpen, BarChart2, Zap, Trophy, Award, Clock, Users, Layers } from 'lucide-react';
+import { Layers } from 'lucide-react';
 import { fetchAllCategoriesData } from '../../lib/data';
+import SearchSortBar from '../../components/shared/SearchSortBar';
+import CategoriesGridTable from '../../components/categories/CategoriesGridTable';
 
 export const metadata: Metadata = {
   title: 'Browse All Categories',
@@ -15,14 +16,40 @@ const categoryColors = [
   'from-orange-500 to-orange-700', 'from-red-500 to-red-700', 'from-indigo-500 to-indigo-700',
   'from-pink-500 to-pink-700', 'from-teal-500 to-teal-700',
 ];
-const categoryIcons = [Brain, BookOpen, BarChart2, Zap, Trophy, Award, Clock, Users];
 
-export default async function CategoriesPage() {
+const sortOptions = [
+  { value: 'name', label: 'Name A–Z' },
+  { value: 'mcqs', label: 'Most MCQs' },
+];
+
+interface Props {
+  searchParams: Promise<{ search?: string; sort?: string }>;
+}
+
+export default async function CategoriesPage({ searchParams }: Props) {
+  const params = await searchParams;
+  const search = (params.search || '').toLowerCase().trim();
+  const sort = params.sort || 'name';
+
   const { categoryTree, poolStats } = await fetchAllCategoriesData();
   const totalMCQs = poolStats.reduce((s, c) => s + c.totalQuestions, 0);
 
   const mcqCountForCategory = (categoryId: string) =>
     poolStats.filter((s) => s.categoryId === categoryId).reduce((sum, s) => sum + s.totalQuestions, 0);
+
+  let filtered = search
+    ? categoryTree.filter((cat) => cat.name.toLowerCase().includes(search) || cat.description?.toLowerCase().includes(search))
+    : categoryTree;
+
+  filtered = [...filtered].sort((a, b) =>
+    sort === 'mcqs' ? mcqCountForCategory(b.id) - mcqCountForCategory(a.id) : a.name.localeCompare(b.name)
+  );
+
+  const rows = filtered.map((cat, i) => ({
+    cat,
+    count: mcqCountForCategory(cat.id),
+    color: categoryColors[i % categoryColors.length],
+  }));
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -31,9 +58,7 @@ export default async function CategoriesPage() {
     description: 'All quiz categories available on TestGenius.',
     url: 'https://testgenius.netlify.app/categories',
     hasPart: categoryTree.map((cat) => ({
-      '@type': 'Thing',
-      name: cat.name,
-      url: `https://testgenius.netlify.app/categories/${cat.id}`,
+      '@type': 'Thing', name: cat.name, url: `https://testgenius.netlify.app/categories/${cat.id}`,
     })),
   };
 
@@ -41,47 +66,30 @@ export default async function CategoriesPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <div className="relative bg-gradient-to-br from-[#1e3a5f] via-[#1e3a5f] to-[#5b21b6] py-16 px-4 overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-400/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-blue-400/10 rounded-full blur-3xl animate-blob-2 pointer-events-none" />
-        <div className="max-w-6xl mx-auto relative text-center">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white/10 backdrop-blur-sm text-purple-200 rounded-full text-sm font-medium mb-4">
-            <Layers className="w-3.5 h-3.5" /> All Topics
+      <div className="relative bg-gradient-to-br from-gray-50 via-white to-purple-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#1a1040] py-16 px-4 overflow-hidden border-b border-gray-100 dark:border-gray-800">
+        <div className="absolute top-10 right-10 w-72 h-72 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
+        <div className="absolute bottom-0 left-10 w-60 h-60 bg-blue-300/15 dark:bg-blue-500/10 rounded-full blur-3xl animate-blob-2 pointer-events-none" />
+        <div className="max-w-7xl mx-auto relative text-center">
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-4">
+            <Layers className="w-3.5 h-3.5" /> All Subjects
           </span>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">Browse All Categories</h1>
-          <p className="text-purple-100">{categoryTree.length} categories, {totalMCQs.toLocaleString()} MCQs and counting</p>
+          <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">Explore All Categories</h1>
+          <p className="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Browse every subject on TestGenius — practice MCQs and read expert articles for each topic</p>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-10">
-        {categoryTree.length === 0 ? (
-          <p className="text-center text-gray-500 dark:text-gray-400 py-16">No categories available yet.</p>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search categories…" />
+
+        {rows.length === 0 ? (
+          <p className="text-center text-gray-500 dark:text-gray-400 py-16">
+            {search ? `No categories match "${search}".` : 'No categories available yet.'}
+          </p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-            {categoryTree.map((cat, i) => {
-              const Icon = categoryIcons[i % categoryIcons.length];
-              const color = categoryColors[i % categoryColors.length];
-              const count = mcqCountForCategory(cat.id);
-              return (
-                <Link
-                  key={cat.id}
-                  href={`/categories/${cat.id}`}
-                  className="animate-fade-up group cursor-pointer p-5 bg-white dark:bg-[#1e293b] rounded-2xl shadow-sm hover:shadow-xl hover:shadow-purple-900/5 border border-gray-100 dark:border-gray-700 transition-all hover:-translate-y-1.5 block"
-                  style={{ animationDelay: `${(i % 8) * 60}ms` }}
-                >
-                  <div className={`w-12 h-12 bg-gradient-to-br ${color} rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
-                    <Icon className="w-6 h-6 text-white" />
-                  </div>
-                  <h2 className="font-semibold text-[#1e3a5f] dark:text-white mb-1">{cat.name}</h2>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">{cat.description || `Quizzes on ${cat.name}`}</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] px-2 py-0.5 rounded-full font-medium">{count.toLocaleString()} MCQs</span>
-                    <ChevronRight className="w-4 h-4 text-[#7c3aed] group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          <>
+            <p className="text-sm text-gray-400 mb-2">{totalMCQs.toLocaleString()} total MCQs across {rows.length} categories</p>
+            <CategoriesGridTable rows={rows} />
+          </>
         )}
       </div>
     </>

@@ -56,18 +56,18 @@ export default async function BlogListPage({ searchParams }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Gradient header band, matching the home page's visual polish */}
-      <div className="relative bg-gradient-to-br from-[#1e3a5f] via-[#1e3a5f] to-[#5b21b6] py-16 px-4 overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-400/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
-        <div className="max-w-6xl mx-auto relative text-center">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white/10 backdrop-blur-sm text-purple-200 rounded-full text-sm font-medium mb-4">
+      <div className="relative bg-gradient-to-br from-gray-50 via-white to-purple-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#1a1040] py-16 px-4 overflow-hidden border-b border-gray-100 dark:border-gray-800">
+        <div className="absolute top-10 right-10 w-72 h-72 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
+        <div className="max-w-7xl mx-auto relative text-center">
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-4">
             <Newspaper className="w-3.5 h-3.5" /> From Our Blog
           </span>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">All Articles</h1>
-          <p className="text-purple-100">{total} article{total !== 1 ? 's' : ''} to help you learn faster</p>
+          <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">All Articles</h1>
+          <p className="text-gray-600 dark:text-gray-400">{total} article{total !== 1 ? 's' : ''} to help you learn faster</p>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
         <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search articles by title or topic…" />
 
         {blogs.length === 0 ? (

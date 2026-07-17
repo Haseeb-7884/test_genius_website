@@ -65,18 +65,18 @@ export default async function JobsListPage({ searchParams }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <div className="relative bg-gradient-to-br from-[#1e3a5f] via-[#1e3a5f] to-emerald-800 py-16 px-4 overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl animate-blob-2 pointer-events-none" />
-        <div className="max-w-6xl mx-auto relative text-center">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white/10 backdrop-blur-sm text-emerald-200 rounded-full text-sm font-medium mb-4">
+      <div className="relative bg-gradient-to-br from-gray-50 via-white to-emerald-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#0a2e1f] py-16 px-4 overflow-hidden border-b border-gray-100 dark:border-gray-800">
+        <div className="absolute top-10 right-10 w-72 h-72 bg-emerald-300/20 dark:bg-emerald-500/10 rounded-full blur-3xl animate-blob-2 pointer-events-none" />
+        <div className="max-w-7xl mx-auto relative text-center">
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 rounded-full text-sm font-medium mb-4">
             <Briefcase className="w-3.5 h-3.5" /> Career Opportunities
           </span>
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">All Jobs</h1>
-          <p className="text-emerald-100">{total} open position{total !== 1 ? 's' : ''} waiting for you</p>
+          <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">All Jobs</h1>
+          <p className="text-gray-600 dark:text-gray-400">{total} open position{total !== 1 ? 's' : ''} waiting for you</p>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
         <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search jobs by title or company…" />
 
         {jobs.length === 0 ? (

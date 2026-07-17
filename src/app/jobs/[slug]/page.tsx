@@ -1,0 +1,174 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import Image from 'next/image';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, Building2, MapPin, DollarSign, Calendar, ExternalLink, Mail, Phone, MessageCircle, Brain, FileText, Star } from 'lucide-react';
+import { fetchJobBySlugData } from '../../../lib/data';
+import { JobType } from '../../../types';
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+const jobTypeBadge: Record<JobType, string> = {
+  'full-time':  'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400',
+  'part-time':  'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
+  'contract':   'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
+  'remote':     'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-400',
+  'internship': 'bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-400',
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const { job } = await fetchJobBySlugData(slug);
+  if (!job) return { title: 'Job Not Found' };
+
+  return {
+    title: `${job.title} at ${job.company}`,
+    description: job.description.replace(/<[^>]*>/g, ' ').slice(0, 155),
+    alternates: { canonical: `/jobs/${slug}` },
+    openGraph: { title: `${job.title} at ${job.company} | TestGenius Jobs`, url: `/jobs/${slug}`, type: 'website' },
+  };
+}
+
+export default async function JobDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const { job, relatedJobs, relatedBlogs, subcategoryName } = await fetchJobBySlugData(slug);
+
+  if (!job) notFound();
+
+  // JobPosting is a well-supported rich-result type — Google Jobs can
+  // surface this directly if the required fields are present.
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: job.title,
+    description: job.description,
+    datePosted: job.published_at || job.created_at,
+    employmentType: job.job_type.toUpperCase().replace('-', '_'),
+    hiringOrganization: { '@type': 'Organization', name: job.company, logo: job.company_logo_url || undefined },
+    jobLocation: job.location ? { '@type': 'Place', address: job.location } : undefined,
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <div className="max-w-6xl mx-auto px-4 py-10">
+        <Link href="/jobs" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
+          <ArrowLeft className="w-3.5 h-3.5" /> All Jobs
+        </Link>
+
+        <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] gap-10">
+          <article className="min-w-0">
+            <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 sm:p-8 mb-6">
+              <div className="flex items-start gap-4 mb-5">
+                {job.company_logo_url ? (
+                  <div className="relative w-16 h-16 bg-gray-50 dark:bg-black/20 rounded-2xl p-2 flex-shrink-0">
+                    <Image src={job.company_logo_url} alt={job.company} fill className="object-contain p-2" sizes="64px" />
+                  </div>
+                ) : (
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] flex items-center justify-center flex-shrink-0">
+                    <Building2 className="w-8 h-8 text-white" />
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  {job.is_featured && (
+                    <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-full w-fit mb-2">
+                      <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> Featured
+                    </span>
+                  )}
+                  <h1 className="text-2xl sm:text-3xl font-bold text-[#1e3a5f] dark:text-white leading-tight">{job.title}</h1>
+                  <p className="text-gray-500 dark:text-gray-400 mt-1">{job.company}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 flex-wrap mb-6">
+                <span className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize ${jobTypeBadge[job.job_type]}`}>{job.job_type.replace('-', ' ')}</span>
+                {job.location && <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>}
+                {job.salary_range && <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><DollarSign className="w-3.5 h-3.5" /> {job.salary_range}</span>}
+                <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+              </div>
+
+              <div
+                className="prose dark:prose-invert max-w-none [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6"
+                dangerouslySetInnerHTML={{ __html: job.description }}
+              />
+
+              {job.requirements && (
+                <>
+                  <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mt-6 mb-2">Requirements</h2>
+                  <div className="prose dark:prose-invert max-w-none [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6" dangerouslySetInnerHTML={{ __html: job.requirements }} />
+                </>
+              )}
+
+              <div className="flex items-center gap-3 flex-wrap pt-6 mt-6 border-t border-gray-100 dark:border-gray-700">
+                {job.apply_url && (
+                  <a href={job.apply_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition">
+                    Apply Now <ExternalLink className="w-4 h-4" />
+                  </a>
+                )}
+                {job.apply_email && (
+                  <a href={`mailto:${job.apply_email}?subject=Application for ${encodeURIComponent(job.title)}`} className="flex items-center gap-2 px-5 py-3 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-xl font-medium hover:bg-[#1e3a5f] hover:text-white transition">
+                    <Mail className="w-4 h-4" /> Email
+                  </a>
+                )}
+                {job.apply_phone && (
+                  <a href={`tel:${job.apply_phone}`} className="flex items-center gap-2 px-5 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-white/5 transition">
+                    <Phone className="w-4 h-4" /> {job.apply_phone}
+                  </a>
+                )}
+                {job.apply_whatsapp && (
+                  <a href={`https://wa.me/${job.apply_whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 bg-emerald-500 text-white rounded-xl font-medium hover:bg-emerald-600 transition">
+                    <MessageCircle className="w-4 h-4" /> WhatsApp
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+
+          <aside className="space-y-5">
+            {job.subcategory_id && subcategoryName && (
+              <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
+                <Brain className="w-6 h-6 mb-2" />
+                <h3 className="font-bold mb-1">Prepare with {subcategoryName} MCQs</h3>
+                <p className="text-sm text-purple-100 mb-4">Sharpen your skills before you apply.</p>
+                <a href={`/quiz/${job.subcategory_id}`} className="inline-block w-full text-center py-2.5 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm hover:bg-gray-100 transition">
+                  Attempt MCQs
+                </a>
+              </div>
+            )}
+
+            {relatedBlogs.length > 0 && (
+              <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
+                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><FileText className="w-4 h-4" /> Related Articles</h3>
+                <div className="space-y-3">
+                  {relatedBlogs.map((b) => (
+                    <Link key={b.id} href={`/blog/${b.slug}`} className="block group">
+                      <p className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-[#7c3aed] transition line-clamp-2">{b.title}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">{b.read_time_minutes} min read</p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {relatedJobs.length > 0 && (
+              <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
+                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><Building2 className="w-4 h-4" /> Similar Jobs</h3>
+                <div className="space-y-3">
+                  {relatedJobs.map((j) => (
+                    <Link key={j.id} href={`/jobs/${j.slug}`} className="block group">
+                      <p className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-[#7c3aed] transition line-clamp-1">{j.title}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">{j.company}</p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,12 +1,16 @@
 export interface Category {
   id: string;
   name: string;
-  description?: string;
+  description: string | null;
   parent_id?: string | null;
 }
 
 export interface CategoryWithChildren extends Category {
   children: Category[];
+}
+
+export interface SubcategoryWithStats extends Category {
+  stats: { total: number; easy: number; medium: number; hard: number };
 }
 
 export interface SubcategoryPoolStats {
