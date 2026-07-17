@@ -5,7 +5,7 @@ import { createClient } from '../lib/supabase/server';
 // — not just the static top-level pages. This is what actually helps Google
 // discover and index individual content pages, not just list pages.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://testgenius.netlify.app';
+  const baseUrl = 'https://testgeniues.netlify.app';
   const supabase = await createClient();
 
   const [categoriesResult, blogsResult, jobsResult] = await Promise.all([
