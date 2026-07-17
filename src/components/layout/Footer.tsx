@@ -35,7 +35,7 @@ const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Explore</h4>
+            <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Explore</h3>
             <ul className="space-y-2.5">
               <li><Link href="/categories" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Tag className="w-3.5 h-3.5" /> Categories</Link></li>
               <li><Link href="/blog" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><FileText className="w-3.5 h-3.5" /> Blog</Link></li>
@@ -44,7 +44,7 @@ const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
+            <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Quick Links</h3>
             <ul className="space-y-2.5">
               <li><Link href="/" className="text-gray-400 hover:text-white text-sm transition">Home</Link></li>
               <li><button onClick={() => scrollTo('about')} className="text-gray-400 hover:text-white text-sm transition">About</button></li>
@@ -56,7 +56,7 @@ const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h4>
+            <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h3>
             <ul className="space-y-3">
               <li className="flex items-center gap-2 text-gray-400 text-sm"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> support@testgenius.com</li>
               <li className="flex items-center gap-2 text-gray-400 text-sm"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> +1 (555) 000-0000</li>
