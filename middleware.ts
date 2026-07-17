@@ -34,6 +34,11 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // Netlify runs middleware BEFORE evaluating netlify.toml redirects —
+    // the opposite of what you'd expect in standalone Next.js. Without
+    // these exclusions, middleware intercepts requests meant for the React
+    // app (login, register, admin, etc.) before the redirect rule ever
+    // gets a chance to forward them there, causing a 404 instead.
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|admin|enroller|dashboard|login|register|quiz|results|auth).*)',
   ],
 };
