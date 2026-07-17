@@ -16,7 +16,8 @@ import CTA from '../components/home/CTA';
 // results and social share previews for the homepage specifically.
 export const metadata: Metadata = {
   title: 'TestGenius — Master Any Subject with Free MCQ Practice',
-  description: 'Take dynamic MCQ quizzes created by experts, track your progress in real-time, and earn verified certificates. Browse categories, read expert articles, and find jobs — free to join.',
+  description: 'Practice MCQ quizzes, track your progress, and earn verified certificates. Browse expert articles and job listings — free to join TestGenius.',
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'TestGenius — Free MCQ Learning Platform',
     description: 'Practice quizzes, track progress, earn certificates. Join thousands of learners.',
