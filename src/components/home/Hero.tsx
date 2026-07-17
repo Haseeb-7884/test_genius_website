@@ -18,7 +18,7 @@ export default function Hero({ usersCount }: { usersCount: number }) {
               <span className="bg-gradient-to-r from-[#7c3aed] to-[#1e3a5f] dark:from-[#7c3aed] dark:to-white bg-clip-text text-transparent">TestGenius</span>
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 leading-relaxed animate-fade-up" style={{ animationDelay: '200ms' }}>
-              Take dynamic MCQ quizzes created by experts, track your progress in real-time, and earn verified certificates to showcase your knowledge.
+              Take dynamic MCQ quizzes created by experts, track your progress in real-time, and earn verified certificates. Browse categories, read expert articles, and find jobs — free to join.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 animate-fade-up" style={{ animationDelay: '300ms' }}>
               {/* /register lives in the React app — plain <a> for a real cross-app navigation */}
