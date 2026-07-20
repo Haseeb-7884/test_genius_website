@@ -1,18 +1,18 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { GraduationCap, LogOut, User, Menu, X, Sun, Moon } from 'lucide-react';
+import { GraduationCap, LogOut, User, Menu, X, Sun, Moon, ChevronDown, FileText, Shield, AlertTriangle } from 'lucide-react';
 import { createClient } from '../../lib/supabase/client';
 import { useTheme } from './ThemeProvider';
 
-// Lightweight auth check, scoped locally to the Navbar. This mirrors what
-// AuthContext did in the React app, just without the full middleware/session
-// -refresh setup yet — sufficient for a public marketing site's navbar,
-// which only needs to know "is someone logged in right now" to show the
-// right buttons. The full server-side session setup comes when Login itself
-// is migrated.
+const legalLinks = [
+  { name: 'Terms & Conditions', href: '/terms', icon: FileText },
+  { name: 'Privacy Policy', href: '/privacy', icon: Shield },
+  { name: 'Disclaimer', href: '/disclaimer', icon: AlertTriangle },
+];
+
 function useAuthState() {
   const [user, setUser] = useState<{ id: string; name: string; role: string } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,7 +45,17 @@ const Navbar: React.FC = () => {
   const router = useRouter();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
+  const legalRef = useRef<HTMLDivElement>(null);
   const { isDark, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (legalRef.current && !legalRef.current.contains(e.target as Node)) setLegalOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleLogout = async () => {
     const supabase = createClient();
@@ -66,10 +76,6 @@ const Navbar: React.FC = () => {
 
   const navLinkCls = 'px-3 py-2 text-sm rounded-lg hover:bg-white/10 transition text-gray-200 hover:text-white';
 
-  // /admin, /dashboard, /login, /register live in the SEPARATE React app,
-  // proxied through this same domain — a plain <a> forces a full page
-  // navigation across apps, which is correct here. Next.js <Link> is only
-  // for routes that live within THIS Next.js app (categories/blog/jobs).
   return (
     <nav className="bg-[#1e3a5f]/95 dark:bg-[#0a0f1e]/95 backdrop-blur-md text-white shadow-lg sticky top-0 z-50 border-b border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -91,6 +97,27 @@ const Navbar: React.FC = () => {
             <Link href="/categories" className={navLinkCls}>Categories</Link>
             <Link href="/blog" className={navLinkCls}>Blog</Link>
             <Link href="/jobs" className={navLinkCls}>Jobs</Link>
+
+            <div className="relative" ref={legalRef}>
+              <button onClick={() => setLegalOpen((o) => !o)} className={`flex items-center gap-1 ${navLinkCls}`}>
+                Legal <ChevronDown className={`w-3.5 h-3.5 transition-transform ${legalOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {legalOpen && (
+                <div className="absolute top-full left-0 mt-2 w-52 bg-white dark:bg-[#111d35] rounded-xl shadow-xl border border-gray-100 dark:border-white/10 py-1.5 overflow-hidden z-50">
+                  {legalLinks.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setLegalOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5 transition"
+                    >
+                      <item.icon className="w-4 h-4 text-[#7c3aed] flex-shrink-0" />
+                      {item.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="hidden md:flex items-center gap-2">
@@ -143,6 +170,14 @@ const Navbar: React.FC = () => {
             <Link href="/categories" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Categories</Link>
             <Link href="/blog" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Blog</Link>
             <Link href="/jobs" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Jobs</Link>
+
+            <p className="px-3 pt-2 text-xs text-gray-400 uppercase tracking-wide">Legal</p>
+            {legalLinks.map((item) => (
+              <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">
+                <item.icon className="w-4 h-4" /> {item.name}
+              </Link>
+            ))}
+
             <hr className="border-white/10 my-2" />
             {user ? (
               <>
@@ -165,4 +200,4 @@ const Navbar: React.FC = () => {
   );
 };
 
-export default Navbar;
+export default Navbar;  

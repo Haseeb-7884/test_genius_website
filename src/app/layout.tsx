@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   },
   description: 'Practice dynamic MCQ quizzes, read expert articles, and find your next career opportunity — all in one place. Free to join.',
   metadataBase: new URL('https://testgeniues.netlify.app'),
+  alternates: { canonical: '/' },
   openGraph: {
     siteName: 'TestGenius',
     type: 'website',

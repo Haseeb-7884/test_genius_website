@@ -66,7 +66,16 @@ const Footer: React.FC = () => {
         </div>
 
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-3">
-          <p className="text-gray-400 text-sm">© {new Date().getFullYear()} TestGenius. All rights reserved.</p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+            <p className="text-gray-400 text-sm">© {new Date().getFullYear()} TestGenius. All rights reserved.</p>
+            <div className="flex items-center gap-3 text-xs text-gray-500">
+              <Link href="/terms" className="hover:text-purple-300 transition">Terms &amp; Conditions</Link>
+              <span className="text-gray-700">·</span>
+              <Link href="/privacy" className="hover:text-purple-300 transition">Privacy Policy</Link>
+              <span className="text-gray-700">·</span>
+              <Link href="/disclaimer" className="hover:text-purple-300 transition">Disclaimer</Link>
+            </div>
+          </div>
           <p className="text-gray-500 text-xs">Built for learners worldwide 🌍</p>
         </div>
       </div>
