@@ -52,8 +52,8 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.netlify.app/categories' },
-      { '@type': 'ListItem', position: 2, name: category.name, item: `https://testgenius.netlify.app/categories/${id}` },
+      { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.pk/categories' },
+      { '@type': 'ListItem', position: 2, name: category.name, item: `https://testgenius.pk/categories/${id}` },
     ],
   };
 

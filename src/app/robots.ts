@@ -18,6 +18,6 @@ export default function robots(): MetadataRoute.Robots {
         '/auth/*',
       ],
     },
-    sitemap: 'https://testgenius.netlify.app/sitemap.xml',
+    sitemap: 'https://testgenius.pk/sitemap.xml',
   };
 }

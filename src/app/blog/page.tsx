@@ -42,11 +42,11 @@ export default async function BlogListPage({ searchParams }: Props) {
     '@type': 'CollectionPage',
     name: 'TestGenius Blog',
     description: 'Expert guides and articles for learners.',
-    url: 'https://testgenius.netlify.app/blog',
+    url: 'https://testgenius.pk/blog',
     hasPart: blogs.map((b) => ({
       '@type': 'Article',
       headline: b.title,
-      url: `https://testgenius.netlify.app/blog/${b.slug}`,
+      url: `https://testgenius.pk/blog/${b.slug}`,
       datePublished: b.published_at || b.created_at,
     })),
   };

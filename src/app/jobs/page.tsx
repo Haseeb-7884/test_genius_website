@@ -51,11 +51,11 @@ export default async function JobsListPage({ searchParams }: Props) {
     '@type': 'CollectionPage',
     name: 'TestGenius Jobs',
     description: 'Open job positions across every subject TestGenius covers.',
-    url: 'https://testgenius.netlify.app/jobs',
+    url: 'https://testgenius.pk/jobs',
     hasPart: jobs.map((j) => ({
       '@type': 'JobPosting',
       title: j.title,
-      url: `https://testgenius.netlify.app/jobs/${j.slug}`,
+      url: `https://testgenius.pk/jobs/${j.slug}`,
       datePosted: j.published_at || j.created_at,
       hiringOrganization: { '@type': 'Organization', name: j.company },
     })),

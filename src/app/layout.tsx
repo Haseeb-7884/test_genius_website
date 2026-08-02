@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: '%s | TestGenius',
   },
   description: 'Practice dynamic MCQ quizzes, read expert articles, and find your next career opportunity — all in one place. Free to join.',
-  metadataBase: new URL('https://testgeniues.netlify.app'),
+  metadataBase: new URL('https://testgenius.pk'),
   alternates: { canonical: '/' },
   openGraph: {
     siteName: 'TestGenius',
@@ -33,16 +33,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {
         '@type': 'Organization',
         name: 'TestGenius',
-        url: 'https://testgeniues.netlify.app',
-        logo: 'https://testgeniues.netlify.app/logo.png',
+        url: 'https://testgenius.pk',
+        logo: 'https://testgenius.pk/logo.png',
       },
       {
         '@type': 'WebSite',
         name: 'TestGenius',
-        url: 'https://testgeniues.netlify.app',
+        url: 'https://testgenius.pk',
         potentialAction: {
           '@type': 'SearchAction',
-          target: 'https://testgeniues.netlify.app/categories?search={search_term_string}',
+          target: 'https://testgenius.pk/categories?search={search_term_string}',
           'query-input': 'required name=search_term_string',
         },
       },

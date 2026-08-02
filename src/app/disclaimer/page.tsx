@@ -18,7 +18,7 @@ export default function DisclaimerPage() {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Disclaimer',
-    url: 'https://testgeniues.netlify.app/disclaimer',
+    url: 'https://testgenius.pk/disclaimer',
   };
 
   return (

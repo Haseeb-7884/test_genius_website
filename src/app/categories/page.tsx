@@ -56,9 +56,9 @@ export default async function CategoriesPage({ searchParams }: Props) {
     '@type': 'CollectionPage',
     name: 'TestGenius Categories',
     description: 'All quiz categories available on TestGenius.',
-    url: 'https://testgenius.netlify.app/categories',
+    url: 'https://testgenius.pk/categories',
     hasPart: categoryTree.map((cat) => ({
-      '@type': 'Thing', name: cat.name, url: `https://testgenius.netlify.app/categories/${cat.id}`,
+      '@type': 'Thing', name: cat.name, url: `https://testgenius.pk/categories/${cat.id}`,
     })),
   };
 

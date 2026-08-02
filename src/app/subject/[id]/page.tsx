@@ -36,9 +36,9 @@ export default async function SubjectPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.netlify.app/categories' },
-      ...(subject.parent_id ? [{ '@type': 'ListItem', position: 2, name: parentCategoryName || 'Category', item: `https://testgenius.netlify.app/categories/${subject.parent_id}` }] : []),
-      { '@type': 'ListItem', position: subject.parent_id ? 3 : 2, name: subject.name, item: `https://testgenius.netlify.app/subject/${id}` },
+      { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.pk/categories' },
+      ...(subject.parent_id ? [{ '@type': 'ListItem', position: 2, name: parentCategoryName || 'Category', item: `https://testgenius.pk/categories/${subject.parent_id}` }] : []),
+      { '@type': 'ListItem', position: subject.parent_id ? 3 : 2, name: subject.name, item: `https://testgenius.pk/subject/${id}` },
     ],
   };
 

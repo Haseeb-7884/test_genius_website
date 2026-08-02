@@ -19,7 +19,7 @@ export default function PrivacyPage() {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Privacy Policy',
-    url: 'https://testgeniues.netlify.app/privacy',
+    url: 'https://testgenius.pk/privacy',
   };
 
   return (

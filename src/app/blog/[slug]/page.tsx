@@ -82,7 +82,7 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
 
             <div className="mb-8">
-              <ShareButtons url={`https://testgenius.netlify.app/blog/${slug}`} title={blog.title} />
+              <ShareButtons url={`https://testgenius.pk/blog/${slug}`} title={blog.title} />
             </div>
 
             {/* Rich-text content authored in the admin editor */}

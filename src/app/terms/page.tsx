@@ -23,7 +23,7 @@ export default function TermsPage() {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Terms & Conditions',
-    url: 'https://testgeniues.netlify.app/terms',
+    url: 'https://testgenius.pk/terms',
   };
 
   return (
