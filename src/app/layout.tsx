@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ThemeProvider } from '../components/layout/ThemeProvider';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
+import GeniChatWidget from '../components/shared/GeniChatWidget';
 import './globals.css';
 
 // Site-wide default metadata — individual pages can override any of this
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
+          <GeniChatWidget />
         </ThemeProvider>
       </body>
     </html>
