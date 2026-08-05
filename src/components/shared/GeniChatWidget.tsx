@@ -73,7 +73,7 @@ export default function GeniChatWidget() {
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       {isOpen && (
         <div
-          className="w-[calc(100vw-2.5rem)] max-w-sm h-[min(32rem,70vh)] flex flex-col
+          className="w-[min(24rem,calc(100%-2.5rem))] h-[min(32rem,70vh)] flex flex-col
             bg-white dark:bg-[#0d1526] rounded-2xl shadow-2xl border border-gray-100 dark:border-white/[0.08]
             overflow-hidden animate-fade-up"
         >
