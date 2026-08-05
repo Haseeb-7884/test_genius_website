@@ -6,6 +6,11 @@ import { ArrowLeft, Building2, MapPin, DollarSign, Calendar, ExternalLink, Mail,
 import { fetchJobBySlugData } from '../../../lib/data';
 import { JobType } from '../../../types';
 
+// Same reasoning as blog/[slug] — no cookies()/searchParams here, so this
+// caches cleanly per-slug for 5 minutes instead of querying Supabase fresh
+// on every visitor.
+export const revalidate = 300;
+
 interface Props {
   params: Promise<{ slug: string }>;
 }

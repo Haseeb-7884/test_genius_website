@@ -6,6 +6,12 @@ import { Calendar, Clock, ArrowLeft, Brain, Briefcase, FileText, MapPin } from '
 import { fetchBlogBySlugData } from '../../../lib/data';
 import ShareButtons from '../../../components/shared/ShareButtons';
 
+// No cookies()/searchParams dependency on this page, so this is a clean,
+// safe ISR win — each article's HTML gets cached per-slug and reused for up
+// to 5 minutes instead of re-querying Supabase (blog + related posts +
+// related jobs) on every single reader.
+export const revalidate = 300;
+
 interface Props {
   params: Promise<{ slug: string }>;
 }

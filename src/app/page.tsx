@@ -1,5 +1,16 @@
 import type { Metadata } from 'next';
 import { fetchHomePageData } from '../lib/data';
+
+// This page fetched 7 separate Supabase queries fresh on EVERY visitor
+// request with no caching at all — that's what an SEO/performance audit
+// flagged as a ~3.4s load time. This page has no cookies()/searchParams
+// dependency, so a plain time-based revalidate is enough: Next.js renders
+// it once, serves that same HTML to everyone for up to 5 minutes, then
+// quietly re-renders in the background on the next request after that
+// window — visitors never wait on a live database round-trip. 300s (5 min)
+// balances "stats/latest content feels reasonably fresh" against "don't
+// hit the database on every single page view."
+export const revalidate = 300;
 import Hero from '../components/home/Hero';
 import Stats from '../components/home/Stats';
 import Categories from '../components/home/Categories';
