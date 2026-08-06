@@ -1,4 +1,11 @@
-import { createClient } from './supabase/server';
+// Public, cookie-free client for every plain data read below — see
+// ./supabase/public.ts for why this matters (it's what actually lets these
+// pages' `revalidate` exports take effect instead of being silently
+// overridden into full dynamic rendering on every request).
+import { createClient } from './supabase/public';
+// Only getServerUser() below needs the cookie-aware client — that's the one
+// place this file actually needs to know who's visiting.
+import { createClient as createAuthClient } from './supabase/server';
 import type { User } from '@supabase/supabase-js';
 import {
   Category, CategoryWithChildren, SubcategoryWithStats, SubcategoryPoolStats, BlogListItem, JobListItem, HomePageData,
@@ -378,7 +385,7 @@ export async function fetchSubjectDetailData(subcategoryId: string): Promise<{
 // Component itself and is reliable for deciding what content to render —
 // this is exactly why the middleware above exists, to keep this accurate.
 export async function getServerUser(): Promise<User | null> {
-  const supabase = await createClient();
+  const supabase = await createAuthClient();
   const { data: { user } } = await supabase.auth.getUser();
   return user;
 }

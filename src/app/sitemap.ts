@@ -1,5 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { createClient } from '../lib/supabase/server';
+// Public client, not the cookie-aware one — sitemap.xml is pure public data
+// with no visitor-specific content, and cookies() would force this to
+// regenerate on every crawl request instead of being cached.
+import { createClient } from '../lib/supabase/public';
 
 // Dynamically includes every published blog post, job posting, and category
 // — not just the static top-level pages. This is what actually helps Google

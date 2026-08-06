@@ -3,6 +3,7 @@ import { ThemeProvider } from '../components/layout/ThemeProvider';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import GeniChatWidget from '../components/shared/GeniChatWidget';
+import PageViewTracker from '../components/shared/PageViewTracker';
 import './globals.css';
 
 // Site-wide default metadata — individual pages can override any of this
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-gray-50 dark:bg-[#0f172a] flex flex-col" suppressHydrationWarning>
         <ThemeProvider>
+          <PageViewTracker />
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
