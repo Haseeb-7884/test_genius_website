@@ -60,7 +60,7 @@ const Footer: React.FC = () => {
             <ul className="space-y-3">
               <li className="flex items-center gap-2 text-gray-400 text-sm"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> support@testgenius.com</li>
               <li className="flex items-center gap-2 text-gray-400 text-sm"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> +1 (555) 000-0000</li>
-              <li className="flex items-center gap-2 text-gray-400 text-sm"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available Worldwide</li>
+              <li className="flex items-center gap-2 text-gray-400 text-sm"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available in Pakistan</li>
             </ul>
           </div>
         </div>
@@ -76,7 +76,11 @@ const Footer: React.FC = () => {
               <Link href="/disclaimer" className="hover:text-purple-300 transition">Disclaimer</Link>
             </div>
           </div>
-          <p className="text-gray-500 text-xs">Built for learners worldwide 🌍</p>
+          <div className="flex items-center gap-3 text-xs text-gray-500">
+            <span>Built for learners in Pakistan 🇵🇰</span>
+            <span className="text-gray-700">·</span>
+            <span>testgenius.pk version 1.0.0</span>
+          </div>
         </div>
       </div>
     </footer>

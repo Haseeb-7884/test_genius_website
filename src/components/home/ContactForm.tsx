@@ -7,7 +7,7 @@ import Reveal from './Reveal';
 const contactPoints = [
   { icon: Mail, title: 'Email Us', detail: 'support@testgenius.com', sub: 'We reply within 24 hours' },
   { icon: Phone, title: 'Call Us', detail: '+1 (555) 000-0000', sub: 'Mon–Fri, 9am–6pm' },
-  { icon: MapPin, title: 'Location', detail: 'Available Worldwide', sub: '100% online platform' },
+  { icon: MapPin, title: 'Location', detail: 'Available in Pakistan', sub: '100% online platform' },
 ];
 
 export default function ContactSection() {
