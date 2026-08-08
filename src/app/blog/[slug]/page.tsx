@@ -6,6 +6,7 @@ import { Calendar, Clock, ArrowLeft, Brain, Briefcase, FileText, MapPin } from '
 import { fetchBlogBySlugData } from '../../../lib/data';
 import ShareButtons from '../../../components/shared/ShareButtons';
 import CommentsSection from '../../../components/shared/CommentsSection';
+import PortalLink from '../../../components/layout/PortalLink';
 
 // No cookies()/searchParams dependency on this page, so this is a clean,
 // safe ISR win — each article's HTML gets cached per-slug and reused for up
@@ -124,9 +125,9 @@ export default async function BlogPostPage({ params }: Props) {
                 <Brain className="w-6 h-6 mb-2" />
                 <h3 className="font-bold mb-1">Practice {subcategoryName} MCQs</h3>
                 <p className="text-sm text-purple-100 mb-4">Put this article into practice — test your knowledge now.</p>
-                <a href={`/quiz/${blog.subcategory_id}`} className="inline-block w-full text-center py-2.5 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm hover:bg-gray-100 transition">
+                <PortalLink href={`/quiz/${blog.subcategory_id}`} className="inline-block w-full text-center py-2.5 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm hover:bg-gray-100 transition">
                   Attempt MCQs
-                </a>
+                </PortalLink>
               </div>
             )}
 

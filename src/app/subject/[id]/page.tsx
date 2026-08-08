@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, GraduationCap, Lock, Brain, Briefcase, FileText, MapPin, Calendar } from 'lucide-react';
 import { fetchSubjectDetailData, getServerUser } from '../../../lib/data';
+import PortalLink from '../../../components/layout/PortalLink';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -71,13 +72,13 @@ export default async function SubjectPage({ params }: Props) {
               <Brain className="w-5 h-5" /> No MCQs available yet — check back soon
             </div>
           ) : isLoggedIn ? (
-            <a href={`/quiz/${id}`} className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
+            <PortalLink href={`/quiz/${id}`} className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
               <Brain className="w-5 h-5" /> Attempt MCQs
-            </a>
+            </PortalLink>
           ) : (
-            <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
+            <PortalLink href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
               <GraduationCap className="w-5 h-5" /> Login to Attempt MCQs
-            </a>
+            </PortalLink>
           )}
         </div>
       </div>

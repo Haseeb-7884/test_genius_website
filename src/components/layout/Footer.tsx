@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { GraduationCap, Mail, Phone, MapPin, Tag, FileText, Briefcase } from 'lucide-react';
+import PortalLink from './PortalLink';
 
 const Footer: React.FC = () => {
   const pathname = usePathname();
@@ -50,8 +51,8 @@ const Footer: React.FC = () => {
               <li><button onClick={() => scrollTo('about')} className="text-gray-400 hover:text-white text-sm transition">About</button></li>
               <li><button onClick={() => scrollTo('contact')} className="text-gray-400 hover:text-white text-sm transition">Contact</button></li>
               {/* /login and /register live in the separate React app */}
-              <li><a href="/login" className="text-gray-400 hover:text-white text-sm transition">Login</a></li>
-              <li><a href="/register" className="text-gray-400 hover:text-white text-sm transition">Register Free</a></li>
+              <li><PortalLink href="/login" className="text-gray-400 hover:text-white text-sm transition">Login</PortalLink></li>
+              <li><PortalLink href="/register" className="text-gray-400 hover:text-white text-sm transition">Register Free</PortalLink></li>
             </ul>
           </div>
 
