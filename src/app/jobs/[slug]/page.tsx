@@ -97,14 +97,14 @@ export default async function JobDetailPage({ params }: Props) {
               </div>
 
               <div
-                className="prose dark:prose-invert max-w-none [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full min-w-0 break-words"
+                className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full min-w-0 break-words"
                 dangerouslySetInnerHTML={{ __html: job.description }}
               />
 
               {job.requirements && (
                 <>
                   <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mt-6 mb-2">Requirements</h2>
-                  <div className="prose dark:prose-invert max-w-none [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full min-w-0 break-words" dangerouslySetInnerHTML={{ __html: job.requirements }} />
+                  <div className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full min-w-0 break-words" dangerouslySetInnerHTML={{ __html: job.requirements }} />
                 </>
               )}
 

@@ -95,9 +95,12 @@ export default async function BlogPostPage({ params }: Props) {
             {/* Rich-text content authored in the admin editor */}
             <div
               className="prose prose-lg dark:prose-invert max-w-none
-                [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-3
-                [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3
+                text-gray-800 dark:text-gray-100
+                [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-3 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white
+                [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white
+                [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white
                 [&_p]:mb-4 [&_p]:leading-relaxed
+                [&_strong]:text-gray-900 dark:[&_strong]:text-white
                 [&_blockquote]:border-l-4 [&_blockquote]:border-purple-400 [&_blockquote]:pl-4 [&_blockquote]:italic
                 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6
                 [&_a]:text-[#7c3aed] [&_a]:underline
