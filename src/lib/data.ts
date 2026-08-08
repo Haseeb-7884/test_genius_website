@@ -31,6 +31,30 @@ async function fetchMcqStats(supabase: Awaited<ReturnType<typeof createClient>>)
   return (data || []) as McqStatRow[];
 }
 
+// Approved comment counts for one page of blog or job cards — a single
+// grouped-in-JS query per listing page load (not one query per card), only
+// counting comments that have actually cleared moderation.
+async function fetchCommentCounts(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  column: 'blog_id' | 'job_id',
+  ids: string[]
+): Promise<Record<string, number>> {
+  if (ids.length === 0) return {};
+  const { data, error } = await supabase
+    .from('comments')
+    .select(column)
+    .eq('status', 'approved')
+    .in(column, ids);
+  if (error) { console.error('[fetchCommentCounts] query failed:', error); return {}; }
+
+  const counts: Record<string, number> = {};
+  for (const row of (data || []) as Record<string, string>[]) {
+    const id = row[column];
+    counts[id] = (counts[id] || 0) + 1;
+  }
+  return counts;
+}
+
 // ── All the data the home page needs, fetched server-side in parallel ────────
 // This replaces the old useEffect + Promise.all pattern entirely — by the
 // time this function returns, the data is ready to render into HTML on the
@@ -175,7 +199,12 @@ export async function fetchBlogsListData(
   const { data, error, count } = await query.range(from, to);
 
   if (error) console.error('[fetchBlogsListData] query failed:', error);
-  return { blogs: (data || []) as BlogListItem[], total: count || 0 };
+  const blogs = (data || []) as BlogListItem[];
+
+  const commentCounts = await fetchCommentCounts(supabase, 'blog_id', blogs.map((b) => b.id));
+  blogs.forEach((b) => { b.comment_count = commentCounts[b.id] || 0; });
+
+  return { blogs, total: count || 0 };
 }
 
 // ── Jobs list page ────────────────────────────────────────────────────────────
@@ -208,7 +237,12 @@ export async function fetchJobsListData(
   const { data, error, count } = await query.range(from, to);
 
   if (error) console.error('[fetchJobsListData] query failed:', error);
-  return { jobs: (data || []) as JobListItem[], total: count || 0 };
+  const jobs = (data || []) as JobListItem[];
+
+  const commentCounts = await fetchCommentCounts(supabase, 'job_id', jobs.map((j) => j.id));
+  jobs.forEach((j) => { j.comment_count = commentCounts[j.id] || 0; });
+
+  return { jobs, total: count || 0 };
 }
 
 // ── Category detail page — one category + its subcategories with counts ─────

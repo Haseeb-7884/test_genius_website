@@ -34,6 +34,7 @@ export interface BlogListItem {
   read_time_minutes: number;
   published_at: string | null;
   created_at: string;
+  comment_count?: number;
 }
 
 export type JobType = 'full-time' | 'part-time' | 'contract' | 'remote' | 'internship';
@@ -50,6 +51,7 @@ export interface JobListItem {
   is_featured: boolean;
   published_at: string | null;
   created_at: string;
+  comment_count?: number;
 }
 
 export interface HomePageData {

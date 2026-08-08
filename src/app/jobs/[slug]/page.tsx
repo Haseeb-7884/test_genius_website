@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Building2, MapPin, DollarSign, Calendar, ExternalLink, Mail, Phone, MessageCircle, Brain, FileText, Star } from 'lucide-react';
 import { fetchJobBySlugData } from '../../../lib/data';
 import { JobType } from '../../../types';
+import CommentsSection from '../../../components/shared/CommentsSection';
 
 // Same reasoning as blog/[slug] — no cookies()/searchParams here, so this
 // caches cleanly per-slug for 5 minutes instead of querying Supabase fresh
@@ -83,8 +84,8 @@ export default async function JobDetailPage({ params }: Props) {
                       <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> Featured
                     </span>
                   )}
-                  <h1 className="text-2xl sm:text-3xl font-bold text-[#1e3a5f] dark:text-white leading-tight">{job.title}</h1>
-                  <p className="text-gray-500 dark:text-gray-400 mt-1">{job.company}</p>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-[#1e3a5f] dark:text-white leading-tight break-words">{job.title}</h1>
+                  <p className="text-gray-500 dark:text-gray-400 mt-1 break-words">{job.company}</p>
                 </div>
               </div>
 
@@ -96,14 +97,14 @@ export default async function JobDetailPage({ params }: Props) {
               </div>
 
               <div
-                className="prose dark:prose-invert max-w-none [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6"
+                className="prose dark:prose-invert max-w-none [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full min-w-0 break-words"
                 dangerouslySetInnerHTML={{ __html: job.description }}
               />
 
               {job.requirements && (
                 <>
                   <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mt-6 mb-2">Requirements</h2>
-                  <div className="prose dark:prose-invert max-w-none [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6" dangerouslySetInnerHTML={{ __html: job.requirements }} />
+                  <div className="prose dark:prose-invert max-w-none [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full min-w-0 break-words" dangerouslySetInnerHTML={{ __html: job.requirements }} />
                 </>
               )}
 
@@ -130,6 +131,13 @@ export default async function JobDetailPage({ params }: Props) {
                 )}
               </div>
             </div>
+
+            {/* Comments — reserved section in its own card so it never
+                crowds the job details above. Overflow-guarded for
+                guest-submitted text; built out in the next pass. */}
+            <section id="comments" className="min-w-0 overflow-hidden bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 sm:p-8">
+              <CommentsSection jobId={job.id} />
+            </section>
           </article>
 
           <aside className="space-y-5">

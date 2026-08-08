@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FileText, Calendar, Newspaper } from 'lucide-react';
+import { FileText, Calendar, Newspaper, MessageCircle } from 'lucide-react';
 import { fetchBlogsListData, BlogSort } from '../../lib/data';
 import SearchSortBar from '../../components/shared/SearchSortBar';
 
@@ -108,6 +108,11 @@ export default async function BlogListPage({ searchParams }: Props) {
                         <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                         <span>{blog.read_time_minutes} min read</span>
                       </div>
+                      {!!blog.comment_count && (
+                        <div className="flex items-center gap-1 text-[11px] text-gray-400 mt-1.5">
+                          <MessageCircle className="w-3 h-3" /> {blog.comment_count} comment{blog.comment_count !== 1 ? 's' : ''}
+                        </div>
+                      )}
                     </div>
                   </Link>
                 );

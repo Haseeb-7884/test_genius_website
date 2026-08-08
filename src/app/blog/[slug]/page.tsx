@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Calendar, Clock, ArrowLeft, Brain, Briefcase, FileText, MapPin } from 'lucide-react';
 import { fetchBlogBySlugData } from '../../../lib/data';
 import ShareButtons from '../../../components/shared/ShareButtons';
+import CommentsSection from '../../../components/shared/CommentsSection';
 
 // No cookies()/searchParams dependency on this page, so this is a clean,
 // safe ISR win — each article's HTML gets cached per-slug and reused for up
@@ -77,7 +78,7 @@ export default async function BlogPostPage({ params }: Props) {
               ))}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-4 leading-tight">{blog.title}</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-4 leading-tight break-words">{blog.title}</h1>
 
             <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400 mb-8 pb-6 border-b border-gray-100 dark:border-gray-700">
               <span>{blog.author_name || 'TestGenius'}</span>
@@ -104,6 +105,13 @@ export default async function BlogPostPage({ params }: Props) {
                 min-w-0 break-words"
               dangerouslySetInnerHTML={{ __html: blog.content }}
             />
+
+            {/* Comments — reserved section, keeps its own overflow guard so
+                guest-submitted text can never widen the grid track. Built
+                out in the next pass. */}
+            <section id="comments" className="min-w-0 overflow-hidden mt-10 pt-8 border-t border-gray-100 dark:border-gray-700">
+              <CommentsSection blogId={blog.id} />
+            </section>
           </article>
 
           {/* Sidebar — related MCQs + jobs, matching the original React app's cross-linking */}

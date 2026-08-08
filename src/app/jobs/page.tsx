@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar } from 'lucide-react';
+import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar, MessageCircle } from 'lucide-react';
 import { fetchJobsListData, JobSort } from '../../lib/data';
 import { JobType } from '../../types';
 import SearchSortBar from '../../components/shared/SearchSortBar';
@@ -127,6 +127,11 @@ export default async function JobsListPage({ searchParams }: Props) {
                         <span className="text-gray-400 flex items-center gap-1"><Calendar className="w-3 h-3" />{new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                         <span className="text-[#7c3aed] font-medium group-hover:underline">View →</span>
                       </div>
+                      {!!job.comment_count && (
+                        <div className="flex items-center gap-1 text-[11px] text-gray-400 mt-1.5">
+                          <MessageCircle className="w-3 h-3" /> {job.comment_count} comment{job.comment_count !== 1 ? 's' : ''}
+                        </div>
+                      )}
                     </div>
                   </Link>
                 );
