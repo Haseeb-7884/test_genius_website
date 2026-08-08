@@ -5,14 +5,16 @@ import PortalLink from '../layout/PortalLink';
 export default function Hero({ usersCount }: { usersCount: number }) {
   return (
     <section className="relative pt-24 pb-24 px-4 bg-gradient-to-br from-gray-50 via-white to-purple-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#1a1040] overflow-hidden">
-      {/* Ambient background — same blob keyframes as before, just a third
-          layer added for more depth on wider screens */}
-      <div className="absolute top-10 right-10 w-72 h-72 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-300/20 dark:bg-blue-500/10 rounded-full blur-3xl animate-blob-2 pointer-events-none" />
-      <div className="hidden lg:block absolute top-1/3 left-1/4 w-56 h-56 bg-emerald-200/20 dark:bg-emerald-500/[0.06] rounded-full blur-3xl animate-pulse-soft pointer-events-none" />
-      {/* Faint dot-grid texture for a less "flat gradient" feel */}
+      {/* Ambient background — kept to the brand's two colors (purple/blue)
+          instead of a third off-palette hue, and toned down further for
+          dark mode where blurred color blobs read as murky rather than
+          atmospheric against a dark backdrop. */}
+      <div className="absolute top-10 right-10 w-72 h-72 bg-purple-300/20 dark:bg-purple-500/[0.07] rounded-full blur-3xl animate-blob-1 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-300/20 dark:bg-blue-500/[0.06] rounded-full blur-3xl animate-blob-2 pointer-events-none" />
+      {/* Faint dot-grid texture — light mode only; on the dark gradient it
+          just looked like noise/grime rather than texture. */}
       <div
-        className="absolute inset-0 opacity-[0.4] dark:opacity-[0.15] pointer-events-none"
+        className="absolute inset-0 opacity-[0.4] dark:opacity-0 pointer-events-none"
         style={{
           backgroundImage: 'radial-gradient(circle, rgba(124,58,237,0.15) 1px, transparent 1px)',
           backgroundSize: '28px 28px',
@@ -113,8 +115,10 @@ export default function Hero({ usersCount }: { usersCount: number }) {
               {/* Soft glow behind the stack */}
               <div className="absolute inset-0 bg-gradient-to-br from-[#7c3aed]/20 to-[#1e3a5f]/10 blur-2xl rounded-[2rem] scale-95" />
 
-              {/* Backing card, slightly rotated, peeking out for depth */}
-              <div className="absolute inset-0 bg-white/60 dark:bg-[#1e293b]/40 rounded-2xl border border-gray-100 dark:border-gray-700 rotate-3 translate-x-3 translate-y-3" />
+              {/* Backing card, slightly rotated, peeking out for depth — a
+                  solid tone in dark mode instead of a low-opacity wash,
+                  which read as a smudgy grey ghost rather than a card. */}
+              <div className="absolute inset-0 bg-white/60 dark:bg-[#161f33] rounded-2xl border border-gray-100 dark:border-white/10 rotate-3 translate-x-3 translate-y-3" />
 
               <div className="relative bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl p-6 border border-gray-100 dark:border-gray-700">
                 <div className="flex items-center gap-3 mb-4">

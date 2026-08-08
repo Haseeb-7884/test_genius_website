@@ -3,8 +3,10 @@ import PortalLink from '../layout/PortalLink';
 
 export default function CTA() {
   return (
-    <section className="relative py-20 px-4 bg-gradient-to-br from-[#1e3a5f] via-[#3b2a6b] to-[#7c3aed] overflow-hidden">
-      <div className="absolute top-0 right-0 w-96 h-96 bg-white/[0.04] rounded-full blur-3xl -translate-y-1/3 translate-x-1/4 pointer-events-none" />
+    <section className="relative py-20 px-4 bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] overflow-hidden">
+      {/* Clean two-color brand gradient (no muddy middle stop) — the glow
+          blobs alone give it depth without desaturating the color. */}
+      <div className="absolute top-0 right-0 w-96 h-96 bg-white/[0.05] rounded-full blur-3xl -translate-y-1/3 translate-x-1/4 pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-72 h-72 bg-white/[0.05] rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none" />
 
       <div className="max-w-4xl mx-auto text-center relative">
