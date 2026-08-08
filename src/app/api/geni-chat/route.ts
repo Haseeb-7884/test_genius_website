@@ -216,7 +216,12 @@ export async function POST(req: NextRequest) {
             console.error('Geni tool execution failed:', err);
             result = { error: 'Could not fetch that right now.' };
           }
-          return { role: 'tool' as const, tool_call_id: call.id, content: JSON.stringify(result) };
+          // `name` is required alongside tool_call_id — the same shape the
+          // already-working student/admin Geni tool loop uses. Without it
+          // Groq's API rejects the follow-up request outright, which is
+          // exactly what was happening here (every tool-triggering question
+          // failed with a generic 502, since the request never got a reply).
+          return { role: 'tool' as const, tool_call_id: call.id, name: call.function?.name, content: JSON.stringify(result) };
         })
       );
 
