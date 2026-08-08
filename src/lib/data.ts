@@ -25,6 +25,18 @@ interface McqStatRow {
   hard: number;
 }
 
+// The search box feeds straight into a PostgREST `.or(...)` filter string
+// below — `,` `(` `)` are structural characters in that mini-language
+// (clause separator / grouping), so an unescaped search term could inject
+// extra filter clauses instead of just being matched as text. This isn't
+// SQL injection (PostgREST still parameterizes the actual SQL it runs
+// underneath), but it's the same class of risk one level up, so it gets
+// the same treatment: strip anything that isn't safe to sit inside a
+// `column.ilike.%value%` clause before it's ever interpolated.
+function sanitizeSearchTerm(input: string): string {
+  return input.trim().replace(/[,()]/g, '').slice(0, 100);
+}
+
 async function fetchMcqStats(supabase: Awaited<ReturnType<typeof createClient>>): Promise<McqStatRow[]> {
   const { data, error } = await supabase.rpc('get_subcategory_mcq_stats');
   if (error) { console.error('[fetchMcqStats] RPC call failed:', error); return []; }
@@ -188,8 +200,9 @@ export async function fetchBlogsListData(
     .select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at', { count: 'exact' })
     .eq('is_published', true);
 
-  if (search.trim()) {
-    query = query.or(`title.ilike.%${search.trim()}%,excerpt.ilike.%${search.trim()}%`);
+  const safeSearch = sanitizeSearchTerm(search);
+  if (safeSearch) {
+    query = query.or(`title.ilike.%${safeSearch}%,excerpt.ilike.%${safeSearch}%`);
   }
 
   if (sort === 'oldest') query = query.order('published_at', { ascending: true });
@@ -226,8 +239,9 @@ export async function fetchJobsListData(
     .select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at', { count: 'exact' })
     .eq('is_published', true);
 
-  if (search.trim()) {
-    query = query.or(`title.ilike.%${search.trim()}%,company.ilike.%${search.trim()}%`);
+  const safeSearch = sanitizeSearchTerm(search);
+  if (safeSearch) {
+    query = query.or(`title.ilike.%${safeSearch}%,company.ilike.%${safeSearch}%`);
   }
 
   if (sort === 'featured') query = query.order('is_featured', { ascending: false }).order('published_at', { ascending: false });
