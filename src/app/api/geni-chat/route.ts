@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GENI_SYSTEM_PROMPT } from '../../../lib/geniPrompt';
 import { createClient } from '../../../lib/supabase/public';
+import { fetchHomePageData } from '../../../lib/data';
 
 // Groq's OpenAI-compatible endpoint — free tier, no billing needed at this
 // scale. Swap this out (and the fetch below) if a different provider is
@@ -8,17 +9,29 @@ import { createClient } from '../../../lib/supabase/public';
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const MODEL = 'llama-3.1-8b-instant';
 
-// ── The one tool this public, logged-out assistant is allowed to call ────
-// Deliberately narrow: this widget has no session and no per-user data, so
-// there's exactly one class of question a static system prompt can never
-// answer correctly — "what's new here right now" — since the real answer
-// changes every time content is published. This tool covers exactly that.
-// Everything else Geni knows (how quizzes/certificates/job applying work)
-// is genuine static product behavior already covered in GENI_SYSTEM_PROMPT,
-// so it doesn't need a tool. Kept to one tool, executed server-side in this
-// same request (see below) so the client widget stays a plain string-in/
-// string-out chat — no widget changes needed, and at most one extra Groq
-// call is spent, only on the turns that actually need it.
+// Whatever a visitor asks, they should never see raw system/error language
+// ("502", "trouble responding", stack traces, etc.) — it looks broken and
+// undermines trust in the product on first contact. Every path below that
+// can't produce a real answer falls back to this single, calm, in-voice
+// line instead — still a normal Geni reply, just a short honest one, with
+// the one real human fallback (support email) attached so nobody's ever
+// stuck. Kept in one place so the tone stays consistent everywhere it's used.
+const FALLBACK_REPLY =
+  "Sorry about that — I didn't quite catch that one. Could you try asking again? And if it keeps happening, our team's happy to help directly at support@testgenius.com.";
+
+// ── The only tools this public, logged-out assistant is allowed to call ──
+// Deliberately narrow and both read-only: this widget has no session and no
+// per-user data, so the only things a static system prompt can never answer
+// correctly are "what's new right now" and "what are the real current
+// numbers" (MCQ count, student count, etc.) — both change as content gets
+// published, and both are already shown publicly elsewhere on the site, so
+// there's nothing sensitive in exposing them here too. Everything else Geni
+// knows (how quizzes/certificates/job applying work) is genuine static
+// product behavior already covered in GENI_SYSTEM_PROMPT, so it doesn't need
+// a tool. Both execute server-side in this same request (see below) so the
+// client widget stays a plain string-in/string-out chat — no widget changes
+// needed, and at most one extra Groq call is spent, only on turns that
+// actually need it.
 const GENI_WEBSITE_TOOLS = [
   {
     type: 'function' as const,
@@ -26,6 +39,15 @@ const GENI_WEBSITE_TOOLS = [
       name: 'get_latest_updates',
       description:
         "Get the single most recently published blog article AND the single most recently posted job listing on TestGenius right now, each with title, posted date, and a link. Use this whenever a visitor asks what's new, latest, newest, or recently added — for blogs, jobs, or the site in general.",
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function' as const,
+    function: {
+      name: 'get_platform_stats',
+      description:
+        "Get real, current platform-wide numbers that are already shown publicly on the TestGenius homepage: total MCQ questions available, total registered students, certificates issued so far, and the average quiz pass rate. Use this whenever a visitor asks things like 'how many MCQs do you have', 'how many students use this', 'what's your pass rate', or any similar public numbers question — these are public stats, always answer them directly.",
       parameters: { type: 'object', properties: {} },
     },
   },
@@ -61,6 +83,27 @@ async function getLatestUpdates() {
       ? { title: job.title, company: job.company, postedAt: job.published_at || job.created_at, url: `/jobs/${job.slug}` }
       : null,
   };
+}
+
+// Reuses the exact same data the homepage itself renders (fetchHomePageData
+// in lib/data.ts) rather than re-querying — guarantees Geni's numbers can
+// never drift out of sync with what visitors can already see with their own
+// eyes on the page, and there's no separate query logic to maintain.
+async function getPlatformStats() {
+  const { usersCount, totalMCQs, certificatesCount, avgPassRate, categoryTree } = await fetchHomePageData();
+  return {
+    registeredStudents: usersCount,
+    totalMcqQuestions: totalMCQs,
+    certificatesIssued: certificatesCount,
+    averagePassRatePercent: avgPassRate,
+    categoryCount: categoryTree.length,
+  };
+}
+
+async function runTool(name: string | undefined): Promise<unknown> {
+  if (name === 'get_latest_updates') return getLatestUpdates();
+  if (name === 'get_platform_stats') return getPlatformStats();
+  return { error: `Unknown tool: ${name}` };
 }
 
 const MAX_HISTORY = 12;          // only the last N messages are sent — bounds token usage
@@ -157,12 +200,25 @@ export async function POST(req: NextRequest) {
   // conversation grows.
   const trimmedHistory = messages.slice(-MAX_HISTORY);
 
-  const callGroq = (payload: Record<string, unknown>) =>
-    fetch(GROQ_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify(payload),
-    });
+  // One retry on a transient failure (rate limit or a 5xx from Groq) before
+  // giving up on a call — this alone clears most of the flakiness that used
+  // to surface as a raw error to the visitor; whatever's still left after
+  // that falls through to FALLBACK_REPLY below instead of a technical message.
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const callGroq = async (payload: Record<string, unknown>) => {
+    const attempt = () =>
+      fetch(GROQ_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify(payload),
+      });
+    let res = await attempt();
+    if (!res.ok && (res.status === 429 || res.status >= 500)) {
+      await sleep(900);
+      res = await attempt();
+    }
+    return res;
+  };
 
   try {
     const baseMessages = [{ role: 'system', content: GENI_SYSTEM_PROMPT }, ...trimmedHistory];
@@ -179,10 +235,7 @@ export async function POST(req: NextRequest) {
     if (!groqRes.ok) {
       const errText = await groqRes.text();
       console.error('Groq API error:', groqRes.status, errText);
-      return NextResponse.json(
-        { error: 'Geni AI is having trouble responding right now — please try again in a moment.' },
-        { status: 502 }
-      );
+      return NextResponse.json({ reply: FALLBACK_REPLY });
     }
 
     let data = await groqRes.json();
@@ -190,37 +243,29 @@ export async function POST(req: NextRequest) {
     let message: any = data?.choices?.[0]?.message;
 
     if (!message) {
-      return NextResponse.json(
-        { error: 'Geni AI could not generate a response — please try again.' },
-        { status: 502 }
-      );
+      return NextResponse.json({ reply: FALLBACK_REPLY });
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const toolCalls: any[] | undefined = message.tool_calls;
 
     if (Array.isArray(toolCalls) && toolCalls.length > 0) {
-      // Execute the (one) tool server-side, then hand the real result back
-      // to Groq for a short second call that turns it into a natural-
+      // Execute tools server-side, then hand the real result(s) back to
+      // Groq for a short second call that turns them into a natural-
       // language reply — the widget itself never sees a raw tool call, only
       // ever the final { reply } string, so no client changes are needed.
       const toolMessages = await Promise.all(
         toolCalls.map(async (call) => {
           let result: unknown;
           try {
-            result =
-              call.function?.name === 'get_latest_updates'
-                ? await getLatestUpdates()
-                : { error: `Unknown tool: ${call.function?.name}` };
+            result = await runTool(call.function?.name);
           } catch (err) {
             console.error('Geni tool execution failed:', err);
             result = { error: 'Could not fetch that right now.' };
           }
-          // `name` is required alongside tool_call_id — the same shape the
-          // already-working student/admin Geni tool loop uses. Without it
-          // Groq's API rejects the follow-up request outright, which is
-          // exactly what was happening here (every tool-triggering question
-          // failed with a generic 502, since the request never got a reply).
+          // `name` is required alongside tool_call_id, matching the shape
+          // the already-working student/admin Geni tool loop uses — Groq's
+          // API rejects a follow-up request missing it.
           return { role: 'tool' as const, tool_call_id: call.id, name: call.function?.name, content: JSON.stringify(result) };
         })
       );
@@ -235,10 +280,7 @@ export async function POST(req: NextRequest) {
       if (!followUpRes.ok) {
         const errText = await followUpRes.text();
         console.error('Groq API error (follow-up):', followUpRes.status, errText);
-        return NextResponse.json(
-          { error: 'Geni AI is having trouble responding right now — please try again in a moment.' },
-          { status: 502 }
-        );
+        return NextResponse.json({ reply: FALLBACK_REPLY });
       }
 
       data = await followUpRes.json();
@@ -247,19 +289,9 @@ export async function POST(req: NextRequest) {
 
     const reply: string | undefined = message?.content?.trim();
 
-    if (!reply) {
-      return NextResponse.json(
-        { error: 'Geni AI could not generate a response — please try again.' },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json({ reply });
+    return NextResponse.json({ reply: reply || FALLBACK_REPLY });
   } catch (err) {
     console.error('Geni chat request failed:', err);
-    return NextResponse.json(
-      { error: 'Something went wrong reaching Geni AI — please try again.' },
-      { status: 500 }
-    );
+    return NextResponse.json({ reply: FALLBACK_REPLY });
   }
 }
