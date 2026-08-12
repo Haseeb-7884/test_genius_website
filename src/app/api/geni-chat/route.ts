@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GENI_SYSTEM_PROMPT } from '../../../lib/geniPrompt';
 import { createClient } from '../../../lib/supabase/public';
-import { fetchHomePageData } from '../../../lib/data';
 
 // Groq's OpenAI-compatible endpoint — free tier, no billing needed at this
 // scale. Swap this out (and the fetch below) if a different provider is
@@ -85,18 +84,35 @@ async function getLatestUpdates() {
   };
 }
 
-// Reuses the exact same data the homepage itself renders (fetchHomePageData
-// in lib/data.ts) rather than re-querying — guarantees Geni's numbers can
-// never drift out of sync with what visitors can already see with their own
-// eyes on the page, and there's no separate query logic to maintain.
+// Deliberately its own small, lean query set rather than reusing
+// fetchHomePageData() (in lib/data.ts) — that function also builds the full
+// category tree, per-subcategory MCQ breakdowns, and latest blogs/jobs,
+// none of which a stats question needs. Pulling all of that in on every
+// single "how many MCQs" question added real latency for no benefit, on a
+// serverless function that has a real execution time budget — likely what
+// was tipping some of these requests into the fallback reply. This version
+// runs 4 lightweight count/aggregate queries instead of 7, including one
+// direct queries table (not a heavy per-subcategory group step just to
+// re-sum a total in JS).
 async function getPlatformStats() {
-  const { usersCount, totalMCQs, certificatesCount, avgPassRate, categoryTree } = await fetchHomePageData();
+  const supabase = await createClient();
+  const [mcqResult, studentsResult, certificatesResult, attemptsResult] = await Promise.all([
+    supabase.from('questions').select('id', { count: 'exact', head: true }),
+    supabase.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
+    supabase.from('certificates').select('id', { count: 'exact', head: true }),
+    supabase.from('attempts').select('passed'),
+  ]);
+
+  const attempts = attemptsResult.data || [];
+  const averagePassRatePercent = attempts.length > 0
+    ? Math.round((attempts.filter((a) => a.passed).length / attempts.length) * 100)
+    : 0;
+
   return {
-    registeredStudents: usersCount,
-    totalMcqQuestions: totalMCQs,
-    certificatesIssued: certificatesCount,
-    averagePassRatePercent: avgPassRate,
-    categoryCount: categoryTree.length,
+    totalMcqQuestions: mcqResult.count || 0,
+    registeredStudents: studentsResult.count || 0,
+    certificatesIssued: certificatesResult.count || 0,
+    averagePassRatePercent,
   };
 }
 
@@ -200,10 +216,12 @@ export async function POST(req: NextRequest) {
   // conversation grows.
   const trimmedHistory = messages.slice(-MAX_HISTORY);
 
-  // One retry on a transient failure (rate limit or a 5xx from Groq) before
-  // giving up on a call — this alone clears most of the flakiness that used
-  // to surface as a raw error to the visitor; whatever's still left after
-  // that falls through to FALLBACK_REPLY below instead of a technical message.
+  // Up to two retries on a transient failure (rate limit or a 5xx from
+  // Groq) before giving up on a call, with increasing backoff — a single
+  // retry doesn't help much against a rate limit that hasn't rolled over
+  // yet. This clears most of the flakiness that used to surface as a raw
+  // error to the visitor; whatever's still left after that falls through to
+  // FALLBACK_REPLY below instead of a technical message.
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
   const callGroq = async (payload: Record<string, unknown>) => {
     const attempt = () =>
@@ -213,8 +231,9 @@ export async function POST(req: NextRequest) {
         body: JSON.stringify(payload),
       });
     let res = await attempt();
-    if (!res.ok && (res.status === 429 || res.status >= 500)) {
-      await sleep(900);
+    for (const delayMs of [800, 1600]) {
+      if (res.ok || (res.status !== 429 && res.status < 500)) break;
+      await sleep(delayMs);
       res = await attempt();
     }
     return res;
