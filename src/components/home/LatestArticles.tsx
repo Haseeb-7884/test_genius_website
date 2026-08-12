@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { FileText, Calendar } from 'lucide-react';
+import { FileText, ArrowRight } from 'lucide-react';
 import { BlogListItem } from '../../types';
+import { playfair } from '../../lib/fonts';
 import Reveal from './Reveal';
 
 const categoryColors = [
@@ -12,10 +13,16 @@ export default function LatestArticles({ blogs }: { blogs: BlogListItem[] }) {
   return (
     <section id="latest-articles" className="py-16 px-4 bg-gray-50 dark:bg-[#0f172a]">
       <div className="max-w-6xl mx-auto">
-        <Reveal className="text-center mb-12">
-          <span className="inline-block px-4 py-1 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-3">From Our Blog</span>
-          <h2 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">Latest Articles</h2>
-          <p className="text-gray-600 dark:text-gray-400">Expert guides and tips to help you learn faster</p>
+        <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-12">
+          <div>
+            <span className="inline-block px-4 py-1 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-3">Latest From The Blog</span>
+            <h2 className={`${playfair.className} text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white`}>Study tips &amp; exam guides</h2>
+          </div>
+          {blogs.length > 0 && (
+            <Link href="/blog" className="hidden sm:flex items-center gap-1 text-[#7c3aed] font-medium hover:gap-1.5 transition-all">
+              View all articles <ArrowRight className="w-4 h-4" />
+            </Link>
+          )}
         </Reveal>
 
         {blogs.length === 0 ? (
@@ -47,21 +54,17 @@ export default function LatestArticles({ blogs }: { blogs: BlogListItem[] }) {
                       )}
                       <h3 className="font-semibold text-[#1e3a5f] dark:text-white mb-2 line-clamp-2 group-hover:text-[#7c3aed] transition leading-snug">{blog.title}</h3>
                       <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">{blog.excerpt}</p>
-                      <div className="flex items-center justify-between text-xs text-gray-400 pt-3 border-t border-gray-100 dark:border-gray-700">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          {new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                        </span>
-                        <span>{blog.read_time_minutes} min read</span>
-                      </div>
+                      <span className="text-xs text-gray-400">
+                        {new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </span>
                     </div>
                   </Link>
                 );
               })}
             </div>
-            <div className="text-center mt-8">
-              <Link href="/blog" className="inline-block px-6 py-3 border-2 border-[#7c3aed] text-[#7c3aed] rounded-lg hover:bg-[#7c3aed] hover:text-white transition font-medium">
-                View All Articles →
+            <div className="text-center mt-8 sm:hidden">
+              <Link href="/blog" className="inline-flex items-center gap-1 text-[#7c3aed] font-medium">
+                View all articles <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </>

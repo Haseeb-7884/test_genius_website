@@ -140,8 +140,8 @@ const Navbar: React.FC = () => {
               </>
             ) : (
               <>
-                <PortalLink href="/login" className="px-4 py-2 text-sm rounded-lg hover:bg-white/10 transition">Login</PortalLink>
-                <PortalLink href="/register" className="px-4 py-2 bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] text-sm rounded-lg hover:shadow-lg hover:shadow-purple-900/40 transition font-medium">
+                <PortalLink href="/login" className="px-4 py-2 text-sm rounded-full border border-white/25 hover:bg-white/10 transition">Sign In</PortalLink>
+                <PortalLink href="/register" className="px-4 py-2 bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] text-sm rounded-full hover:shadow-lg hover:shadow-purple-900/40 transition font-medium">
                   Register Free
                 </PortalLink>
               </>
@@ -190,8 +190,8 @@ const Navbar: React.FC = () => {
               </>
             ) : (
               <>
-                <PortalLink href="/login" className="block px-3 py-2 rounded-lg hover:bg-white/10 text-white text-sm" onClick={() => setMobileMenuOpen(false)}>Login</PortalLink>
-                <PortalLink href="/register" className="block px-3 py-2 bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] rounded-lg text-white text-sm font-medium" onClick={() => setMobileMenuOpen(false)}>Register Free</PortalLink>
+                <PortalLink href="/login" className="block px-3 py-2 rounded-full border border-white/25 hover:bg-white/10 text-white text-sm text-center" onClick={() => setMobileMenuOpen(false)}>Sign In</PortalLink>
+                <PortalLink href="/register" className="block px-3 py-2 mt-1.5 bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] rounded-full text-white text-sm font-medium text-center" onClick={() => setMobileMenuOpen(false)}>Register Free</PortalLink>
               </>
             )}
           </div>

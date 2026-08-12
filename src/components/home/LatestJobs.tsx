@@ -1,29 +1,42 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar } from 'lucide-react';
+import { Briefcase, Building2, Star, MapPin, DollarSign, ArrowRight } from 'lucide-react';
 import { JobListItem, JobType } from '../../types';
+import { playfair } from '../../lib/fonts';
 import Reveal from './Reveal';
 
 const categoryColors = [
   'from-blue-500 to-blue-700', 'from-green-500 to-green-700', 'from-purple-500 to-purple-700',
 ];
 
+// Solid pills, matching the filled-badge treatment used across every other
+// section (LatestMCQs difficulty pills, HowItWorks mode badges) — kept the
+// real job_type values (full-time/part-time/contract/remote/internship)
+// rather than swapping in the Figma mockup's illustrative "Government/
+// Provincial/Semi-Govt" labels, since that's a different taxonomy than
+// what job postings in the database actually use.
 const jobTypeBadge: Record<JobType, string> = {
-  'full-time':  'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400',
-  'part-time':  'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
-  'contract':   'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
-  'remote':     'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-400',
-  'internship': 'bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-400',
+  'full-time':  'bg-emerald-500 text-white',
+  'part-time':  'bg-blue-500 text-white',
+  'contract':   'bg-amber-500 text-white',
+  'remote':     'bg-violet-500 text-white',
+  'internship': 'bg-pink-500 text-white',
 };
 
 export default function LatestJobs({ jobs }: { jobs: JobListItem[] }) {
   return (
     <section id="latest-jobs" className="py-16 px-4 bg-white dark:bg-[#1e293b]">
       <div className="max-w-6xl mx-auto">
-        <Reveal className="text-center mb-12">
-          <span className="inline-block px-4 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 rounded-full text-sm font-medium mb-3">Career Opportunities</span>
-          <h2 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">Latest Jobs</h2>
-          <p className="text-gray-600 dark:text-gray-400">Explore open positions across every subject we cover</p>
+        <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-12">
+          <div>
+            <span className="inline-block px-4 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 rounded-full text-sm font-medium mb-3">Latest Jobs</span>
+            <h2 className={`${playfair.className} text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white`}>Government &amp; competitive posts</h2>
+          </div>
+          {jobs.length > 0 && (
+            <Link href="/jobs" className="hidden sm:flex items-center gap-1 text-[#7c3aed] font-medium hover:gap-1.5 transition-all">
+              All job listings <ArrowRight className="w-4 h-4" />
+            </Link>
+          )}
         </Reveal>
 
         {jobs.length === 0 ? (
@@ -51,9 +64,17 @@ export default function LatestJobs({ jobs }: { jobs: JobListItem[] }) {
                             <Building2 className="w-6 h-6 text-white" />
                           </div>
                         )}
-                        {job.is_featured && (
+                        {job.is_featured ? (
                           <span className="flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-full">
                             <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> Featured
+                          </span>
+                        ) : (
+                          // The DB has no application-deadline field for jobs — only
+                          // published_at — so this stays honestly labeled "Posted"
+                          // rather than copying Figma's illustrative "Deadline:" text,
+                          // which would misrepresent a real closing date that doesn't exist.
+                          <span className="text-[10px] text-gray-400">
+                            Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                           </span>
                         )}
                       </div>
@@ -66,21 +87,17 @@ export default function LatestJobs({ jobs }: { jobs: JobListItem[] }) {
                         {job.location && <p className="text-xs text-gray-400 flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> {job.location}</p>}
                         {job.salary_range && <p className="text-xs text-gray-400 flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" /> {job.salary_range}</p>}
                       </div>
-                      <div className="flex items-center justify-between text-xs pt-3 border-t border-gray-100 dark:border-gray-700">
-                        <span className="text-gray-400 flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                        </span>
-                        <span className="text-[#7c3aed] font-medium group-hover:underline">View Job →</span>
+                      <div className="flex items-center justify-end text-xs pt-3 border-t border-gray-100 dark:border-gray-700">
+                        <span className="text-[#7c3aed] font-medium group-hover:underline">Apply →</span>
                       </div>
                     </div>
                   </Link>
                 );
               })}
             </div>
-            <div className="text-center mt-8">
-              <Link href="/jobs" className="inline-block px-6 py-3 border-2 border-[#7c3aed] text-[#7c3aed] rounded-lg hover:bg-[#7c3aed] hover:text-white transition font-medium">
-                View All Jobs →
+            <div className="text-center mt-8 sm:hidden">
+              <Link href="/jobs" className="inline-flex items-center gap-1 text-[#7c3aed] font-medium">
+                All job listings <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </>

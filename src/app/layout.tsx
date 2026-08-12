@@ -10,18 +10,20 @@ import './globals.css';
 // via their own generateMetadata export (the home page does, below).
 export const metadata: Metadata = {
   title: {
-    default: 'TestGenius — Free MCQ Learning Platform',
+    default: 'TestGenius — Free MCQ Learning Platform for Pakistan',
     template: '%s | TestGenius',
   },
-  description: 'Practice dynamic MCQ quizzes, read expert articles, and find your next career opportunity — all in one place. Free to join.',
+  description: 'Practice verified MCQs for NTS, CSS, and university admissions. Read expert exam guides and find your next career opportunity — all free to join.',
   metadataBase: new URL('https://testgenius.pk'),
   alternates: { canonical: '/' },
   openGraph: {
     siteName: 'TestGenius',
     type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'TestGenius — Free MCQ Practice for Pakistan' }],
   },
   twitter: {
     card: 'summary_large_image',
+    images: ['/og-image.png'],
   },
 };
 
@@ -36,7 +38,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         '@type': 'Organization',
         name: 'TestGenius',
         url: 'https://testgenius.pk',
-        logo: 'https://testgenius.pk/logo.png',
+        // Was pointing at /logo.png, which doesn't exist anywhere in
+        // /public — a 404'ing logo reference actively hurts eligibility
+        // for Google's Organization/Logo rich results. apple-icon.png is
+        // a real file (180x180, well above Google's 112x112 minimum).
+        logo: 'https://testgenius.pk/apple-icon.png',
       },
       {
         '@type': 'WebSite',

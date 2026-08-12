@@ -19,6 +19,7 @@ import HowItWorks from '../components/home/HowItWorks';
 import LatestArticles from '../components/home/LatestArticles';
 import LatestJobs from '../components/home/LatestJobs';
 import WhyTestGenius from '../components/home/WhyTestGenius';
+import GeniPromo from '../components/home/GeniPromo';
 import About from '../components/home/About';
 import Testimonials from '../components/home/Testimonials';
 import ContactSection from '../components/home/ContactForm';
@@ -26,14 +27,36 @@ import CTA from '../components/home/CTA';
 
 // Page-specific SEO — this is what actually shows up in Google search
 // results and social share previews for the homepage specifically.
+//
+// title uses `absolute` deliberately: layout.tsx's root metadata sets
+// title.template = '%s | TestGenius', and a plain string here would get
+// that template applied on top — rendering as "...MCQ Practice |
+// TestGenius", stacking the brand name twice in the actual <title> tag.
+// `absolute` opts this one page out of the template.
+//
+// Copy also now matches the actual positioning established across the
+// rest of the homepage (Hero, section content) — NTS/CSS/university
+// admissions for a Pakistani audience — instead of the previous generic
+// "master any subject" phrasing, which didn't reflect what's on the page
+// or what people are actually searching for.
 export const metadata: Metadata = {
-  title: 'TestGenius — Master Any Subject with Free MCQ Practice',
-  description: 'Practice MCQ quizzes, track your progress, and earn verified certificates. Browse expert articles and job listings — free to join TestGenius.',
+  title: { absolute: 'TestGenius — Free NTS, CSS & University Admission MCQ Practice' },
+  description: "Practice verified MCQs for NTS, CSS, and university admissions in Pakistan. Take a quiz, get instant results, and earn a free verified certificate — 100% free.",
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'TestGenius — Free MCQ Learning Platform',
-    description: 'Practice quizzes, track progress, earn certificates. Join thousands of learners.',
+    title: "TestGenius — Pakistan's Free MCQ Practice Platform",
+    description: 'Practice verified MCQs for NTS, CSS, and university admissions. Instant results, free certificates on passing.',
     url: '/',
+    type: 'website',
+    // Explicit here (not just relying on layout.tsx's default) since this
+    // is the page most likely to actually get shared — no risk of the
+    // metadata-merge behavior between layout and page silently dropping it.
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'TestGenius — Free MCQ Practice for Pakistan' }],
+  },
+  twitter: {
+    title: "TestGenius — Pakistan's Free MCQ Practice Platform",
+    description: 'Practice verified MCQs for NTS, CSS, and university admissions — free forever.',
+    images: ['/og-image.png'],
   },
 };
 
@@ -46,12 +69,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero
-        usersCount={data.usersCount}
-        totalMCQs={data.totalMCQs}
-        certificatesCount={data.certificatesCount}
-        avgPassRate={data.avgPassRate}
-      />
+      <Hero usersCount={data.usersCount} totalMCQs={data.totalMCQs} />
       <Stats
         totalMCQs={data.totalMCQs}
         usersCount={data.usersCount}
@@ -63,7 +81,8 @@ export default async function HomePage() {
       <HowItWorks />
       <LatestArticles blogs={data.latestBlogs} />
       <LatestJobs jobs={data.latestJobs} />
-      <WhyTestGenius />
+      <WhyTestGenius totalMCQs={data.totalMCQs} />
+      <GeniPromo />
       <About
         totalMCQs={data.totalMCQs}
         usersCount={data.usersCount}

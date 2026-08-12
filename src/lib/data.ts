@@ -26,6 +26,17 @@ interface McqStatRow {
   hard: number;
 }
 
+// Shape returned by get_latest_public_questions() — see
+// 20260812000000_add_public_latest_questions_rpc.sql.
+interface PublicQuestionRow {
+  id: string;
+  question_text: string;
+  difficulty: 'easy' | 'medium' | 'hard' | null;
+  subcategory_id: string | null;
+  category_id: string | null;
+  created_at: string;
+}
+
 // The search box feeds straight into a PostgREST `.or(...)` filter string
 // below — `,` `(` `)` are structural characters in that mini-language
 // (clause separator / grouping), so an unescaped search term could inject
@@ -95,14 +106,16 @@ export async function fetchHomePageData(): Promise<HomePageData> {
       .eq('is_published', true).order('published_at', { ascending: false }).limit(3),
     supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
       .eq('is_published', true).order('published_at', { ascending: false }).limit(3),
-    // Latest MCQs section — excludes subcategory_id IS NULL on purpose: the
-    // admin side has ~2000 legacy questions sitting with no subcategory
-    // link (see the /unlinked-questions cleanup tool in the portal app),
-    // and this is public-facing marketing content, not an internal report,
-    // so nothing unlinked/unreviewed should ever show up here.
-    supabase.from('questions').select('id, question_text, difficulty, subcategory_id, category_id, created_at')
-      .not('subcategory_id', 'is', null)
-      .order('created_at', { ascending: false }).limit(6),
+    // Latest MCQs section — goes through an RPC, not a direct `.from('questions')`
+    // select. The `questions` table's SELECT policy is `TO authenticated`
+    // only (see 20260530142051_create_initial_tables.sql), so an anon
+    // website visitor gets zero rows from a direct select — no error,
+    // just silently empty. get_latest_public_questions() is a SECURITY
+    // DEFINER RPC (20260812000000_add_public_latest_questions_rpc.sql)
+    // that bypasses RLS the same way get_subcategory_mcq_stats() already
+    // does above, and only ever returns subcategory-linked rows — nothing
+    // unlinked/unreviewed shows up on public-facing marketing content.
+    supabase.rpc('get_latest_public_questions', { p_limit: 6 }),
   ]);
 
   // Surface any Supabase errors in the server terminal instead of silently
@@ -150,7 +163,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
 
   // ── Latest questions, with subcategory/category names resolved the same
   // way poolStats does above (one categories fetch, matched in memory) ──────
-  const latestQuestions: QuestionListItem[] = (questionsResult.data || [])
+  const latestQuestions: QuestionListItem[] = ((questionsResult.data || []) as PublicQuestionRow[])
     .filter((q) => q.subcategory_id && q.category_id)
     .map((q) => {
       const sub = allCategories.find((c) => c.id === q.subcategory_id);

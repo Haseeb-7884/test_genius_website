@@ -1,34 +1,36 @@
-import { Trophy, Award, Clock, Smartphone, CheckCircle, Zap } from 'lucide-react';
+import { Zap, Award, BookOpen, Smartphone, Bot, Lock } from 'lucide-react';
+import { playfair } from '../../lib/fonts';
 import Reveal from './Reveal';
 
-const features = [
-  { icon: Trophy, title: 'Instant Results', desc: 'Get your quiz results immediately after submission with detailed question-by-question breakdown and explanations.' },
-  { icon: Award, title: 'Auto Certificates', desc: 'Earn professionally designed verified certificates automatically when you pass. Download as PDF anytime.' },
-  { icon: Clock, title: 'Progress Tracking', desc: 'Track your quiz history, scores, and improvement over time with a personalized student dashboard.' },
-  { icon: Smartphone, title: 'Mobile Friendly', desc: 'Take quizzes on any device — phone, tablet, or desktop. Fully responsive and optimized for all screens.' },
-  { icon: CheckCircle, title: 'Expert-Made Content', desc: 'All quizzes and articles are carefully crafted by subject matter experts ensuring accuracy and relevance.' },
-  { icon: Zap, title: 'Real-Time Database', desc: 'Quizzes, articles and jobs update in real-time. New content added by admins appears instantly for all students.' },
-];
+export default function WhyTestGenius({ totalMCQs }: { totalMCQs: number }) {
+  // "18,000+ Questions" in the Figma mockup is illustrative — using the
+  // real, live totalMCQs count here instead so this claim stays accurate
+  // as the question bank grows (same reasoning as every other real-number
+  // section on this page).
+  const features = [
+    { icon: Zap, iconCls: 'text-amber-500 bg-amber-50 dark:bg-amber-500/10', title: 'Instant Results', desc: 'See your score the moment you submit. No waiting, no refresh.' },
+    { icon: Award, iconCls: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10', title: 'Auto-Certificates', desc: 'Pass a Quiz and get a verifiable certificate — download or share instantly.' },
+    { icon: BookOpen, iconCls: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10', title: `${totalMCQs.toLocaleString()}+ Questions`, desc: 'Every question manually verified by subject-matter experts.' },
+    { icon: Smartphone, iconCls: 'text-gray-500 bg-gray-100 dark:bg-gray-500/10', title: 'Mobile-First', desc: 'Built for slower connections. Loads fast and stays usable on any device.' },
+    { icon: Bot, iconCls: 'text-[#7c3aed] bg-purple-50 dark:bg-purple-500/10', title: 'AI Study Assistant', desc: 'Geni answers your doubts in plain Urdu or English, 24/7.' },
+    { icon: Lock, iconCls: 'text-[#1e3a5f] bg-gray-100 dark:bg-white/5 dark:text-gray-300', title: '100% Free', desc: 'No subscription, no paywalls. Every feature is free to join and use.' },
+  ];
 
-export default function WhyTestGenius() {
   return (
-    <section className="py-16 px-4 bg-gray-50 dark:bg-[#0f172a]">
+    <section className="py-16 px-4 bg-white dark:bg-[#1e293b]">
       <div className="max-w-6xl mx-auto">
         <Reveal className="text-center mb-12">
-          <span className="inline-block px-4 py-1 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-3">Our Advantages</span>
-          <h2 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">Why TestGenius?</h2>
-          <p className="text-gray-600 dark:text-gray-400">Features that make learning smarter and faster</p>
+          <span className="inline-block px-4 py-1 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-3">Why TestGenius</span>
+          <h2 className={`${playfair.className} text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3`}>Everything you need. Nothing you don&apos;t.</h2>
         </Reveal>
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {features.map((f) => (
-            <div key={f.title} className="flex gap-4 p-5 bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 hover:border-purple-200 dark:hover:border-purple-700 transition">
-              <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-xl flex items-center justify-center">
-                <f.icon className="w-6 h-6 text-white" />
+            <div key={f.title} className="p-5 bg-gray-50 dark:bg-[#0f172a] rounded-2xl border border-gray-100 dark:border-gray-700 hover:border-purple-200 dark:hover:border-purple-700 transition">
+              <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-3 ${f.iconCls}`}>
+                <f.icon className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="font-semibold text-[#1e3a5f] dark:text-white mb-1">{f.title}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{f.desc}</p>
-              </div>
+              <h3 className="font-semibold text-[#1e3a5f] dark:text-white mb-1">{f.title}</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">{f.desc}</p>
             </div>
           ))}
         </div>

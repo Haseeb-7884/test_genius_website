@@ -28,6 +28,15 @@ export default function GeniChatWidget() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, loading]);
 
+  // Lets other components (e.g. the homepage's "Meet Geni" promo section)
+  // open this floating widget without prop-drilling isOpen through the
+  // whole tree — this widget is mounted once, globally, in layout.tsx.
+  useEffect(() => {
+    const openChat = () => setIsOpen(true);
+    window.addEventListener('open-geni-chat', openChat);
+    return () => window.removeEventListener('open-geni-chat', openChat);
+  }, []);
+
   const handleSend = async () => {
     const trimmed = input.trim();
     if (!trimmed || loading) return;

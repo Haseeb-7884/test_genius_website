@@ -11,8 +11,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://testgenius.pk';
   const supabase = await createClient();
 
-  const [categoriesResult, blogsResult, jobsResult] = await Promise.all([
+  const [categoriesResult, subcategoriesResult, blogsResult, jobsResult] = await Promise.all([
     supabase.from('categories').select('id, parent_id').is('parent_id', null),
+    // /subject/[id] pages — the actual per-subject MCQ pages, and the pages
+    // with the most real, unique, indexable content on the whole site —
+    // were missing from this sitemap entirely before this fix. Only
+    // categories (parent_id IS NULL) were included, never the subcategories
+    // underneath them.
+    supabase.from('categories').select('id, parent_id').not('parent_id', 'is', null),
     supabase.from('blogs').select('slug, updated_at').eq('is_published', true),
     supabase.from('jobs').select('slug, updated_at').eq('is_published', true),
   ]);
@@ -33,6 +39,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  // Higher priority than category pages — these are where the real,
+  // unique MCQ content and stats actually live, one per subject.
+  const subjectPages: MetadataRoute.Sitemap = (subcategoriesResult.data || []).map((sub) => ({
+    url: `${baseUrl}/subject/${sub.id}`,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
   const blogPages: MetadataRoute.Sitemap = (blogsResult.data || []).map((blog) => ({
     url: `${baseUrl}/blog/${blog.slug}`,
     lastModified: blog.updated_at,
@@ -47,5 +61,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticPages, ...categoryPages, ...blogPages, ...jobPages];
+  return [...staticPages, ...categoryPages, ...subjectPages, ...blogPages, ...jobPages];
 }
