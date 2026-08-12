@@ -43,8 +43,8 @@ export default function Hero({ usersCount, totalMCQs }: HeroProps) {
             </h1>
 
             <p className="text-lg text-gray-600 dark:text-gray-300 mb-6 leading-relaxed max-w-xl animate-fade-up" style={{ animationDelay: '200ms' }}>
-              Practice {totalMCQs.toLocaleString()}+ verified questions for NTS, CSS, university admissions, and
-              more. Take a Quiz, score above 60%, and download a verifiable certificate — all free.
+              Practice {totalMCQs.toLocaleString()}+ verified MCQs for NTS, CSS, and university admissions across
+              Pakistan. Take a quiz, score above 60%, and download a verifiable certificate — all free.
             </p>
 
             <ul className="mb-8 space-y-2.5 animate-fade-up" style={{ animationDelay: '250ms' }}>
