@@ -14,6 +14,7 @@ export const revalidate = 300;
 import Hero from '../components/home/Hero';
 import Stats from '../components/home/Stats';
 import Categories from '../components/home/Categories';
+import LatestMCQs from '../components/home/LatestMCQs';
 import HowItWorks from '../components/home/HowItWorks';
 import LatestArticles from '../components/home/LatestArticles';
 import LatestJobs from '../components/home/LatestJobs';
@@ -45,7 +46,12 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero usersCount={data.usersCount} />
+      <Hero
+        usersCount={data.usersCount}
+        totalMCQs={data.totalMCQs}
+        certificatesCount={data.certificatesCount}
+        avgPassRate={data.avgPassRate}
+      />
       <Stats
         totalMCQs={data.totalMCQs}
         usersCount={data.usersCount}
@@ -53,6 +59,7 @@ export default async function HomePage() {
         avgPassRate={data.avgPassRate}
       />
       <Categories categoryTree={data.categoryTree} poolStats={data.poolStats} />
+      <LatestMCQs questions={data.latestQuestions} />
       <HowItWorks />
       <LatestArticles blogs={data.latestBlogs} />
       <LatestJobs jobs={data.latestJobs} />

@@ -8,7 +8,8 @@ import { createClient } from './supabase/public';
 import { createClient as createAuthClient } from './supabase/server';
 import type { User } from '@supabase/supabase-js';
 import {
-  Category, CategoryWithChildren, SubcategoryWithStats, SubcategoryPoolStats, BlogListItem, JobListItem, HomePageData,
+  Category, CategoryWithChildren, SubcategoryWithStats, SubcategoryPoolStats, BlogListItem, JobListItem,
+  QuestionListItem, HomePageData,
 } from '../types';
 
 // Confirmed working directly in Supabase: get_subcategory_mcq_stats() returns
@@ -83,6 +84,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
     mcqStats,
     blogsResult,
     jobsResult,
+    questionsResult,
   ] = await Promise.all([
     supabase.from('categories').select('id, name, description, parent_id'),
     supabase.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
@@ -93,6 +95,14 @@ export async function fetchHomePageData(): Promise<HomePageData> {
       .eq('is_published', true).order('published_at', { ascending: false }).limit(3),
     supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
       .eq('is_published', true).order('published_at', { ascending: false }).limit(3),
+    // Latest MCQs section — excludes subcategory_id IS NULL on purpose: the
+    // admin side has ~2000 legacy questions sitting with no subcategory
+    // link (see the /unlinked-questions cleanup tool in the portal app),
+    // and this is public-facing marketing content, not an internal report,
+    // so nothing unlinked/unreviewed should ever show up here.
+    supabase.from('questions').select('id, question_text, difficulty, subcategory_id, category_id, created_at')
+      .not('subcategory_id', 'is', null)
+      .order('created_at', { ascending: false }).limit(6),
   ]);
 
   // Surface any Supabase errors in the server terminal instead of silently
@@ -102,7 +112,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
   const namedResults: [string, { error: unknown } ][] = [
     ['categories', categoriesResult], ['students', studentsResult],
     ['certificates', certificatesResult], ['attempts', attemptsResult],
-    ['blogs', blogsResult], ['jobs', jobsResult],
+    ['blogs', blogsResult], ['jobs', jobsResult], ['questions', questionsResult],
   ];
   for (const [name, result] of namedResults) {
     if (result.error) console.error(`[fetchHomePageData] "${name}" query failed:`, result.error);
@@ -138,11 +148,31 @@ export async function fetchHomePageData(): Promise<HomePageData> {
     ? Math.round((attempts.filter((a) => a.passed).length / attempts.length) * 100)
     : 0;
 
+  // ── Latest questions, with subcategory/category names resolved the same
+  // way poolStats does above (one categories fetch, matched in memory) ──────
+  const latestQuestions: QuestionListItem[] = (questionsResult.data || [])
+    .filter((q) => q.subcategory_id && q.category_id)
+    .map((q) => {
+      const sub = allCategories.find((c) => c.id === q.subcategory_id);
+      const cat = allCategories.find((c) => c.id === q.category_id);
+      return {
+        id: q.id,
+        question_text: q.question_text,
+        difficulty: q.difficulty,
+        subcategory_id: q.subcategory_id as string,
+        subcategoryName: sub?.name || 'General',
+        categoryId: q.category_id as string,
+        categoryName: cat?.name || 'General',
+        created_at: q.created_at,
+      };
+    });
+
   return {
     categoryTree,
     poolStats,
     latestBlogs: (blogsResult.data || []) as BlogListItem[],
     latestJobs: (jobsResult.data || []) as JobListItem[],
+    latestQuestions,
     usersCount: studentsResult.count || 0,
     certificatesCount: certificatesResult.count || 0,
     avgPassRate,

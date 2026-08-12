@@ -2,9 +2,9 @@ import { Star } from 'lucide-react';
 import Reveal from './Reveal';
 
 const testimonials = [
-  { name: 'Alex Johnson', role: 'Software Engineer', rating: 5, text: 'TestGenius helped me ace my certification exam. The practice quizzes are incredibly helpful and well-structured!' },
-  { name: 'Sarah Chen', role: 'Medical Student', rating: 5, text: 'I love the instant results and certificates. It keeps me motivated to keep learning every single day!' },
-  { name: 'Michael Brown', role: 'Teacher', rating: 4, text: 'Great platform for testing knowledge. The variety of quizzes is impressive and the interface is very clean.' },
+  { name: 'Ahmed Raza', role: 'NTS Aspirant, Lahore', rating: 5, text: 'I was preparing for my NTS test and TestGenius’s practice mode made revision so much easier. Attempting the same subject again and again without repeating questions kept things fresh.' },
+  { name: 'Ayesha Khan', role: 'BS Computer Science Student, Karachi', rating: 5, text: 'The instant certificate after passing a quiz genuinely feels rewarding. I use it to track my progress before university exams.' },
+  { name: 'Bilal Hussain', role: 'CSS Candidate, Islamabad', rating: 4, text: 'Huge question pool across so many subjects. Being able to just pick a subcategory and practice at my own pace, no pressure, is exactly what I needed.' },
 ];
 
 export default function Testimonials() {

@@ -54,11 +54,23 @@ export interface JobListItem {
   comment_count?: number;
 }
 
+export interface QuestionListItem {
+  id: string;
+  question_text: string;
+  difficulty: 'easy' | 'medium' | 'hard' | null;
+  subcategory_id: string;
+  subcategoryName: string;
+  categoryId: string;
+  categoryName: string;
+  created_at: string;
+}
+
 export interface HomePageData {
   categoryTree: CategoryWithChildren[];
   poolStats: SubcategoryPoolStats[];
   latestBlogs: BlogListItem[];
   latestJobs: JobListItem[];
+  latestQuestions: QuestionListItem[];
   usersCount: number;
   certificatesCount: number;
   avgPassRate: number;
