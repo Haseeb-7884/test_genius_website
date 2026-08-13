@@ -41,7 +41,11 @@ import CTA from '../components/home/CTA';
 // or what people are actually searching for.
 export const metadata: Metadata = {
   title: { absolute: 'TestGenius — Free NTS, CSS & University Admission MCQ Practice' },
-  description: "Practice verified MCQs for NTS, CSS, and university admissions in Pakistan. Take a quiz, get instant results, and earn a free verified certificate — 100% free.",
+  // Kept to 146 characters — Google truncates meta descriptions around
+  // 155-160 characters (varies by pixel width), and the previous version
+  // (159 chars) was right at the edge of getting cut off mid-sentence in
+  // search results.
+  description: 'Practice verified MCQs for NTS, CSS, and university admissions in Pakistan. Get instant results and a verified certificate on passing — 100% free.',
   alternates: { canonical: '/' },
   openGraph: {
     title: "TestGenius — Pakistan's Free MCQ Practice Platform",
