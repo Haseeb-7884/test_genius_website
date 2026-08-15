@@ -19,6 +19,23 @@ const MODEL = 'llama-3.1-8b-instant';
 const FALLBACK_REPLY =
   "Sorry about that — I didn't quite catch that one. Could you try asking again? And if it keeps happening, our team's happy to help directly at support@testgenius.com.";
 
+const TOOL_NAMES = ['get_latest_updates', 'get_platform_stats', 'list_categories', 'search_jobs', 'search_blogs'];
+
+// Belt-and-suspenders for the "Geni told the user to go call
+// get_latest_updates herself" bug: the system prompt now explicitly says
+// never to mention a tool by name, but a small model can still slip and
+// narrate its own process. Rather than trying to surgically patch a
+// sentence that references internal plumbing (fragile, unpredictable
+// grammar), any literal tool-name leak is treated as a sign the reply
+// already went off the rails, and swapped for a clean recovery line —
+// distinct from FALLBACK_REPLY so the two failure modes stay
+// distinguishable in server logs.
+function scrubToolLeakage(reply: string): string {
+  if (!TOOL_NAMES.some((name) => reply.includes(name))) return reply;
+  console.warn('Geni reply leaked an internal tool name, replacing with a clean recovery line:', reply);
+  return "Let's back up a second — could you tell me a bit more about what you're looking for? Or if it's easier, our team's happy to help directly at support@testgenius.com.";
+}
+
 // ── The only tools this public, logged-out assistant is allowed to call ──
 // Deliberately narrow and both read-only: this widget has no session and no
 // per-user data, so the only things a static system prompt can never answer
@@ -37,8 +54,7 @@ const GENI_WEBSITE_TOOLS = [
     type: 'function' as const,
     function: {
       name: 'get_latest_updates',
-      description:
-        "Get the single most recently published blog article AND the single most recently posted job listing on TestGenius right now, each with title, posted date, and a link. Use this whenever a visitor asks what's new, latest, newest, or recently added — for blogs, jobs, or the site in general.",
+      description: "Most recent blog article and job listing posted right now (title, date, link). Use for 'what's new / latest / recently added'.",
       parameters: { type: 'object', properties: {} },
     },
   },
@@ -46,8 +62,7 @@ const GENI_WEBSITE_TOOLS = [
     type: 'function' as const,
     function: {
       name: 'get_platform_stats',
-      description:
-        "Get real, current platform-wide numbers that are already shown publicly on the TestGenius homepage: total MCQ questions available, total registered students, certificates issued so far, and the average quiz pass rate. Use this whenever a visitor asks things like 'how many MCQs do you have', 'how many students use this', 'what's your pass rate', or any similar public numbers question — these are public stats, always answer them directly.",
+      description: "Real current counts: total MCQs, registered students, certificates issued, average pass rate. Use for any 'how many' / 'what's your pass rate' question — public data, always answer directly.",
       parameters: { type: 'object', properties: {} },
     },
   },
@@ -55,8 +70,7 @@ const GENI_WEBSITE_TOOLS = [
     type: 'function' as const,
     function: {
       name: 'list_categories',
-      description:
-        "Get the COMPLETE, real, current list of every MCQ category and subcategory on TestGenius right now, each subcategory with its live question count. This is the ONLY source of truth for category/subcategory names — never state, confirm, or deny that a category exists from memory. Call this EVERY time a visitor asks about a subject, topic, or category by name (e.g. 'do you have NTS', 'is there a Public Service Commission category', 'what categories do you have', 'give me a category', 'any MCQs on X') and compare their wording against the real list this returns before answering. No parameters needed — it always returns everything, so you can match against any phrasing yourself.",
+      description: "The complete, real, live list of every category and subcategory, each with total + easy/medium/hard question counts — the ONLY source of truth for names. Call before naming, confirming, or denying ANY category/subcategory/subject, however the visitor phrases it.",
       parameters: { type: 'object', properties: {} },
     },
   },
@@ -64,11 +78,10 @@ const GENI_WEBSITE_TOOLS = [
     type: 'function' as const,
     function: {
       name: 'search_jobs',
-      description:
-        "Search real, currently-published job listings on TestGenius by keyword (matches job title or company name). Use this whenever a visitor asks for jobs about a specific topic, role, or company — never guess or invent a job listing's existence or title.",
+      description: "Search real published job listings by keyword (title or company). Returns location, type, and salary range too — use those for follow-ups instead of guessing. Call before confirming or denying that a specific job exists.",
       parameters: {
         type: 'object',
-        properties: { query: { type: 'string', description: 'Keyword to search for, e.g. "developer", "NTS", "teaching".' } },
+        properties: { query: { type: 'string', description: 'Keyword, e.g. "developer", "NTS".' } },
         required: ['query'],
       },
     },
@@ -77,11 +90,10 @@ const GENI_WEBSITE_TOOLS = [
     type: 'function' as const,
     function: {
       name: 'search_blogs',
-      description:
-        "Search real, currently-published blog articles on TestGenius by keyword (matches the article title). Use this whenever a visitor asks if there's an article about a specific topic — never guess or invent an article's existence or title.",
+      description: "Search real published blog articles by keyword (title). Returns an excerpt too — use it to describe what the article covers. Call before confirming or denying that a specific article exists.",
       parameters: {
         type: 'object',
-        properties: { query: { type: 'string', description: 'Keyword to search for, e.g. "CSS exam tips", "NTS".' } },
+        properties: { query: { type: 'string', description: 'Keyword, e.g. "exam tips", "NTS".' } },
         required: ['query'],
       },
     },
@@ -161,15 +173,25 @@ async function getPlatformStats() {
 // drift from what's actually on the site.
 async function listCategories() {
   const { categoryTree, poolStats } = await fetchAllCategoriesData();
-  const statsBySubId = new Map(poolStats.map((s) => [s.subcategoryId, s.totalQuestions]));
+  // Easy/medium/hard breakdown was already being fetched (poolStats has it)
+  // but wasn't being surfaced — "does the Biology set have easy questions"
+  // is a completely reasonable follow-up that shouldn't need a tool that
+  // doesn't exist.
+  const statsBySubId = new Map(poolStats.map((s) => [s.subcategoryId, s]));
 
   return {
     categories: categoryTree.map((cat) => ({
       name: cat.name,
-      subcategories: cat.children.map((sub) => ({
-        name: sub.name,
-        totalMCQs: statsBySubId.get(sub.id) || 0,
-      })),
+      subcategories: cat.children.map((sub) => {
+        const stats = statsBySubId.get(sub.id);
+        return {
+          name: sub.name,
+          totalMCQs: stats?.totalQuestions || 0,
+          easy: stats?.easyCount || 0,
+          medium: stats?.mediumCount || 0,
+          hard: stats?.hardCount || 0,
+        };
+      }),
     })),
   };
 }
@@ -178,28 +200,40 @@ async function searchJobs(query: string) {
   const safe = sanitizeSearchTerm(query || '');
   if (!safe) return { jobs: [] };
   const supabase = await createClient();
+  // Returns enough fields to answer the obvious follow-ups (location? paid?
+  // what type?) in the SAME reply — without this, a visitor asking "any
+  // remote ones?" right after would need a tool call that doesn't exist,
+  // landing right back in a fallback/guess. Still no full description or
+  // apply-contact details — those stay on the actual job page.
   const { data, error } = await supabase
     .from('jobs')
-    .select('title, slug, company')
+    .select('title, slug, company, location, job_type, salary_range')
     .eq('is_published', true)
     .or(`title.ilike.%${safe}%,company.ilike.%${safe}%`)
     .limit(5);
   if (error) { console.error('[Geni searchJobs] query failed:', error); return { jobs: [] }; }
-  return { jobs: (data || []).map((j) => ({ title: j.title, company: j.company, url: `/jobs/${j.slug}` })) };
+  return {
+    jobs: (data || []).map((j) => ({
+      title: j.title, company: j.company, location: j.location, type: j.job_type,
+      salaryRange: j.salary_range, url: `/jobs/${j.slug}`,
+    })),
+  };
 }
 
 async function searchBlogs(query: string) {
   const safe = sanitizeSearchTerm(query || '');
   if (!safe) return { articles: [] };
   const supabase = await createClient();
+  // Includes the excerpt so Geni can actually describe what an article
+  // covers, not just confirm a title exists — same reasoning as jobs above.
   const { data, error } = await supabase
     .from('blogs')
-    .select('title, slug')
+    .select('title, slug, excerpt')
     .eq('is_published', true)
     .ilike('title', `%${safe}%`)
     .limit(5);
   if (error) { console.error('[Geni searchBlogs] query failed:', error); return { articles: [] }; }
-  return { articles: (data || []).map((b) => ({ title: b.title, url: `/blog/${b.slug}` })) };
+  return { articles: (data || []).map((b) => ({ title: b.title, excerpt: b.excerpt, url: `/blog/${b.slug}` })) };
 }
 
 async function runTool(name: string | undefined, args: Record<string, unknown>): Promise<unknown> {
@@ -331,13 +365,19 @@ export async function POST(req: NextRequest) {
   try {
     const baseMessages = [{ role: 'system', content: GENI_SYSTEM_PROMPT }, ...trimmedHistory];
 
+    // Higher cap than the final-answer call below: with 5 tools now
+    // available, this call sometimes needs room for the model's own
+    // reasoning plus a well-formed tool_calls block before it hits a
+    // token wall — a truncated tool call here was a likely cause of
+    // Geni falling back to FALLBACK_REPLY on perfectly answerable
+    // questions (e.g. "is there a Science category").
     const groqRes = await callGroq({
       model: MODEL,
       messages: baseMessages,
       tools: GENI_WEBSITE_TOOLS,
       tool_choice: 'auto',
       temperature: 0.4,
-      max_tokens: 500,
+      max_tokens: 800,
     });
 
     if (!groqRes.ok) {
@@ -399,7 +439,7 @@ export async function POST(req: NextRequest) {
 
     const reply: string | undefined = message?.content?.trim();
 
-    return NextResponse.json({ reply: reply || FALLBACK_REPLY });
+    return NextResponse.json({ reply: reply ? scrubToolLeakage(reply) : FALLBACK_REPLY });
   } catch (err) {
     console.error('Geni chat request failed:', err);
     return NextResponse.json({ reply: FALLBACK_REPLY });
