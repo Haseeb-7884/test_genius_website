@@ -109,6 +109,7 @@ export default function GeniChatWidget() {
           {/* Messages */}
           <div
             ref={scrollRef}
+            data-lenis-prevent
             className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gray-50 dark:bg-[#0a0f1e]"
             style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(139,92,246,0.3) transparent' }}
           >

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GENI_SYSTEM_PROMPT } from '../../../lib/geniPrompt';
 import { createClient } from '../../../lib/supabase/public';
+import { fetchAllCategoriesData, sanitizeSearchTerm } from '../../../lib/data';
 
 // Groq's OpenAI-compatible endpoint — free tier, no billing needed at this
 // scale. Swap this out (and the fetch below) if a different provider is
@@ -48,6 +49,41 @@ const GENI_WEBSITE_TOOLS = [
       description:
         "Get real, current platform-wide numbers that are already shown publicly on the TestGenius homepage: total MCQ questions available, total registered students, certificates issued so far, and the average quiz pass rate. Use this whenever a visitor asks things like 'how many MCQs do you have', 'how many students use this', 'what's your pass rate', or any similar public numbers question — these are public stats, always answer them directly.",
       parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function' as const,
+    function: {
+      name: 'list_categories',
+      description:
+        "Get the COMPLETE, real, current list of every MCQ category and subcategory on TestGenius right now, each subcategory with its live question count. This is the ONLY source of truth for category/subcategory names — never state, confirm, or deny that a category exists from memory. Call this EVERY time a visitor asks about a subject, topic, or category by name (e.g. 'do you have NTS', 'is there a Public Service Commission category', 'what categories do you have', 'give me a category', 'any MCQs on X') and compare their wording against the real list this returns before answering. No parameters needed — it always returns everything, so you can match against any phrasing yourself.",
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function' as const,
+    function: {
+      name: 'search_jobs',
+      description:
+        "Search real, currently-published job listings on TestGenius by keyword (matches job title or company name). Use this whenever a visitor asks for jobs about a specific topic, role, or company — never guess or invent a job listing's existence or title.",
+      parameters: {
+        type: 'object',
+        properties: { query: { type: 'string', description: 'Keyword to search for, e.g. "developer", "NTS", "teaching".' } },
+        required: ['query'],
+      },
+    },
+  },
+  {
+    type: 'function' as const,
+    function: {
+      name: 'search_blogs',
+      description:
+        "Search real, currently-published blog articles on TestGenius by keyword (matches the article title). Use this whenever a visitor asks if there's an article about a specific topic — never guess or invent an article's existence or title.",
+      parameters: {
+        type: 'object',
+        properties: { query: { type: 'string', description: 'Keyword to search for, e.g. "CSS exam tips", "NTS".' } },
+        required: ['query'],
+      },
     },
   },
 ];
@@ -116,9 +152,62 @@ async function getPlatformStats() {
   };
 }
 
-async function runTool(name: string | undefined): Promise<unknown> {
+// This is the actual fix for Geni confidently naming categories that don't
+// exist (e.g. inventing "Public Service Commission" when asked about NTS):
+// previously the system prompt just told the model "don't invent category
+// names" with no way to check what's real, so it guessed anyway. This
+// reuses the exact same query fetchAllCategoriesData() (lib/data.ts) uses
+// for the real /categories page — same source of truth, so Geni can never
+// drift from what's actually on the site.
+async function listCategories() {
+  const { categoryTree, poolStats } = await fetchAllCategoriesData();
+  const statsBySubId = new Map(poolStats.map((s) => [s.subcategoryId, s.totalQuestions]));
+
+  return {
+    categories: categoryTree.map((cat) => ({
+      name: cat.name,
+      subcategories: cat.children.map((sub) => ({
+        name: sub.name,
+        totalMCQs: statsBySubId.get(sub.id) || 0,
+      })),
+    })),
+  };
+}
+
+async function searchJobs(query: string) {
+  const safe = sanitizeSearchTerm(query || '');
+  if (!safe) return { jobs: [] };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('jobs')
+    .select('title, slug, company')
+    .eq('is_published', true)
+    .or(`title.ilike.%${safe}%,company.ilike.%${safe}%`)
+    .limit(5);
+  if (error) { console.error('[Geni searchJobs] query failed:', error); return { jobs: [] }; }
+  return { jobs: (data || []).map((j) => ({ title: j.title, company: j.company, url: `/jobs/${j.slug}` })) };
+}
+
+async function searchBlogs(query: string) {
+  const safe = sanitizeSearchTerm(query || '');
+  if (!safe) return { articles: [] };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('blogs')
+    .select('title, slug')
+    .eq('is_published', true)
+    .ilike('title', `%${safe}%`)
+    .limit(5);
+  if (error) { console.error('[Geni searchBlogs] query failed:', error); return { articles: [] }; }
+  return { articles: (data || []).map((b) => ({ title: b.title, url: `/blog/${b.slug}` })) };
+}
+
+async function runTool(name: string | undefined, args: Record<string, unknown>): Promise<unknown> {
   if (name === 'get_latest_updates') return getLatestUpdates();
   if (name === 'get_platform_stats') return getPlatformStats();
+  if (name === 'list_categories') return listCategories();
+  if (name === 'search_jobs') return searchJobs(typeof args.query === 'string' ? args.query : '');
+  if (name === 'search_blogs') return searchBlogs(typeof args.query === 'string' ? args.query : '');
   return { error: `Unknown tool: ${name}` };
 }
 
@@ -277,7 +366,9 @@ export async function POST(req: NextRequest) {
         toolCalls.map(async (call) => {
           let result: unknown;
           try {
-            result = await runTool(call.function?.name);
+            let args: Record<string, unknown> = {};
+            try { args = JSON.parse(call.function?.arguments || '{}'); } catch { /* malformed args -> empty object, tool handles a missing query gracefully */ }
+            result = await runTool(call.function?.name, args);
           } catch (err) {
             console.error('Geni tool execution failed:', err);
             result = { error: 'Could not fetch that right now.' };

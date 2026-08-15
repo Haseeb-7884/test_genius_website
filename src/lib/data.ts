@@ -45,7 +45,7 @@ interface PublicQuestionRow {
 // underneath), but it's the same class of risk one level up, so it gets
 // the same treatment: strip anything that isn't safe to sit inside a
 // `column.ilike.%value%` clause before it's ever interpolated.
-function sanitizeSearchTerm(input: string): string {
+export function sanitizeSearchTerm(input: string): string {
   return input.trim().replace(/[,()]/g, '').slice(0, 100);
 }
 

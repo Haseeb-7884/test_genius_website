@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useLenis } from 'lenis/react';
 import { GraduationCap, LogOut, User, Menu, X, Sun, Moon, ChevronDown, FileText, Shield, AlertTriangle } from 'lucide-react';
 import { createClient } from '../../lib/supabase/client';
 import { useTheme } from './ThemeProvider';
@@ -49,6 +50,12 @@ const Navbar: React.FC = () => {
   const [legalOpen, setLegalOpen] = useState(false);
   const legalRef = useRef<HTMLDivElement>(null);
   const { isDark, toggleTheme } = useTheme();
+  // Goes through the Lenis instance (globally available via root:true on
+  // SmoothScroll) instead of native scrollIntoView, so this doesn't fight
+  // Lenis's own scroll animation and produce janky double-scrolling.
+  // Falls back to native scrollIntoView if Lenis isn't mounted (e.g.
+  // prefers-reduced-motion is on).
+  const lenis = useLenis();
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -67,12 +74,16 @@ const Navbar: React.FC = () => {
 
   const scrollTo = (id: string) => {
     setMobileMenuOpen(false);
+    const jump = () => {
+      if (lenis) lenis.scrollTo(`#${id}`, { offset: -80 });
+      else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    };
     if (pathname !== '/') {
       router.push('/');
-      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 300);
+      setTimeout(jump, 300);
       return;
     }
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    jump();
   };
 
   const navLinkCls = 'px-3 py-2 text-sm rounded-lg hover:bg-white/10 transition text-gray-200 hover:text-white';

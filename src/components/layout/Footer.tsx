@@ -2,20 +2,32 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useLenis } from 'lenis/react';
 import { GraduationCap, Mail, Phone, MapPin, Tag, FileText, Briefcase } from 'lucide-react';
 import PortalLink from './PortalLink';
 
 const Footer: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
+  // Same reasoning as Navbar's scrollTo — go through the Lenis instance
+  // (root:true on SmoothScroll makes it globally reachable via this hook)
+  // instead of native scrollIntoView, so the two smooth-scroll systems
+  // don't fight each other and produce janky/double-animated scrolling.
+  // Falls back to native scrollIntoView if Lenis isn't mounted (e.g.
+  // prefers-reduced-motion is on, so SmoothScroll renders nothing).
+  const lenis = useLenis();
 
   const scrollTo = (id: string) => {
+    const jump = () => {
+      if (lenis) lenis.scrollTo(`#${id}`, { offset: -80 });
+      else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    };
     if (pathname !== '/') {
       router.push('/');
-      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 300);
+      setTimeout(jump, 300);
       return;
     }
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    jump();
   };
 
   return (
