@@ -30,11 +30,34 @@ const TOOL_NAMES = ['get_latest_updates', 'get_platform_stats', 'list_categories
 // already went off the rails, and swapped for a clean recovery line —
 // distinct from FALLBACK_REPLY so the two failure modes stay
 // distinguishable in server logs.
+function leaksToolName(reply: string): boolean {
+  return TOOL_NAMES.some((name) => reply.includes(name));
+}
+
 function scrubToolLeakage(reply: string): string {
-  if (!TOOL_NAMES.some((name) => reply.includes(name))) return reply;
+  if (!leaksToolName(reply)) return reply;
   console.warn('Geni reply leaked an internal tool name, replacing with a clean recovery line:', reply);
   return "Let's back up a second — could you tell me a bit more about what you're looking for? Or if it's easier, our team's happy to help directly at support@testgenius.com.";
 }
+
+// Placed as the LAST message before generation, not just relying on the
+// system prompt seen many messages earlier — this is what actually stops
+// the leak in practice. By the time this call composes its final reply,
+// the model's own prior tool_calls (function.name) and the tool-role
+// result message (its `name` field) are both sitting in context with the
+// literal tool name in them — e.g. "list_categories" — and a small model
+// will sometimes reference that nearby text when explaining its answer,
+// no matter what the system prompt said far earlier. Repeating the rule
+// right here, closest to where generation actually happens, is what a
+// one-time system-prompt instruction alone was proven not to reliably stop
+// (see the "NTS"/"Science" category-question reports).
+const NO_LEAK_REMINDER = {
+  role: 'system' as const,
+  content:
+    'Answer the visitor now using the information above, as if you already knew it. Do not write the words ' +
+    '"list_categories", "search_jobs", "search_blogs", "get_platform_stats", or "get_latest_updates" anywhere ' +
+    'in your reply, and do not mention that you used a tool, function, or lookup of any kind.',
+};
 
 // ── The only tools this public, logged-out assistant is allowed to call ──
 // Deliberately narrow and both read-only: this widget has no session and no
@@ -420,9 +443,11 @@ export async function POST(req: NextRequest) {
         })
       );
 
+      const finalAnswerMessages = [...baseMessages, message, ...toolMessages, NO_LEAK_REMINDER];
+
       const followUpRes = await callGroq({
         model: MODEL,
-        messages: [...baseMessages, message, ...toolMessages],
+        messages: finalAnswerMessages,
         temperature: 0.4,
         max_tokens: 500,
       });
@@ -435,6 +460,28 @@ export async function POST(req: NextRequest) {
 
       data = await followUpRes.json();
       message = data?.choices?.[0]?.message;
+
+      // A leak here is usually a one-off slip, not a guaranteed repeat —
+      // a real answer beats the generic "let's back up" recovery line
+      // every time it's reachable, so this is worth one retry before
+      // giving up on an actual answer. Same messages, same reminder;
+      // temperature 0.4 means the re-sample isn't just asking the exact
+      // same question and expecting a different result by luck alone.
+      const firstAttempt: string | undefined = message?.content?.trim();
+      if (firstAttempt && leaksToolName(firstAttempt)) {
+        console.warn('Geni reply leaked a tool name, retrying once before falling back:', firstAttempt);
+        const retryRes = await callGroq({
+          model: MODEL,
+          messages: finalAnswerMessages,
+          temperature: 0.4,
+          max_tokens: 500,
+        });
+        if (retryRes.ok) {
+          const retryData = await retryRes.json();
+          const retryMessage = retryData?.choices?.[0]?.message;
+          if (retryMessage?.content?.trim()) message = retryMessage;
+        }
+      }
     }
 
     const reply: string | undefined = message?.content?.trim();
