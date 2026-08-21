@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLenis } from 'lenis/react';
-import { GraduationCap, Mail, Phone, MapPin, Tag, FileText, Briefcase } from 'lucide-react';
+import { GraduationCap, Mail, Phone, MapPin, Tag, FileText, Briefcase, FileCheck2, Keyboard } from 'lucide-react';
 import PortalLink from './PortalLink';
 
 const Footer: React.FC = () => {
@@ -33,7 +33,7 @@ const Footer: React.FC = () => {
   return (
     <footer className="bg-gradient-to-b from-[#1e3a5f] to-[#162d4a] dark:from-[#0a0f1e] dark:to-[#060b17] text-white pt-14 pb-6 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-10">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-8 mb-10">
 
           <div className="md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
@@ -72,8 +72,24 @@ const Footer: React.FC = () => {
             <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h3>
             <ul className="space-y-3">
               <li className="flex items-center gap-2 text-gray-400 text-sm"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> support@testgenius.com</li>
-              <li className="flex items-center gap-2 text-gray-400 text-sm"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> +1 (555) 000-0000</li>
+              <li className="flex items-center gap-2 text-gray-400 text-sm"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> +92 300 4439221</li>
               <li className="flex items-center gap-2 text-gray-400 text-sm"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available in Pakistan</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Our Products</h3>
+            <ul className="space-y-2.5">
+              <li>
+                <a href="https://resumegenius.netlify.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition">
+                  <FileCheck2 className="w-3.5 h-3.5" /> ResumeGenius
+                </a>
+              </li>
+              <li>
+                <a href="https://typegenius.netlify.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition">
+                  <Keyboard className="w-3.5 h-3.5" /> TypeGenius
+                </a>
+              </li>
             </ul>
           </div>
         </div>

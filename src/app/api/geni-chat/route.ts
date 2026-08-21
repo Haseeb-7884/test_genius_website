@@ -77,7 +77,7 @@ const GENI_WEBSITE_TOOLS = [
     type: 'function' as const,
     function: {
       name: 'get_latest_updates',
-      description: "Most recent blog article and job listing posted right now (title, date, link). Use for 'what's new / latest / recently added'.",
+      description: "Most recently added blog article, job listing, AND category/subject (title or name, date, link where relevant), all in one call. Use this — never search_jobs or search_blogs — for ANY 'what's new / latest / newest / most recently added/uploaded/posted' question, whether it's about jobs, blogs, categories, or unspecified ('anything new').",
       parameters: { type: 'object', properties: {} },
     },
   },
@@ -125,7 +125,7 @@ const GENI_WEBSITE_TOOLS = [
 
 async function getLatestUpdates() {
   const supabase = await createClient();
-  const [blogResult, jobResult] = await Promise.all([
+  const [blogResult, jobResult, categoryResult] = await Promise.all([
     supabase
       .from('blogs')
       .select('title, slug, published_at, created_at')
@@ -140,10 +140,37 @@ async function getLatestUpdates() {
       .order('published_at', { ascending: false })
       .limit(1)
       .maybeSingle(),
+    // Categories/subjects don't have their own "published" flag or page —
+    // they're structural, not content posts — but they do carry created_at,
+    // so "any new category/subject added" is still a real, answerable
+    // question instead of one this tool silently couldn't cover (which was
+    // pushing the model to explain the gap itself, and that explanation is
+    // exactly where the tool-name leak kept coming from).
+    supabase
+      .from('categories')
+      .select('name, parent_id, created_at')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const blog = blogResult.data;
   const job = jobResult.data;
+  const category = categoryResult.data;
+
+  let latestCategory: { name: string; parentName: string | null; createdAt: string } | null = null;
+  if (category) {
+    let parentName: string | null = null;
+    if (category.parent_id) {
+      const { data: parent } = await supabase
+        .from('categories')
+        .select('name')
+        .eq('id', category.parent_id)
+        .maybeSingle();
+      parentName = parent?.name || null;
+    }
+    latestCategory = { name: category.name, parentName, createdAt: category.created_at };
+  }
 
   return {
     latestBlog: blog
@@ -152,6 +179,7 @@ async function getLatestUpdates() {
     latestJob: job
       ? { title: job.title, company: job.company, postedAt: job.published_at || job.created_at, url: `/jobs/${job.slug}` }
       : null,
+    latestCategory,
   };
 }
 

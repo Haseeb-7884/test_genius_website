@@ -22,6 +22,7 @@ import WhyTestGenius from '../components/home/WhyTestGenius';
 import GeniPromo from '../components/home/GeniPromo';
 import About from '../components/home/About';
 import Testimonials from '../components/home/Testimonials';
+import OurProducts from '../components/home/OurProducts';
 import ContactSection from '../components/home/ContactForm';
 import CTA from '../components/home/CTA';
 
@@ -94,6 +95,7 @@ export default async function HomePage() {
         avgPassRate={data.avgPassRate}
       />
       <Testimonials />
+      <OurProducts />
       <ContactSection />
       <CTA />
     </>
