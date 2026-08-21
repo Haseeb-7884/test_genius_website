@@ -12,7 +12,11 @@ import { fetchHomePageData } from '../lib/data';
 // hit the database on every single page view."
 export const revalidate = 300;
 import Hero from '../components/home/Hero';
-import Stats from '../components/home/Stats';
+// Stats section is temporarily hidden (not removed) — request was to not
+// show platform stats on the homepage for now. Component is untouched;
+// uncomment the import and the <Stats /> render call below to bring it back.
+// import Stats from '../components/home/Stats';
+import QuickNav from '../components/home/QuickNav';
 import Categories from '../components/home/Categories';
 import LatestMCQs from '../components/home/LatestMCQs';
 import HowItWorks from '../components/home/HowItWorks';
@@ -75,12 +79,13 @@ export default async function HomePage() {
   return (
     <>
       <Hero usersCount={data.usersCount} totalMCQs={data.totalMCQs} />
-      <Stats
+      {/* <Stats
         totalMCQs={data.totalMCQs}
         usersCount={data.usersCount}
         certificatesCount={data.certificatesCount}
         avgPassRate={data.avgPassRate}
-      />
+      /> */}
+      <QuickNav />
       <Categories categoryTree={data.categoryTree} poolStats={data.poolStats} />
       <LatestMCQs questions={data.latestQuestions} />
       <HowItWorks />

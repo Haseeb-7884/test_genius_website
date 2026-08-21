@@ -81,7 +81,7 @@ const Footer: React.FC = () => {
             <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Our Products</h3>
             <ul className="space-y-2.5">
               <li>
-                <a href="https://resumegenius.netlify.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition">
+                <a href="https://resumeginiues.netlify.app/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition">
                   <FileCheck2 className="w-3.5 h-3.5" /> ResumeGenius
                 </a>
               </li>
