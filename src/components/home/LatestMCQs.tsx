@@ -103,7 +103,7 @@ export default function LatestMCQs({ questions }: { questions: QuestionListItem[
             {layout === 'grid' && (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {questions.map((q, i) => (
-                  <Link key={q.id} href={`/subject/${q.subcategory_id}`}
+                  <Link key={q.id} href={`/subject/${q.subcategorySlug}`}
                     className="animate-fade-up group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5 hover:shadow-xl hover:shadow-purple-900/5 transition-all hover:-translate-y-1.5 block"
                     style={{ animationDelay: `${i * 80}ms` }}>
                     <div className="flex items-center justify-between gap-2 mb-3">
@@ -138,7 +138,7 @@ export default function LatestMCQs({ questions }: { questions: QuestionListItem[
                       </div>
                       <p className="text-sm text-[#1e3a5f] dark:text-white truncate">{q.question_text}</p>
                     </div>
-                    <Link href={`/subject/${q.subcategory_id}`}
+                    <Link href={`/subject/${q.subcategorySlug}`}
                       className="flex-shrink-0 px-4 py-1.5 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium hover:bg-purple-200 dark:hover:bg-purple-900/60 transition">
                       Practice →
                     </Link>
@@ -157,7 +157,7 @@ export default function LatestMCQs({ questions }: { questions: QuestionListItem[
               ) : (
                 <div className="grid md:grid-cols-2 gap-5">
                   {visibleQuestions.map((q, i) => (
-                    <Link key={q.id} href={`/subject/${q.subcategory_id}`}
+                    <Link key={q.id} href={`/subject/${q.subcategorySlug}`}
                       className="animate-fade-up group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5 hover:shadow-xl hover:shadow-purple-900/5 transition-all block"
                       style={{ animationDelay: `${i * 60}ms` }}>
                       <div className="flex items-center gap-2 mb-3">

@@ -6,26 +6,26 @@ import { fetchSubjectDetailData, getServerUser } from '../../../lib/data';
 import PortalLink from '../../../components/layout/PortalLink';
 
 interface Props {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
-  const { subject } = await fetchSubjectDetailData(id);
+  const { slug } = await params;
+  const { subject } = await fetchSubjectDetailData(slug);
   if (!subject) return { title: 'Subject Not Found' };
 
   return {
     title: `${subject.name} MCQs — Practice & Prepare`,
     description: subject.description || `Practice MCQs and read expert articles about ${subject.name} on TestGenius.`,
-    alternates: { canonical: `/subject/${id}` },
-    openGraph: { title: `${subject.name} | TestGenius`, url: `/subject/${id}`, type: 'website' },
+    alternates: { canonical: `/subject/${subject.slug}` },
+    openGraph: { title: `${subject.name} | TestGenius`, url: `/subject/${subject.slug}`, type: 'website' },
   };
 }
 
 export default async function SubjectPage({ params }: Props) {
-  const { id } = await params;
-  const [{ subject, parentCategoryName, stats, relatedBlogs, relatedJobs }, user] = await Promise.all([
-    fetchSubjectDetailData(id),
+  const { slug } = await params;
+  const [{ subject, parentCategoryName, parentCategorySlug, stats, relatedBlogs, relatedJobs }, user] = await Promise.all([
+    fetchSubjectDetailData(slug),
     getServerUser(),
   ]);
 
@@ -38,8 +38,8 @@ export default async function SubjectPage({ params }: Props) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.pk/categories' },
-      ...(subject.parent_id ? [{ '@type': 'ListItem', position: 2, name: parentCategoryName || 'Category', item: `https://testgenius.pk/categories/${subject.parent_id}` }] : []),
-      { '@type': 'ListItem', position: subject.parent_id ? 3 : 2, name: subject.name, item: `https://testgenius.pk/subject/${id}` },
+      ...(subject.parent_id ? [{ '@type': 'ListItem', position: 2, name: parentCategoryName || 'Category', item: `https://testgenius.pk/categories/${parentCategorySlug}` }] : []),
+      { '@type': 'ListItem', position: subject.parent_id ? 3 : 2, name: subject.name, item: `https://testgenius.pk/subject/${subject.slug}` },
     ],
   };
 
@@ -51,7 +51,7 @@ export default async function SubjectPage({ params }: Props) {
         <div className="absolute top-10 right-10 w-72 h-72 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
         <div className="max-w-4xl mx-auto relative">
           <Link
-            href={subject.parent_id ? `/categories/${subject.parent_id}` : '/categories'}
+            href={subject.parent_id && parentCategorySlug ? `/categories/${parentCategorySlug}` : '/categories'}
             className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-4 transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> {parentCategoryName || 'Categories'}
@@ -66,13 +66,16 @@ export default async function SubjectPage({ params }: Props) {
             <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-purple-100 text-[#7c3aed] dark:bg-purple-900/40">{stats.total.toLocaleString()} Total MCQs</span>
           </div>
 
-          {/* /quiz/[id] lives in the React app — proxied through this domain */}
+          {/* /quiz/[id] lives in the React app, proxied through this domain
+              — intentionally still the raw UUID (subject.id), not the slug.
+              That route is internal/authenticated and never crawled, and
+              the quiz engine needs the real id anyway. */}
           {stats.total === 0 ? (
             <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400 rounded-xl font-medium">
               <Brain className="w-5 h-5" /> No MCQs available yet — check back soon
             </div>
           ) : isLoggedIn ? (
-            <PortalLink href={`/quiz/${id}`} className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
+            <PortalLink href={`/quiz/${subject.id}`} className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
               <Brain className="w-5 h-5" /> Attempt MCQs
             </PortalLink>
           ) : (

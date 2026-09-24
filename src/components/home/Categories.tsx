@@ -37,7 +37,7 @@ export default function Categories({ categoryTree, poolStats }: { categoryTree: 
                 return (
                   <Link
                     key={cat.id}
-                    href={`/categories/${cat.id}`}
+                    href={`/categories/${cat.slug}`}
                     className="group cursor-pointer p-5 bg-white dark:bg-[#1e293b] rounded-xl shadow-sm hover:shadow-md border border-gray-100 dark:border-gray-700 transition-all hover:-translate-y-1 block"
                   >
                     <div className={`w-12 h-12 bg-gradient-to-br ${color} rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>

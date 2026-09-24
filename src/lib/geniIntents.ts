@@ -84,13 +84,13 @@ async function handleCategoryCheck(norm: string): Promise<string> {
     for (const sub of cat.subcategories) {
       const subLower = sub.name.toLowerCase();
       if (subLower.includes(term) || term.includes(subLower)) {
-        return `Yes — we've got ${sub.name} under ${cat.name}, with ${sub.totalMCQs} MCQs ready to practice. Check it out at /subject/${sub.id}.`;
+        return `Yes — we've got ${sub.name} under ${cat.name}, with ${sub.totalMCQs} MCQs ready to practice. Check it out at /subject/${sub.slug}.`;
       }
     }
     const catLower = cat.name.toLowerCase();
     if (catLower.includes(term) || term.includes(catLower)) {
       const subNames = cat.subcategories.map((s) => s.name).join(', ') || 'no subcategories yet';
-      return `Yes — we have a ${cat.name} category, covering: ${subNames}. Browse it at /categories/${cat.id}.`;
+      return `Yes — we have a ${cat.name} category, covering: ${subNames}. Browse it at /categories/${cat.slug}.`;
     }
   }
 

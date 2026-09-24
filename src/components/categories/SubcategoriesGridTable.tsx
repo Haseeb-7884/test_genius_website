@@ -33,7 +33,7 @@ export default function SubcategoriesGridTable({ rows }: { rows: SubcategoryWith
           {rows.map((sub, i) => (
             <a
               key={sub.id}
-              href={`/subject/${sub.id}`}
+              href={`/subject/${sub.slug}`}
               className="animate-fade-up group cursor-pointer p-5 bg-white dark:bg-[#1e293b] rounded-2xl shadow-sm hover:shadow-xl hover:shadow-purple-900/5 border border-gray-100 dark:border-gray-700 transition-all hover:-translate-y-1.5 block"
               style={{ animationDelay: `${(i % 9) * 60}ms` }}
             >
@@ -69,7 +69,7 @@ export default function SubcategoriesGridTable({ rows }: { rows: SubcategoryWith
               {rows.map((sub) => (
                 <tr key={sub.id} className="border-b border-gray-50 dark:border-white/5 last:border-b-0 hover:bg-gray-50 dark:hover:bg-white/[0.03] transition">
                   <td className="px-5 py-3.5">
-                    <a href={`/subject/${sub.id}`} className="font-medium text-[#1e3a5f] dark:text-white hover:text-[#7c3aed] transition">{sub.name}</a>
+                    <a href={`/subject/${sub.slug}`} className="font-medium text-[#1e3a5f] dark:text-white hover:text-[#7c3aed] transition">{sub.name}</a>
                   </td>
                   <td className="px-5 py-3.5 text-gray-500 dark:text-gray-400 max-w-xs truncate">{sub.description || '—'}</td>
                   <td className="px-5 py-3.5 text-center text-emerald-600 dark:text-emerald-400">{sub.stats.easy}</td>
@@ -79,7 +79,7 @@ export default function SubcategoriesGridTable({ rows }: { rows: SubcategoryWith
                     <span className="text-xs bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] px-2 py-0.5 rounded-full font-medium">{sub.stats.total}</span>
                   </td>
                   <td className="px-5 py-3.5 text-right">
-                    <a href={`/subject/${sub.id}`} className="text-[#7c3aed] hover:underline text-xs font-medium">View →</a>
+                    <a href={`/subject/${sub.slug}`} className="text-[#7c3aed] hover:underline text-xs font-medium">View →</a>
                   </td>
                 </tr>
               ))}

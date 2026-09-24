@@ -51,22 +51,26 @@ export async function getPlatformStats(): Promise<PlatformStats> {
 
 export interface CategorySummary {
   id: string;
+  slug: string;
   name: string;
-  subcategories: { id: string; name: string; totalMCQs: number }[];
+  subcategories: { id: string; slug: string; name: string; totalMCQs: number }[];
 }
 
-// Real ids included (the old tool-based version only returned names) so the
-// local matcher can hand back a real, working link — /categories/[id] or
-// /subject/[id] — instead of just a name with nothing to click.
+// Real slugs included (the old tool-based version only returned names) so
+// the local matcher can hand back a real, working, SEO-friendly link —
+// /categories/[slug] or /subject/[slug] — instead of just a name with
+// nothing to click.
 export async function listCategories(): Promise<CategorySummary[]> {
   const { categoryTree, poolStats } = await fetchAllCategoriesData();
   const statsBySubId = new Map(poolStats.map((s) => [s.subcategoryId, s]));
 
   return categoryTree.map((cat) => ({
     id: cat.id,
+    slug: cat.slug,
     name: cat.name,
     subcategories: cat.children.map((sub) => ({
       id: sub.id,
+      slug: sub.slug,
       name: sub.name,
       totalMCQs: statsBySubId.get(sub.id)?.totalQuestions || 0,
     })),
@@ -144,7 +148,7 @@ export async function getLatestUpdates(): Promise<LatestUpdates> {
       .eq('is_published', true).order('published_at', { ascending: false }).limit(1).maybeSingle(),
     supabase.from('blogs').select('title, slug, published_at, created_at')
       .eq('is_published', true).order('published_at', { ascending: false }).limit(1).maybeSingle(),
-    supabase.from('categories').select('id, name, parent_id, created_at')
+    supabase.from('categories').select('id, name, slug, parent_id, created_at')
       .order('created_at', { ascending: false }).limit(1).maybeSingle(),
   ]);
 
@@ -155,11 +159,11 @@ export async function getLatestUpdates(): Promise<LatestUpdates> {
   let latestCategory: LatestCategoryUpdate | null = null;
   if (category) {
     let parentName: string | null = null;
-    let url = `/categories/${category.id}`;
+    let url = `/categories/${category.slug}`;
     if (category.parent_id) {
       const { data: parent } = await supabase.from('categories').select('name').eq('id', category.parent_id).maybeSingle();
       parentName = parent?.name || null;
-      url = `/subject/${category.id}`;
+      url = `/subject/${category.slug}`;
     }
     latestCategory = { name: category.name, parentName, url };
   }

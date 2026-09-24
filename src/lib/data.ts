@@ -97,7 +97,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
     jobsResult,
     questionsResult,
   ] = await Promise.all([
-    supabase.from('categories').select('id, name, description, parent_id'),
+    supabase.from('categories').select('id, name, description, slug, parent_id'),
     supabase.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
     supabase.from('certificates').select('id', { count: 'exact', head: true }),
     supabase.from('attempts').select('passed'),
@@ -174,6 +174,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
         difficulty: q.difficulty,
         subcategory_id: q.subcategory_id as string,
         subcategoryName: sub?.name || 'General',
+        subcategorySlug: sub?.slug || (q.subcategory_id as string),
         categoryId: q.category_id as string,
         categoryName: cat?.name || 'General',
         created_at: q.created_at,
@@ -198,7 +199,7 @@ export async function fetchAllCategoriesData(): Promise<{ categoryTree: Category
   const supabase = await createClient();
 
   const [categoriesResult, mcqStats] = await Promise.all([
-    supabase.from('categories').select('id, name, description, parent_id'),
+    supabase.from('categories').select('id, name, description, slug, parent_id'),
     fetchMcqStats(supabase),
   ]);
 
@@ -303,29 +304,32 @@ export async function fetchJobsListData(
 }
 
 // ── Category detail page — one category + its subcategories with counts ─────
-export async function fetchCategoryDetailData(categoryId: string): Promise<{
+export async function fetchCategoryDetailData(categorySlug: string): Promise<{
   category: Category | null;
   subcategories: SubcategoryWithStats[];
 }> {
   const supabase = await createClient();
 
-  const [categoryResult, childrenResult, mcqStats] = await Promise.all([
-    supabase.from('categories').select('id, name, description').eq('id', categoryId).maybeSingle(),
-    supabase.from('categories').select('id, name, description').eq('parent_id', categoryId),
+  const categoryResult = await supabase.from('categories').select('id, name, description, slug, parent_id').eq('slug', categorySlug).maybeSingle();
+  if (categoryResult.error) console.error('[fetchCategoryDetailData] category query failed:', categoryResult.error);
+
+  const category = (categoryResult.data as Category) || null;
+  if (!category) return { category: null, subcategories: [] };
+
+  const [childrenResult, mcqStats] = await Promise.all([
+    supabase.from('categories').select('id, name, description, slug, parent_id').eq('parent_id', category.id),
     fetchMcqStats(supabase),
   ]);
-
-  if (categoryResult.error) console.error('[fetchCategoryDetailData] category query failed:', categoryResult.error);
   if (childrenResult.error) console.error('[fetchCategoryDetailData] children query failed:', childrenResult.error);
 
   const statsMap: Record<string, { total: number; easy: number; medium: number; hard: number }> = {};
   for (const row of mcqStats) {
-    if (row.category_id !== categoryId) continue;
+    if (row.category_id !== category.id) continue;
     statsMap[row.subcategory_id] = { total: row.total, easy: row.easy, medium: row.medium, hard: row.hard };
   }
 
   return {
-    category: (categoryResult.data as Category) || null,
+    category,
     subcategories: (childrenResult.data || []).map((sub) => ({
       ...(sub as Category),
       stats: statsMap[sub.id] || { total: 0, easy: 0, medium: 0, hard: 0 },
@@ -428,43 +432,50 @@ export async function fetchJobBySlugData(slug: string) {
 }
 
 // ── Subject/MCQ page ───────────────────────────────────────────────────────────
-export async function fetchSubjectDetailData(subcategoryId: string): Promise<{
+export async function fetchSubjectDetailData(subjectSlug: string): Promise<{
   subject: Category | null;
   parentCategoryName: string | null;
+  parentCategorySlug: string | null;
   stats: { total: number; easy: number; medium: number; hard: number };
   relatedBlogs: BlogListItem[];
   relatedJobs: JobListItem[];
 }> {
   const supabase = await createClient();
 
-  const [subResult, mcqStats, blogsResult, jobsResult] = await Promise.all([
-    supabase.from('categories').select('id, name, description, parent_id').eq('id', subcategoryId).maybeSingle(),
-    fetchMcqStats(supabase),
-    supabase.from('blogs').select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at')
-      .eq('subcategory_id', subcategoryId).eq('is_published', true).limit(3),
-    supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
-      .eq('subcategory_id', subcategoryId).eq('is_published', true).limit(3),
-  ]);
-
+  const subResult = await supabase.from('categories').select('id, name, description, slug, parent_id').eq('slug', subjectSlug).maybeSingle();
   if (subResult.error) console.error('[fetchSubjectDetailData] subcategory query failed:', subResult.error);
-  if (!subResult.error && !subResult.data) console.error(`[fetchSubjectDetailData] no category row found for id: "${subcategoryId}" — check this ID actually exists in the categories table`);
+  if (!subResult.error && !subResult.data) console.error(`[fetchSubjectDetailData] no category row found for slug: "${subjectSlug}" — check this slug actually exists in the categories table`);
 
   const subject = (subResult.data as Category) || null;
+  if (!subject) {
+    return { subject: null, parentCategoryName: null, parentCategorySlug: null, stats: { total: 0, easy: 0, medium: 0, hard: 0 }, relatedBlogs: [], relatedJobs: [] };
+  }
 
-  const statRow = mcqStats.find((row) => row.subcategory_id === subcategoryId);
+  const [mcqStats, blogsResult, jobsResult] = await Promise.all([
+    fetchMcqStats(supabase),
+    supabase.from('blogs').select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at')
+      .eq('subcategory_id', subject.id).eq('is_published', true).limit(3),
+    supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
+      .eq('subcategory_id', subject.id).eq('is_published', true).limit(3),
+  ]);
+
+  const statRow = mcqStats.find((row) => row.subcategory_id === subject.id);
   const stats = statRow
     ? { total: statRow.total, easy: statRow.easy, medium: statRow.medium, hard: statRow.hard }
     : { total: 0, easy: 0, medium: 0, hard: 0 };
 
   let parentCategoryName: string | null = null;
-  if (subject?.parent_id) {
-    const { data: parent } = await supabase.from('categories').select('name').eq('id', subject.parent_id).maybeSingle();
+  let parentCategorySlug: string | null = null;
+  if (subject.parent_id) {
+    const { data: parent } = await supabase.from('categories').select('name, slug').eq('id', subject.parent_id).maybeSingle();
     parentCategoryName = parent?.name || null;
+    parentCategorySlug = parent?.slug || null;
   }
 
   return {
     subject,
     parentCategoryName,
+    parentCategorySlug,
     stats,
     relatedBlogs: (blogsResult.data || []) as BlogListItem[],
     relatedJobs: (jobsResult.data || []) as JobListItem[],

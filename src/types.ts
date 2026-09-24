@@ -2,6 +2,7 @@ export interface Category {
   id: string;
   name: string;
   description: string | null;
+  slug: string;
   parent_id?: string | null;
 }
 
@@ -60,6 +61,7 @@ export interface QuestionListItem {
   difficulty: 'easy' | 'medium' | 'hard' | null;
   subcategory_id: string;
   subcategoryName: string;
+  subcategorySlug: string;
   categoryId: string;
   categoryName: string;
   created_at: string;

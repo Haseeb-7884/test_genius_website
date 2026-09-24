@@ -44,7 +44,7 @@ export default function CategoriesGridTable({ rows }: { rows: CategoryRow[] }) {
             return (
               <Link
                 key={cat.id}
-                href={`/categories/${cat.id}`}
+                href={`/categories/${cat.slug}`}
                 className="animate-fade-up group cursor-pointer p-5 bg-white dark:bg-[#1e293b] rounded-2xl shadow-sm hover:shadow-xl hover:shadow-purple-900/5 border border-gray-100 dark:border-gray-700 transition-all hover:-translate-y-1.5 block"
                 style={{ animationDelay: `${(i % 8) * 60}ms` }}
               >
@@ -86,7 +86,7 @@ export default function CategoriesGridTable({ rows }: { rows: CategoryRow[] }) {
                 return (
                   <tr key={cat.id} className="border-b border-gray-50 dark:border-white/5 last:border-b-0 hover:bg-gray-50 dark:hover:bg-white/[0.03] transition">
                     <td className="px-5 py-3.5">
-                      <Link href={`/categories/${cat.id}`} className="flex items-center gap-3 group">
+                      <Link href={`/categories/${cat.slug}`} className="flex items-center gap-3 group">
                         <div className={`w-8 h-8 flex-shrink-0 bg-gradient-to-br ${color} rounded-lg flex items-center justify-center`}>
                           <Icon className="w-4 h-4 text-white" />
                         </div>
@@ -99,7 +99,7 @@ export default function CategoriesGridTable({ rows }: { rows: CategoryRow[] }) {
                       <span className="text-xs bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] px-2 py-0.5 rounded-full font-medium">{count.toLocaleString()}</span>
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      <Link href={`/categories/${cat.id}`} className="text-[#7c3aed] hover:underline text-xs font-medium">View →</Link>
+                      <Link href={`/categories/${cat.slug}`} className="text-[#7c3aed] hover:underline text-xs font-medium">View →</Link>
                     </td>
                   </tr>
                 );

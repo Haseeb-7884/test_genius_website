@@ -7,20 +7,20 @@ import SearchSortBar from '../../../components/shared/SearchSortBar';
 import SubcategoriesGridTable from '../../../components/categories/SubcategoriesGridTable';
 
 interface Props {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
   searchParams: Promise<{ search?: string; sort?: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
-  const { category } = await fetchCategoryDetailData(id);
+  const { slug } = await params;
+  const { category } = await fetchCategoryDetailData(slug);
   if (!category) return { title: 'Category Not Found' };
 
   return {
     title: `${category.name} — Practice MCQs`,
     description: category.description || `Explore subjects and practice MCQs in ${category.name} on TestGenius.`,
-    alternates: { canonical: `/categories/${id}` },
-    openGraph: { title: `${category.name} | TestGenius`, url: `/categories/${id}`, type: 'website' },
+    alternates: { canonical: `/categories/${category.slug}` },
+    openGraph: { title: `${category.name} | TestGenius`, url: `/categories/${category.slug}`, type: 'website' },
   };
 }
 
@@ -30,12 +30,12 @@ const sortOptions = [
 ];
 
 export default async function CategoryDetailPage({ params, searchParams }: Props) {
-  const { id } = await params;
+  const { slug } = await params;
   const sp = await searchParams;
   const search = (sp.search || '').toLowerCase().trim();
   const sort = sp.sort || 'name';
 
-  const { category, subcategories } = await fetchCategoryDetailData(id);
+  const { category, subcategories } = await fetchCategoryDetailData(slug);
   if (!category) notFound();
 
   const totalMCQs = subcategories.reduce((sum, s) => sum + s.stats.total, 0);
@@ -53,7 +53,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.pk/categories' },
-      { '@type': 'ListItem', position: 2, name: category.name, item: `https://testgenius.pk/categories/${id}` },
+      { '@type': 'ListItem', position: 2, name: category.name, item: `https://testgenius.pk/categories/${category.slug}` },
     ],
   };
 
