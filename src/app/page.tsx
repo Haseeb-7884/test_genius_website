@@ -73,12 +73,32 @@ export const metadata: Metadata = {
 // on the server, BEFORE any HTML reaches the browser. Google's crawler
 // (and every other crawler) sees fully-populated content immediately —
 // no waiting on client-side JavaScript to fetch and render it.
+// ── TEMPORARY engagement numbers (homepage only) ────────────────────────────
+// Per Usman: for now, show larger, static "we're established" numbers for
+// students/certificates/pass-rate instead of the real (currently much
+// smaller) current counts — the goal is a new visitor's first impression,
+// not a live dashboard. MCQ count is the one exception: that one stays 100%
+// real everywhere, since it's the actual thing being sold ("verified MCQs")
+// and it's already a genuinely large, credible number on its own.
+//
+// This only touches what's passed to Hero/About below — fetchHomePageData()
+// itself is untouched, so every other real number (categories, latest
+// jobs/blogs/questions, MCQ counts everywhere else) is completely
+// unaffected. To revert to fully live numbers later, delete this block and
+// pass data.usersCount / data.certificatesCount / data.avgPassRate directly
+// again, same as before.
+const STATIC_HOMEPAGE_STATS = {
+  usersCount: 1500,
+  certificatesCount: 500,
+  avgPassRate: 60,
+};
+
 export default async function HomePage() {
   const data = await fetchHomePageData();
 
   return (
     <>
-      <Hero usersCount={data.usersCount} totalMCQs={data.totalMCQs} />
+      <Hero usersCount={STATIC_HOMEPAGE_STATS.usersCount} totalMCQs={data.totalMCQs} />
       {/* <Stats
         totalMCQs={data.totalMCQs}
         usersCount={data.usersCount}
@@ -95,9 +115,9 @@ export default async function HomePage() {
       <GeniPromo />
       <About
         totalMCQs={data.totalMCQs}
-        usersCount={data.usersCount}
-        certificatesCount={data.certificatesCount}
-        avgPassRate={data.avgPassRate}
+        usersCount={STATIC_HOMEPAGE_STATS.usersCount}
+        certificatesCount={STATIC_HOMEPAGE_STATS.certificatesCount}
+        avgPassRate={STATIC_HOMEPAGE_STATS.avgPassRate}
       />
       <Testimonials />
       <OurProducts />
