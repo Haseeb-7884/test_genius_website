@@ -101,13 +101,13 @@ export default function LatestMCQs({ questions }: { questions: QuestionListItem[
 
             {/* A — Grid: card-per-question, 3-up on desktop */}
             {layout === 'grid' && (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {questions.map((q, i) => (
                   <Link key={q.id} href={`/subject/${q.subcategorySlug}`}
-                    className="animate-fade-up group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5 hover:shadow-xl hover:shadow-purple-900/5 transition-all hover:-translate-y-1.5 block"
+                    className="animate-fade-up group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5 hover:shadow-xl hover:shadow-purple-900/5 transition-all hover:-translate-y-1.5 block min-w-0"
                     style={{ animationDelay: `${i * 80}ms` }}>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2.5 py-0.5 rounded-full font-medium truncate">{q.categoryName}</span>
+                    <div className="flex items-center justify-between gap-2 mb-3 min-w-0">
+                      <span className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2.5 py-0.5 rounded-full font-medium truncate min-w-0">{q.categoryName}</span>
                       {q.difficulty && (
                         <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold capitalize flex-shrink-0 ${diffBadge[q.difficulty] || ''}`}>{q.difficulty}</span>
                       )}
@@ -155,10 +155,10 @@ export default function LatestMCQs({ questions }: { questions: QuestionListItem[
               visibleQuestions.length === 0 ? (
                 <p className="text-center text-gray-500 dark:text-gray-400 py-8">No {difficulty} questions in this preview right now.</p>
               ) : (
-                <div className="grid md:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {visibleQuestions.map((q, i) => (
                     <Link key={q.id} href={`/subject/${q.subcategorySlug}`}
-                      className="animate-fade-up group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5 hover:shadow-xl hover:shadow-purple-900/5 transition-all block"
+                      className="animate-fade-up group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5 hover:shadow-xl hover:shadow-purple-900/5 transition-all block min-w-0"
                       style={{ animationDelay: `${i * 60}ms` }}>
                       <div className="flex items-center gap-2 mb-3">
                         <span className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2.5 py-0.5 rounded-full font-medium">{q.categoryName}</span>

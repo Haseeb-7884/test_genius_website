@@ -1,5 +1,17 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Safety net against page-wide horizontal scroll on mobile — found via a
+   real bug (LatestMCQs' untruncated category pill blowing out the grid on
+   narrow screens, fixed at the source with min-w-0). This is a backstop,
+   not the fix: if a future component ever overflows again, this clips it
+   at the document edge instead of letting the whole page — including the
+   fixed Geni button, which otherwise sits relative to the widened page
+   instead of the visible screen — shift right and require horizontal
+   scrolling to see. Doesn't affect any intentional horizontal scroll
+   *within* a component (e.g. a table wrapped in its own overflow-x-auto).
+*/
+html, body { max-width: 100vw; overflow-x: hidden; }
 /* Add these to your existing globals.css — animations used across the
    home page sections (Hero's fade-up entrance, the floating background blobs) */
 
