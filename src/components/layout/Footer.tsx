@@ -86,7 +86,7 @@ const Footer: React.FC = () => {
                 </a>
               </li>
               <li>
-                <a href="https://typegenius.netlify.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition">
+                <a href="https://typegenius.app/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition">
                   <Keyboard className="w-3.5 h-3.5" /> TypeGenius
                 </a>
               </li>
