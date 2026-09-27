@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, GraduationCap, Lock, Brain, Briefcase, FileText, MapPin, Calendar } from 'lucide-react';
+import { ArrowLeft, GraduationCap, Award, Brain, Briefcase, FileText, MapPin, Calendar } from 'lucide-react';
 import { fetchSubjectDetailData, getServerUser } from '../../../lib/data';
 import PortalLink from '../../../components/layout/PortalLink';
+import GuestPracticeQuiz from '../../../components/subject/GuestPracticeQuiz';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -66,34 +67,35 @@ export default async function SubjectPage({ params }: Props) {
             <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-purple-100 text-[#7c3aed] dark:bg-purple-900/40">{stats.total.toLocaleString()} Total MCQs</span>
           </div>
 
-          {/* /quiz/[id] lives in the React app, proxied through this domain
-              — intentionally still the raw UUID (subject.id), not the slug.
-              That route is internal/authenticated and never crawled, and
-              the quiz engine needs the real id anyway. */}
+          {/* Timed Quiz Mode + certificate — the upgrade path, not the front
+              door. /quiz/[id] lives in the React app, proxied through this
+              domain — intentionally still the raw UUID (subject.id), not
+              the slug. That route is internal/authenticated and never
+              crawled, and the quiz engine needs the real id anyway. */}
           {stats.total === 0 ? (
             <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400 rounded-xl font-medium">
               <Brain className="w-5 h-5" /> No MCQs available yet — check back soon
             </div>
           ) : isLoggedIn ? (
             <PortalLink href={`/quiz/${subject.id}`} className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
-              <Brain className="w-5 h-5" /> Attempt MCQs
+              <Award className="w-5 h-5" /> Take Timed Quiz &amp; Earn Certificate
             </PortalLink>
           ) : (
-            <PortalLink href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
-              <GraduationCap className="w-5 h-5" /> Login to Attempt MCQs
+            <PortalLink href="/login" className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-xl font-semibold hover:bg-[#1e3a5f] hover:text-white dark:hover:bg-purple-400 dark:hover:text-white transition text-sm">
+              <GraduationCap className="w-4.5 h-4.5" /> Sign in for a timed quiz &amp; certificate
             </PortalLink>
           )}
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-12 space-y-10">
-        {!isLoggedIn && (
-          <div className="flex items-start gap-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 rounded-2xl p-4">
-            <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-amber-800 dark:text-amber-300">
-              Create a free account to attempt MCQs, track your progress, and earn certificates.
-            </p>
-          </div>
+        {/* Free, no-signup practice — the actual front door now. Shown to
+            everyone (logged in or not); the account/certificate path above
+            stays available as the upgrade, not a gate in front of this. */}
+        {stats.total > 0 && (
+          <section>
+            <GuestPracticeQuiz subjectSlug={subject.slug} subjectName={subject.name} />
+          </section>
         )}
 
         {isLoggedIn && relatedJobs.length > 0 && (

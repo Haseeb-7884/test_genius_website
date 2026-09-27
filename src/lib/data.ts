@@ -49,8 +49,14 @@ export function sanitizeSearchTerm(input: string): string {
   return input.trim().replace(/[,()]/g, '').slice(0, 100);
 }
 
+// Switched from get_subcategory_mcq_stats to get_subcategory_mcq_public_stats
+// (20260928000000_expert_tier_engagement.sql) — same shape (subcategory_id,
+// category_id, total, easy, medium, hard), but this one explicitly excludes
+// the new hidden 'expert' difficulty tier from every count. The old RPC is
+// left untouched (its exact live definition was never in version control),
+// this is a new, additive function this one call site now points at.
 async function fetchMcqStats(supabase: Awaited<ReturnType<typeof createClient>>): Promise<McqStatRow[]> {
-  const { data, error } = await supabase.rpc('get_subcategory_mcq_stats');
+  const { data, error } = await supabase.rpc('get_subcategory_mcq_public_stats');
   if (error) { console.error('[fetchMcqStats] RPC call failed:', error); return []; }
   return (data || []) as McqStatRow[];
 }

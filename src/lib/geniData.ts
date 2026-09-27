@@ -26,7 +26,10 @@ export interface PlatformStats {
 export async function getPlatformStats(): Promise<PlatformStats> {
   const supabase = await createClient();
   const [mcqResult, studentsResult, certificatesResult, attemptsResult, jobsResult, blogsResult] = await Promise.all([
-    supabase.from('questions').select('id', { count: 'exact', head: true }),
+    // Excludes the hidden 'expert' tier — this must mean the same
+    // public-facing total as everywhere else this number is shown.
+    supabase.from('questions').select('id', { count: 'exact', head: true })
+      .or('difficulty.is.null,difficulty.neq.expert'),
     supabase.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
     supabase.from('certificates').select('id', { count: 'exact', head: true }),
     supabase.from('attempts').select('passed'),
