@@ -40,6 +40,19 @@ const diffBadge: Record<string, string> = {
 
 const BATCH_SIZE = 10;
 
+// Bulk-uploaded question text sometimes carries an internal bookkeeping
+// prefix/suffix — e.g. "[Medium #287] ... (Variant 287)" — meant for the
+// admin upload pipeline, never for a student to see. Strips both so what
+// renders is just the real question; "Question X of Y" (in the top bar)
+// already tells the student where they are, so no number belongs in the
+// question text itself.
+function cleanQuestionText(text: string): string {
+  return text
+    .replace(/^\s*\[[^\]]*\]\s*/, '')
+    .replace(/\s*\(variant\s*\d+\)\s*$/i, '')
+    .trim();
+}
+
 export default function PracticeSession({
   subcategoryId, subjectName, backHref,
 }: { subcategoryId: string; subjectName: string; backHref: string }) {
@@ -184,8 +197,13 @@ export default function PracticeSession({
           </div>
         )}
 
+        {/* justify-center — matches the loading/error/finished phases above.
+            Without it, a short question (no explanation, few options) left
+            this block top-aligned inside its flex-1 area, dumping all the
+            leftover vertical space as one big empty gap right above the
+            sticky "Next Question" bar instead of spread evenly. */}
         {phase === 'active' && current && (
-          <>
+          <div className="flex-1 flex flex-col justify-center">
             <div className="flex items-center justify-end mb-3">
               {current.difficulty && (
                 <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold capitalize ${diffBadge[current.difficulty] || ''}`}>
@@ -194,7 +212,7 @@ export default function PracticeSession({
               )}
             </div>
 
-            <p className="text-base font-semibold text-[#1e3a5f] dark:text-white mb-5 leading-snug">{current.question_text}</p>
+            <p className="text-base font-semibold text-[#1e3a5f] dark:text-white mb-5 leading-snug">{cleanQuestionText(current.question_text)}</p>
 
             {/* Large, thumb-friendly tap targets — this is the part that
                 matters most on a phone, more than any visual polish. */}
@@ -229,7 +247,7 @@ export default function PracticeSession({
                 {current.explanation}
               </p>
             )}
-          </>
+          </div>
         )}
       </div>
 
