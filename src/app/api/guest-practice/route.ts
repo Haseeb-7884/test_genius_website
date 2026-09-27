@@ -43,6 +43,34 @@ function getClientIp(req: NextRequest): string {
 
 const VALID_DIFFICULTIES = new Set(['easy', 'medium', 'hard']);
 
+// Bulk-uploaded pools often contain reworded "variant" copies of the same
+// underlying question (see the "[Medium #287] ... (Variant 287)" text
+// pattern) — get_guest_practice_questions has no way to know two rows are
+// really the same question, so a random draw could hand a guest several
+// near-identical questions in one batch. This collapses each question to a
+// content-only key (strip numbering/punctuation, drop filler words, sort
+// what's left) so true duplicates collide — same normalization the admin
+// portal already uses for its own upload-time dedup check.
+const STOPWORDS = new Set([
+  'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+  'do', 'does', 'did', 'done',
+  'what', 'which', 'who', 'whom', 'whose', 'when', 'where', 'why', 'how',
+  'of', 'in', 'on', 'at', 'to', 'for', 'and', 'or', 'but', 'if', 'then', 'than',
+  'this', 'that', 'these', 'those', 'it', 'its',
+  'as', 'with', 'by', 'from', 'so', 'such', 'also',
+]);
+
+function normalizeForDedup(text: string): string {
+  const cleaned = text
+    .toLowerCase()
+    .replace(/^\s*\d+[.)]\s*/, '')
+    .replace(/[?.,!;:'"()\-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const tokens = cleaned.split(' ').filter((t) => t && !STOPWORDS.has(t));
+  return Array.from(new Set(tokens)).sort().join(' ');
+}
+
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
   if (isRateLimited(ip)) {
@@ -74,9 +102,12 @@ export async function POST(req: NextRequest) {
 
   try {
     const supabase = await createClient();
+    // Over-fetch up to the RPC's own hard cap (20) regardless of the
+    // requested limit, so there's a real pool to dedupe from before
+    // slicing down to what was actually asked for.
     const { data, error } = await supabase.rpc('get_guest_practice_questions', {
       p_subcategory_id: subcategoryId,
-      p_limit: limit,
+      p_limit: MAX_QUESTIONS,
       p_difficulty: difficulty,
     });
 
@@ -90,9 +121,21 @@ export async function POST(req: NextRequest) {
     // this app — see the unassigned-MCQs cleanup work) would otherwise
     // render an empty, unanswerable card. Drop them here rather than
     // pushing that check into every consumer of this endpoint.
-    const questions = (data || []).filter(
+    const withOptions = (data || []).filter(
       (q: { options: unknown }) => Array.isArray(q.options) && q.options.length > 0
     );
+
+    // Collapse reworded-duplicate "variant" questions to one copy each,
+    // then trim to the batch size actually requested.
+    const seen = new Set<string>();
+    const questions: typeof withOptions = [];
+    for (const q of withOptions) {
+      const key = normalizeForDedup(q.question_text);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      questions.push(q);
+      if (questions.length >= limit) break;
+    }
 
     return NextResponse.json({ questions });
   } catch (err) {

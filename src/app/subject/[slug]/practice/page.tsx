@@ -9,8 +9,18 @@ interface Props {
 
 // Deliberately not indexed — this is an interactive session, not content,
 // and it makes no sense as a landing page from search (there's nothing
-// here without a question batch already loaded client-side).
-export const metadata: Metadata = { robots: { index: false, follow: true } };
+// here without a question batch already loaded client-side). Canonical is
+// still set to itself (not left to fall back to the site root) so an SEO
+// audit never reads this as "canonicalised away" to another page — noindex
+// alone already tells crawlers not to index it; the canonical shouldn't
+// send a second, different signal.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    robots: { index: false, follow: true },
+    alternates: { canonical: `/subject/${slug}/practice` },
+  };
+}
 
 export default async function PracticePage({ params }: Props) {
   const { slug } = await params;
