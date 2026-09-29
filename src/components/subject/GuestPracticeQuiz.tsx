@@ -16,7 +16,7 @@ export default function GuestPracticeQuiz({ subjectSlug, subjectName }: { subjec
       </div>
       <h3 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-1.5">Try it now — free, no signup</h3>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-5 max-w-sm mx-auto">
-        Answer 10 {subjectName} questions and see instantly if you got them right. Nothing to create, nothing saved.
+        Answer 20 {subjectName} questions — a mix of easy, medium, and hard — and see instantly if you got them right. Nothing to create, nothing saved.
       </p>
       <Link
         href={`/subject/${subjectSlug}/practice`}

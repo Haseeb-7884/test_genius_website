@@ -49,6 +49,41 @@ export function sanitizeSearchTerm(input: string): string {
   return input.trim().replace(/[,()]/g, '').slice(0, 100);
 }
 
+// Same content-only normalization the admin portal's own upload-time
+// duplicate check uses (strip leading numbering, punctuation, filler words,
+// then sort what's left) — used below to collapse reworded "variant" copies
+// of the same question to a single card.
+const DEDUP_STOPWORDS = new Set([
+  'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+  'do', 'does', 'did', 'done',
+  'what', 'which', 'who', 'whom', 'whose', 'when', 'where', 'why', 'how',
+  'of', 'in', 'on', 'at', 'to', 'for', 'and', 'or', 'but', 'if', 'then', 'than',
+  'this', 'that', 'these', 'those', 'it', 'its',
+  'as', 'with', 'by', 'from', 'so', 'such', 'also',
+]);
+
+function normalizeForDedup(text: string): string {
+  const cleaned = text
+    .toLowerCase()
+    .replace(/^\s*\d+[.)]\s*/, '')
+    .replace(/[?.,!;:'"()\-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const tokens = cleaned.split(' ').filter((t) => t && !DEDUP_STOPWORDS.has(t));
+  return Array.from(new Set(tokens)).sort().join(' ');
+}
+
+// Display-only cleanup (unlike normalizeForDedup above, which is
+// comparison-only and never shown) — strips the same internal upload
+// bookkeeping tag, e.g. "[Hard #41] ... (Variant 41)", that PracticeSession
+// and TakeQuiz already strip on the quiz-taking screens.
+function cleanQuestionText(text: string): string {
+  return text
+    .replace(/^\s*\[[^\]]*\]\s*/, '')
+    .replace(/\s*\(variant\s*\d+\)\s*$/i, '')
+    .trim();
+}
+
 // Switched from get_subcategory_mcq_stats to get_subcategory_mcq_public_stats
 // (20260928000000_expert_tier_engagement.sql) — same shape (subcategory_id,
 // category_id, total, easy, medium, hard), but this one explicitly excludes
@@ -116,12 +151,19 @@ export async function fetchHomePageData(): Promise<HomePageData> {
     // select. The `questions` table's SELECT policy is `TO authenticated`
     // only (see 20260530142051_create_initial_tables.sql), so an anon
     // website visitor gets zero rows from a direct select — no error,
-    // just silently empty. get_latest_public_questions() is a SECURITY
-    // DEFINER RPC (20260812000000_add_public_latest_questions_rpc.sql)
-    // that bypasses RLS the same way get_subcategory_mcq_stats() already
-    // does above, and only ever returns subcategory-linked rows — nothing
-    // unlinked/unreviewed shows up on public-facing marketing content.
-    supabase.rpc('get_latest_public_questions', { p_limit: 6 }),
+    // just silently empty.
+    //
+    // get_latest_public_questions_by_category (20260929010000) — NOT the
+    // older get_latest_public_questions. That one only ever looked at the
+    // most-recent N rows, and a single bulk upload of hundreds/thousands of
+    // rows (MAX_BULK = 2000) into one category fills that whole window,
+    // leaving nothing from any other category to diversify with, no matter
+    // how the JS here tried to slice it. This RPC finds each category's
+    // single most-recent question directly in SQL, on the full table — so
+    // it's correct no matter how large or skewed any one upload batch is.
+    // Already returns at most 1 row per category, so no client-side
+    // dedup/diversity logic is needed below at all anymore.
+    supabase.rpc('get_latest_public_questions_by_category', { p_limit: 6 }),
   ]);
 
   // Surface any Supabase errors in the server terminal instead of silently
@@ -169,6 +211,15 @@ export async function fetchHomePageData(): Promise<HomePageData> {
 
   // ── Latest questions, with subcategory/category names resolved the same
   // way poolStats does above (one categories fetch, matched in memory) ──────
+  // get_latest_public_questions_by_category already returns at most one row
+  // per category, most-recently-touched categories first — no client-side
+  // dedup or diversity logic needed here anymore, just resolve names.
+  //
+  // Refresh timing: this whole function re-runs automatically every time
+  // the homepage's ISR window elapses — `export const revalidate = 300` in
+  // src/app/page.tsx, i.e. every 5 minutes — reading live data fresh each
+  // time. A new upload shows up here within 5 minutes automatically; no
+  // separate cron job or scheduled task needed.
   const latestQuestions: QuestionListItem[] = ((questionsResult.data || []) as PublicQuestionRow[])
     .filter((q) => q.subcategory_id && q.category_id)
     .map((q) => {
@@ -176,7 +227,11 @@ export async function fetchHomePageData(): Promise<HomePageData> {
       const cat = allCategories.find((c) => c.id === q.category_id);
       return {
         id: q.id,
-        question_text: q.question_text,
+        // Strips the internal upload-bookkeeping prefix/suffix — e.g.
+        // "[Hard #41] ... (Variant 41)" — that was never meant for a
+        // student to see; same cleanup already applied on the quiz-taking
+        // screens.
+        question_text: cleanQuestionText(q.question_text),
         difficulty: q.difficulty,
         subcategory_id: q.subcategory_id as string,
         subcategoryName: sub?.name || 'General',

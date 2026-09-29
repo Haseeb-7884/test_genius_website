@@ -11,6 +11,25 @@ import { createClient } from '../../../lib/supabase/public';
 // second, independent layer: capping how often any one visitor can call it
 // at all.
 const MAX_QUESTIONS = 20;
+
+// Client-confirmed mix for the guest 20-question practice batch: 50% easy,
+// 30% medium, 20% hard — and intermixed (shuffled), never grouped in blocks
+// by difficulty. For 20 that's exactly 10/6/4 with no rounding needed; the
+// rounding + drift-correction below keeps it exact for any other total too.
+const DIFFICULTY_MIX: { difficulty: 'easy' | 'medium' | 'hard'; pct: number }[] = [
+  { difficulty: 'easy', pct: 0.5 },
+  { difficulty: 'medium', pct: 0.3 },
+  { difficulty: 'hard', pct: 0.2 },
+];
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const RATE_LIMIT_MAX = 30; // batches per IP per window — a real practice
 // session is several batches (10 Qs each) in a row, so this is generous for
@@ -96,45 +115,79 @@ export async function POST(req: NextRequest) {
     ? Math.min(Math.max(Math.trunc(body.limit), 1), MAX_QUESTIONS)
     : 10;
 
-  const difficulty = typeof body.difficulty === 'string' && VALID_DIFFICULTIES.has(body.difficulty)
+  const requestedDifficulty = typeof body.difficulty === 'string' && VALID_DIFFICULTIES.has(body.difficulty)
     ? body.difficulty
     : null;
 
   try {
     const supabase = await createClient();
-    // Over-fetch up to the RPC's own hard cap (20) regardless of the
-    // requested limit, so there's a real pool to dedupe from before
-    // slicing down to what was actually asked for.
-    const { data, error } = await supabase.rpc('get_guest_practice_questions', {
-      p_subcategory_id: subcategoryId,
-      p_limit: MAX_QUESTIONS,
-      p_difficulty: difficulty,
-    });
+    type GuestQuestion = { id: string; question_text: string; difficulty: string | null; options: unknown };
 
-    if (error) {
-      console.error('[guest-practice] RPC failed:', error);
-      return NextResponse.json({ error: 'Could not load practice questions. Please try again.' }, { status: 500 });
-    }
+    const dedupe = (rows: GuestQuestion[], seen: Set<string>): GuestQuestion[] => {
+      const withOptions = rows.filter((q) => Array.isArray(q.options) && (q.options as unknown[]).length > 0);
+      const out: GuestQuestion[] = [];
+      for (const q of withOptions) {
+        const key = normalizeForDedup(q.question_text);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(q);
+      }
+      return out;
+    };
 
-    // Questions with zero options (shouldn't normally happen, but a
-    // half-uploaded pool is exactly the kind of edge case seen before in
-    // this app — see the unassigned-MCQs cleanup work) would otherwise
-    // render an empty, unanswerable card. Drop them here rather than
-    // pushing that check into every consumer of this endpoint.
-    const withOptions = (data || []).filter(
-      (q: { options: unknown }) => Array.isArray(q.options) && q.options.length > 0
-    );
+    let questions: GuestQuestion[];
 
-    // Collapse reworded-duplicate "variant" questions to one copy each,
-    // then trim to the batch size actually requested.
-    const seen = new Set<string>();
-    const questions: typeof withOptions = [];
-    for (const q of withOptions) {
-      const key = normalizeForDedup(q.question_text);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      questions.push(q);
-      if (questions.length >= limit) break;
+    if (requestedDifficulty) {
+      // A specific difficulty was asked for (not the normal guest-practice
+      // path today, but kept working) — single pool, dedupe, trim.
+      const { data, error } = await supabase.rpc('get_guest_practice_questions', {
+        p_subcategory_id: subcategoryId,
+        p_limit: MAX_QUESTIONS,
+        p_difficulty: requestedDifficulty,
+      });
+      if (error) {
+        console.error('[guest-practice] RPC failed:', error);
+        return NextResponse.json({ error: 'Could not load practice questions. Please try again.' }, { status: 500 });
+      }
+      questions = dedupe((data || []) as GuestQuestion[], new Set()).slice(0, limit);
+    } else {
+      // Normal path — weighted 50/30/20 easy/medium/hard mix, one RPC call
+      // per tier (each already capped at the RPC's own max of 20), then
+      // deduped across the combined pool and shuffled together so the
+      // difficulties actually intermix instead of arriving in three blocks.
+      let counts = DIFFICULTY_MIX.map((m) => Math.round(limit * m.pct));
+      const drift = limit - counts.reduce((a, b) => a + b, 0);
+      counts[0] += drift; // correct any rounding drift on the easy tier
+
+      const results = await Promise.all(
+        DIFFICULTY_MIX.map((m) =>
+          supabase.rpc('get_guest_practice_questions', {
+            p_subcategory_id: subcategoryId,
+            p_limit: MAX_QUESTIONS,
+            p_difficulty: m.difficulty,
+          })
+        )
+      );
+      for (const r of results) {
+        if (r.error) console.error('[guest-practice] tier RPC failed:', r.error);
+      }
+
+      const seen = new Set<string>();
+      const picked: GuestQuestion[] = [];
+      const leftovers: GuestQuestion[] = [];
+      results.forEach((r, i) => {
+        const targetCount = counts[i];
+        const pool = dedupe((r.data || []) as GuestQuestion[], seen);
+        picked.push(...pool.slice(0, targetCount));
+        leftovers.push(...pool.slice(targetCount));
+      });
+
+      // A thin pool in one difficulty (e.g. very few "hard" questions in a
+      // small subject) shouldn't mean handing back fewer than asked for if
+      // another tier has spares — backfill from leftovers before giving up.
+      if (picked.length < limit) picked.push(...leftovers.slice(0, limit - picked.length));
+
+      questions = shuffle(picked).slice(0, limit);
     }
 
     return NextResponse.json({ questions });

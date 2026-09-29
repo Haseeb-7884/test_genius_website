@@ -107,6 +107,10 @@ export default function LatestMCQs({ questions }: { questions: QuestionListItem[
                     className="animate-fade-up group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5 hover:shadow-xl hover:shadow-purple-900/5 transition-all hover:-translate-y-1.5 block min-w-0"
                     style={{ animationDelay: `${i * 80}ms` }}>
                     <div className="flex items-center justify-between gap-2 mb-3 min-w-0">
+                      {/* Category, not subcategory — this section now picks
+                          one card per top-level CATEGORY (see
+                          fetchHomePageData), so the category badge is what
+                          actually shows the real variety here. */}
                       <span className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2.5 py-0.5 rounded-full font-medium truncate min-w-0">{q.categoryName}</span>
                       {q.difficulty && (
                         <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold capitalize flex-shrink-0 ${diffBadge[q.difficulty] || ''}`}>{q.difficulty}</span>

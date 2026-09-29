@@ -73,7 +73,11 @@ async function handleCategoryCheck(norm: string): Promise<string> {
   const term = extractSearchTerm(norm);
   const categories = await listCategories();
 
-  if (!term) {
+  // A 1-2 character term (a stray keystroke like "H", or anything this
+  // short) makes the substring match below match almost ANY category —
+  // "h" is a substring of most names in English. Treated the same as no
+  // term at all rather than pretending to have searched for it.
+  if (!term || term.length < 3) {
     const names = categories.map((c) => c.name).join(', ') || 'nothing published yet';
     return `Here's what we currently cover: ${names}. Browse all of them at /categories.`;
   }
@@ -257,6 +261,10 @@ async function handleBlogSearch(norm: string): Promise<string> {
 const CLOSING_WORDS = new Set([
   'ok', 'okay', 'thanks', 'thank', 'you', 'thankyou', 'cool', 'got', 'it',
   'alright', 'great', 'nice', 'good', 'perfect', 'awesome', 'so', 'much', 'very', 'yep', 'yeah', 'sure',
+  // "good bye" was falling through to the category-search catch-all
+  // because "good" was covered but "bye" wasn't — a 2-word farewell needs
+  // EVERY word recognized (see the test() below), not just one of them.
+  'bye', 'goodbye', 'byee', 'cya', 'farewell',
 ]);
 
 const GREETING_STARTERS = /^(hi|hello|hey|hiya|salam|assalam\w*|yo|greetings|good morning|good afternoon|good evening)\b/;
@@ -431,6 +439,21 @@ const INTENTS: GeniIntent[] = [
       n.includes('what is this website') || n.includes('what is this site') || n.includes('what do you do') ||
       n.includes('tell me about') || n.includes('what can you do'),
     handle: () => pick(SITE_OVERVIEW),
+  },
+  // Last resort before the true fallback: nothing more specific matched —
+  // no greeting, no "how X works", no explicit job/blog keyword, not even
+  // the explicit "questions about X" / "category for X" phrasing the
+  // category_check intent above listens for. Per Usman: the whole site IS
+  // MCQs + categories + jobs + articles, so a bare topic mention with no
+  // other signal at all ("Auqaf", "CSS", "8th class") should still be read
+  // as "do you have this subject", not shrugged off with a generic "I don't
+  // understand." Reuses the exact same handler (and its existing, already-
+  // honest "don't have that one yet — here's what we do have, check back
+  // later" reply for a genuine non-match) rather than inventing new copy.
+  {
+    id: 'bare_topic_category_check',
+    test: (n) => n.trim().length > 0,
+    handle: handleCategoryCheck,
   },
   {
     id: 'fallback',

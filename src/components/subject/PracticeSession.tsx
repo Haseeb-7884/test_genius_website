@@ -38,7 +38,10 @@ const diffBadge: Record<string, string> = {
   hard: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400',
 };
 
-const BATCH_SIZE = 10;
+// Client-confirmed: 20 questions per guest batch, weighted 50% easy / 30%
+// medium / 20% hard (the actual mix is built server-side, see
+// /api/guest-practice — this just has to ask for the right total).
+const BATCH_SIZE = 20;
 
 // Bulk-uploaded question text sometimes carries an internal bookkeeping
 // prefix/suffix — e.g. "[Medium #287] ... (Variant 287)" — meant for the
@@ -197,56 +200,77 @@ export default function PracticeSession({
           </div>
         )}
 
-        {/* justify-center — matches the loading/error/finished phases above.
-            Without it, a short question (no explanation, few options) left
-            this block top-aligned inside its flex-1 area, dumping all the
-            leftover vertical space as one big empty gap right above the
-            sticky "Next Question" bar instead of spread evenly. */}
+        {/* justify-center balances the gap on mobile (matches loading/error/
+            finished above) — but on a large desktop viewport, splitting one
+            big gap into two still leaves a noticeable gap above the button.
+            lg:flex-none stops this block from stretching to fill the full
+            viewport height at all on large screens, so the button just sits
+            right after the content instead of being pinned to the bottom
+            with dead space above it. Mobile keeps the full-height, always-
+            reachable-button layout, which is the right call there. */}
         {phase === 'active' && current && (
-          <div className="flex-1 flex flex-col justify-center">
-            <div className="flex items-center justify-end mb-3">
-              {current.difficulty && (
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold capitalize ${diffBadge[current.difficulty] || ''}`}>
-                  {current.difficulty}
-                </span>
+          <div className="flex-1 lg:flex-none flex flex-col justify-center lg:justify-start relative">
+            {/* Decorative fill for the otherwise-empty space around a short
+                question on a large screen — soft, blurred, non-interactive.
+                Same pattern already used on the subject page hero. */}
+            <div className="hidden lg:block absolute -top-10 -right-16 w-72 h-72 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
+            <div className="hidden lg:block absolute -bottom-16 -left-16 w-64 h-64 bg-[#1e3a5f]/10 dark:bg-[#1e3a5f]/20 rounded-full blur-3xl animate-blob-2 pointer-events-none" />
+
+            <div className="relative z-10 bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-800 p-5 lg:p-7 shadow-sm hover:shadow-lg dark:hover:shadow-purple-900/10 transition-shadow duration-300">
+              <div className="flex items-center justify-end mb-3">
+                {current.difficulty && (
+                  <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold capitalize ${diffBadge[current.difficulty] || ''}`}>
+                    {current.difficulty}
+                  </span>
+                )}
+              </div>
+
+              {/* Hover accent — a thin gradient bar slides in and the text
+                  shifts to the brand purple, both on hover only (desktop).
+                  Restrained on purpose: no bounce/scale/wobble, just a
+                  clean 200ms color + width transition, so it reads as
+                  "polished," not playful. */}
+              <div className="group flex items-start gap-3 mb-5">
+                <span className="hidden lg:block w-0 group-hover:w-1 h-6 mt-0.5 rounded-full bg-gradient-to-b from-[#7c3aed] to-[#1e3a5f] transition-all duration-200 flex-shrink-0" />
+                <p className="text-base font-semibold text-[#1e3a5f] dark:text-white group-hover:text-[#7c3aed] dark:group-hover:text-purple-300 leading-snug transition-colors duration-200">
+                  {cleanQuestionText(current.question_text)}
+                </p>
+              </div>
+
+              {/* Large, thumb-friendly tap targets — this is the part that
+                  matters most on a phone, more than any visual polish. */}
+              <div className="space-y-3 mb-4">
+                {current.options.map((opt) => {
+                  const isSelected = selectedId === opt.id;
+                  const showCorrect = answered && opt.is_correct;
+                  const showWrong = answered && isSelected && !opt.is_correct;
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => pickOption(opt.id, opt.is_correct)}
+                      disabled={answered}
+                      className={`w-full text-left px-4 py-4 rounded-2xl text-sm border-2 transition flex items-center justify-between gap-2 ${
+                        showCorrect
+                          ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-400 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-400'
+                          : showWrong
+                          ? 'bg-red-50 dark:bg-red-500/10 border-red-400 dark:border-red-500/50 text-red-600 dark:text-red-400'
+                          : 'border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-[#7c3aed]/60 hover:bg-purple-50/40 dark:hover:bg-purple-500/5 active:border-[#7c3aed] active:bg-purple-50/50 dark:active:bg-purple-500/5'
+                      } ${answered && !showCorrect && !showWrong ? 'opacity-50' : ''}`}
+                    >
+                      <span className="flex-1">{opt.option_text}</span>
+                      {showCorrect && <CheckCircle2 className="w-5 h-5 flex-shrink-0" />}
+                      {showWrong && <XCircle className="w-5 h-5 flex-shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {answered && current.explanation && (
+                <p className="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl p-3">
+                  {current.explanation}
+                </p>
               )}
             </div>
-
-            <p className="text-base font-semibold text-[#1e3a5f] dark:text-white mb-5 leading-snug">{cleanQuestionText(current.question_text)}</p>
-
-            {/* Large, thumb-friendly tap targets — this is the part that
-                matters most on a phone, more than any visual polish. */}
-            <div className="space-y-3 mb-4">
-              {current.options.map((opt) => {
-                const isSelected = selectedId === opt.id;
-                const showCorrect = answered && opt.is_correct;
-                const showWrong = answered && isSelected && !opt.is_correct;
-                return (
-                  <button
-                    key={opt.id}
-                    onClick={() => pickOption(opt.id, opt.is_correct)}
-                    disabled={answered}
-                    className={`w-full text-left px-4 py-4 rounded-2xl text-sm border-2 transition flex items-center justify-between gap-2 ${
-                      showCorrect
-                        ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-400 dark:border-emerald-500/50 text-emerald-700 dark:text-emerald-400'
-                        : showWrong
-                        ? 'bg-red-50 dark:bg-red-500/10 border-red-400 dark:border-red-500/50 text-red-600 dark:text-red-400'
-                        : 'border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 active:border-[#7c3aed] active:bg-purple-50/50 dark:active:bg-purple-500/5'
-                    } ${answered && !showCorrect && !showWrong ? 'opacity-50' : ''}`}
-                  >
-                    <span className="flex-1">{opt.option_text}</span>
-                    {showCorrect && <CheckCircle2 className="w-5 h-5 flex-shrink-0" />}
-                    {showWrong && <XCircle className="w-5 h-5 flex-shrink-0" />}
-                  </button>
-                );
-              })}
-            </div>
-
-            {answered && current.explanation && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 bg-white dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl p-3 mb-4">
-                {current.explanation}
-              </p>
-            )}
           </div>
         )}
       </div>
