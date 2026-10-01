@@ -21,19 +21,20 @@ async function assertOwnsTicket(
   return !!data && data.student_id === studentId;
 }
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const auth = await requirePortalUser(req);
   if (isPortalAuthError(auth)) return auth;
 
   const supabase = createAdminClient();
-  if (!(await assertOwnsTicket(supabase, params.id, auth.sub))) {
+  if (!(await assertOwnsTicket(supabase, id, auth.sub))) {
     return corsJson(req, { error: 'Ticket not found.' }, { status: 404 });
   }
 
   const { data, error } = await supabase
     .from('ticket_messages')
     .select('*, users(name, role)')
-    .eq('ticket_id', params.id)
+    .eq('ticket_id', id)
     .order('created_at', { ascending: true });
 
   if (error) {
@@ -49,12 +50,13 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   return corsJson(req, { messages });
 }
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const auth = await requirePortalUser(req);
   if (isPortalAuthError(auth)) return auth;
 
   const supabase = createAdminClient();
-  if (!(await assertOwnsTicket(supabase, params.id, auth.sub))) {
+  if (!(await assertOwnsTicket(supabase, id, auth.sub))) {
     return corsJson(req, { error: 'Ticket not found.' }, { status: 404 });
   }
 
@@ -70,7 +72,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
   const { data, error } = await supabase
     .from('ticket_messages')
-    .insert({ ticket_id: params.id, sender_id: auth.sub, body: body.body })
+    .insert({ ticket_id: id, sender_id: auth.sub, body: body.body })
     .select()
     .single();
 

@@ -20,16 +20,17 @@ async function assertOwnsAttempt(
   return !!data && data.user_id === userId;
 }
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const auth = await requirePortalUser(req);
   if (isPortalAuthError(auth)) return auth;
 
   const supabase = createAdminClient();
-  if (!(await assertOwnsAttempt(supabase, params.id, auth.sub))) {
+  if (!(await assertOwnsAttempt(supabase, id, auth.sub))) {
     return corsJson(req, { error: 'Attempt not found.' }, { status: 404 });
   }
 
-  const { data, error } = await supabase.from('attempt_answers').select('*').eq('attempt_id', params.id);
+  const { data, error } = await supabase.from('attempt_answers').select('*').eq('attempt_id', id);
   if (error) {
     console.error('[portal/attempts/:id/answers GET] failed:', error);
     return corsJson(req, { error: 'Could not load answers.' }, { status: 500 });
@@ -43,12 +44,13 @@ interface AnswerInput {
   is_correct?: unknown;
 }
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const auth = await requirePortalUser(req);
   if (isPortalAuthError(auth)) return auth;
 
   const supabase = createAdminClient();
-  if (!(await assertOwnsAttempt(supabase, params.id, auth.sub))) {
+  if (!(await assertOwnsAttempt(supabase, id, auth.sub))) {
     return corsJson(req, { error: 'Attempt not found.' }, { status: 404 });
   }
 
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const rows = body.answers
     .filter((a) => typeof a.question_id === 'string')
     .map((a) => ({
-      attempt_id: params.id, // forced — every row is pinned to THIS (already-owned) attempt
+      attempt_id: id, // forced — every row is pinned to THIS (already-owned) attempt
       question_id: a.question_id,
       selected_option_id: typeof a.selected_option_id === 'string' ? a.selected_option_id : null,
       is_correct: typeof a.is_correct === 'boolean' ? a.is_correct : false,
