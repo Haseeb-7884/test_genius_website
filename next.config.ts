@@ -31,7 +31,16 @@ const nextConfig: NextConfig = {
       { source: '/register', destination: `${REACT_APP}/register`, permanent: false },
       { source: '/quiz/:path*', destination: `${REACT_APP}/quiz/:path*`, permanent: false },
       { source: '/results/:path*', destination: `${REACT_APP}/results/:path*`, permanent: false },
-      { source: '/auth/:path*', destination: `${REACT_APP}/auth/:path*`, permanent: false },
+      // Only these two /auth paths belong to the portal (its own
+      // AuthCallback.tsx / GoogleCallback.tsx pages) — NOT a blanket
+      // /auth/:path* catch-all. This app's own /auth/google-start and
+      // /auth/portal-bridge routes (the OAuth bridge — see those routes'
+      // own comments) must be served by THIS app, never forwarded away. A
+      // wildcard rule here previously caught them too and silently
+      // redirected Google login to the portal, where neither route exists
+      // (404) — that was the actual bug, not any env var.
+      { source: '/auth/callback', destination: `${REACT_APP}/auth/callback`, permanent: false },
+      { source: '/auth/google-callback', destination: `${REACT_APP}/auth/google-callback`, permanent: false },
     ];
   },
 };
