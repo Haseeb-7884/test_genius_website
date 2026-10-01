@@ -500,6 +500,7 @@ export async function fetchSubjectDetailData(subjectSlug: string): Promise<{
   stats: { total: number; easy: number; medium: number; hard: number };
   relatedBlogs: BlogListItem[];
   relatedJobs: JobListItem[];
+  latestQuestions: QuestionListItem[];
 }> {
   const supabase = await createClient();
 
@@ -509,16 +510,45 @@ export async function fetchSubjectDetailData(subjectSlug: string): Promise<{
 
   const subject = (subResult.data as Category) || null;
   if (!subject) {
-    return { subject: null, parentCategoryName: null, parentCategorySlug: null, stats: { total: 0, easy: 0, medium: 0, hard: 0 }, relatedBlogs: [], relatedJobs: [] };
+    return { subject: null, parentCategoryName: null, parentCategorySlug: null, stats: { total: 0, easy: 0, medium: 0, hard: 0 }, relatedBlogs: [], relatedJobs: [], latestQuestions: [] };
   }
 
-  const [mcqStats, blogsResult, jobsResult] = await Promise.all([
+  // Same "fresh questions" preview as the homepage's Latest MCQs section —
+  // reuses the exact same batch-size-independent RPC (see fetchHomePageData
+  // above for the full story on why it has to be DISTINCT ON in SQL rather
+  // than a JS-side scan), just asked for 8 instead of 6 since this section
+  // shows more on large screens. Site-wide latest-by-category, not filtered
+  // to this one subject — same as the homepage — so a visitor browsing one
+  // subject still sees what's fresh everywhere else too.
+  const [mcqStats, blogsResult, jobsResult, categoriesResult, latestQuestionsResult] = await Promise.all([
     fetchMcqStats(supabase),
     supabase.from('blogs').select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at')
       .eq('subcategory_id', subject.id).eq('is_published', true).limit(3),
     supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
       .eq('subcategory_id', subject.id).eq('is_published', true).limit(3),
+    supabase.from('categories').select('id, name, slug, parent_id'),
+    supabase.rpc('get_latest_public_questions_by_category', { p_limit: 8 }),
   ]);
+
+  if (latestQuestionsResult.error) console.error('[fetchSubjectDetailData] latest questions RPC failed:', latestQuestionsResult.error);
+  const allCategoriesForNames = categoriesResult.data || [];
+  const latestQuestions: QuestionListItem[] = ((latestQuestionsResult.data || []) as PublicQuestionRow[])
+    .filter((q) => q.subcategory_id && q.category_id)
+    .map((q) => {
+      const sub = allCategoriesForNames.find((c) => c.id === q.subcategory_id);
+      const cat = allCategoriesForNames.find((c) => c.id === q.category_id);
+      return {
+        id: q.id,
+        question_text: cleanQuestionText(q.question_text),
+        difficulty: q.difficulty,
+        subcategory_id: q.subcategory_id as string,
+        subcategoryName: sub?.name || 'General',
+        subcategorySlug: sub?.slug || (q.subcategory_id as string),
+        categoryId: q.category_id as string,
+        categoryName: cat?.name || 'General',
+        created_at: q.created_at,
+      };
+    });
 
   const statRow = mcqStats.find((row) => row.subcategory_id === subject.id);
   const stats = statRow
@@ -540,6 +570,7 @@ export async function fetchSubjectDetailData(subjectSlug: string): Promise<{
     stats,
     relatedBlogs: (blogsResult.data || []) as BlogListItem[],
     relatedJobs: (jobsResult.data || []) as JobListItem[],
+    latestQuestions,
   };
 }
 

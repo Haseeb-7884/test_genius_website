@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ThemeProvider } from '../components/layout/ThemeProvider';
+import AuthSessionProvider from '../components/layout/AuthSessionProvider';
 import SmoothScroll from '../components/layout/SmoothScroll';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
@@ -67,14 +68,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen bg-gray-50 dark:bg-[#0f172a] flex flex-col" suppressHydrationWarning>
-        <ThemeProvider>
-          <SmoothScroll />
-          <PageViewTracker />
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <GeniChatWidget />
-        </ThemeProvider>
+        <AuthSessionProvider>
+          <ThemeProvider>
+            <SmoothScroll />
+            <PageViewTracker />
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <GeniChatWidget />
+          </ThemeProvider>
+        </AuthSessionProvider>
       </body>
     </html>
   );

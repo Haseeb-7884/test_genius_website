@@ -8,6 +8,11 @@ import { Brain } from 'lucide-react';
 // dedicated, minimal full page is simpler to use on a phone than a card
 // embedded inside a longer page with related-content sections below it,
 // which is where most visitors are coming from.
+//
+// The "sign in for unlimited practice" messaging lives up in the hero
+// (page.tsx), next to "Sign in for a timed quiz & certificate" — not here —
+// so both sign-in reasons sit side by side above the fold instead of being
+// stacked under this card.
 export default function GuestPracticeQuiz({ subjectSlug, subjectName }: { subjectSlug: string; subjectName: string }) {
   return (
     <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 text-center">

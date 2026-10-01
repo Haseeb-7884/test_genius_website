@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { fetchSubjectDetailData } from '../../../../lib/data';
+import { fetchSubjectDetailData, fetchAllCategoriesData } from '../../../../lib/data';
 import PracticeSession from '../../../../components/subject/PracticeSession';
 
 interface Props {
@@ -24,7 +24,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PracticePage({ params }: Props) {
   const { slug } = await params;
-  const { subject, stats } = await fetchSubjectDetailData(slug);
+  const [{ subject, stats }, { categoryTree }] = await Promise.all([
+    fetchSubjectDetailData(slug),
+    // For the "browse other subjects" sidebar (large screens only — see
+    // PracticeSession's layout, modeled on the reference site's
+    // main-content + subjects-sidebar structure). Same data the /categories
+    // page already fetches; reused here rather than a narrower query since
+    // this is one extra parallel call either way.
+    fetchAllCategoriesData(),
+  ]);
 
   if (!subject || stats.total === 0) notFound();
 
@@ -33,6 +41,7 @@ export default async function PracticePage({ params }: Props) {
       subcategoryId={subject.id}
       subjectName={subject.name}
       backHref={`/subject/${subject.slug}`}
+      categoryTree={categoryTree}
     />
   );
 }

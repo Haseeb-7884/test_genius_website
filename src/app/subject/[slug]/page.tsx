@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, GraduationCap, Award, Brain, Briefcase, FileText, MapPin, Calendar } from 'lucide-react';
+import { ArrowLeft, Award, Brain, Briefcase, FileText, MapPin, Calendar, Infinity as InfinityIcon } from 'lucide-react';
 import { fetchSubjectDetailData, getServerUser } from '../../../lib/data';
 import PortalLink from '../../../components/layout/PortalLink';
-import GuestPracticeQuiz from '../../../components/subject/GuestPracticeQuiz';
+import SubjectLatestQuestions from '../../../components/subject/SubjectLatestQuestions';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SubjectPage({ params }: Props) {
   const { slug } = await params;
-  const [{ subject, parentCategoryName, parentCategorySlug, stats, relatedBlogs, relatedJobs }, user] = await Promise.all([
+  const [{ subject, parentCategoryName, parentCategorySlug, stats, relatedBlogs, relatedJobs, latestQuestions }, user] = await Promise.all([
     fetchSubjectDetailData(slug),
     getServerUser(),
   ]);
@@ -48,9 +48,12 @@ export default async function SubjectPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <div className="relative bg-gradient-to-br from-gray-50 via-white to-purple-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#1a1040] py-16 px-4 overflow-hidden border-b border-gray-100 dark:border-gray-800">
+      <div className="relative bg-gradient-to-br from-gray-50 via-white to-purple-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#1a1040] py-16 overflow-hidden border-b border-gray-100 dark:border-gray-800">
         <div className="absolute top-10 right-10 w-72 h-72 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
-        <div className="max-w-4xl mx-auto relative">
+        {/* Same max-width + padding as the navbar's own container (max-w-7xl,
+            px-4 sm:px-6 lg:px-8) — the hero content now lines up edge to edge
+            with the nav bar above it instead of looking narrower. */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <Link
             href={subject.parent_id && parentCategorySlug ? `/categories/${parentCategorySlug}` : '/categories'}
             className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-4 transition"
@@ -77,27 +80,59 @@ export default async function SubjectPage({ params }: Props) {
               <Brain className="w-5 h-5" /> No MCQs available yet — check back soon
             </div>
           ) : isLoggedIn ? (
-            <PortalLink href={`/quiz/${subject.id}`} className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
-              <Award className="w-5 h-5" /> Take Timed Quiz &amp; Earn Certificate
-            </PortalLink>
+            <div className="flex flex-wrap items-center gap-3">
+              <PortalLink href={`/quiz/${subject.id}`} className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
+                <Award className="w-5 h-5" /> Take Timed Quiz &amp; Earn Certificate
+              </PortalLink>
+              <Link href={`/subject/${subject.slug}/practice`} className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-xl font-semibold hover:bg-[#1e3a5f] hover:text-white dark:hover:bg-purple-400 dark:hover:text-white transition text-sm">
+                <Brain className="w-4.5 h-4.5" /> Start Free Practice
+              </Link>
+            </div>
           ) : (
-            <PortalLink href="/login" className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-xl font-semibold hover:bg-[#1e3a5f] hover:text-white dark:hover:bg-purple-400 dark:hover:text-white transition text-sm">
-              <GraduationCap className="w-4.5 h-4.5" /> Sign in for a timed quiz &amp; certificate
-            </PortalLink>
+            // Exactly 2 options, Start Free Practice first, then Sign in for
+            // Unlimited Questions — each is its own card with a short
+            // description directly underneath its own label, so it's
+            // unambiguous which explanation belongs to which button (rather
+            // than one shared caption line under both).
+            <div className="grid sm:grid-cols-2 gap-4 max-w-xl">
+              <Link
+                href={`/subject/${subject.slug}/practice`}
+                className="group flex flex-col gap-1.5 p-5 rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] text-white shadow-lg shadow-purple-900/20 hover:scale-[1.02] active:scale-[0.98] transition"
+              >
+                <span className="inline-flex items-center gap-2 font-semibold text-sm">
+                  <Brain className="w-4.5 h-4.5" /> Start Free Practice
+                </span>
+                <p className="text-xs text-white/80 leading-snug">
+                  Attempt 20 questions — a mix of easy, medium &amp; hard. No signup needed.
+                </p>
+              </Link>
+              <PortalLink
+                href="/login"
+                className="group flex flex-col gap-1.5 p-5 rounded-2xl border-2 border-[#7c3aed] dark:border-purple-400 text-[#7c3aed] dark:text-purple-400 hover:bg-[#7c3aed] hover:text-white dark:hover:bg-purple-400 dark:hover:text-white transition"
+              >
+                <span className="inline-flex items-center gap-2 font-semibold text-sm">
+                  <InfinityIcon className="w-4.5 h-4.5" /> Sign in for Unlimited Questions
+                </span>
+                <p className="text-xs opacity-80 leading-snug">
+                  Create a free account to unlock unlimited practice, anytime.
+                </p>
+              </PortalLink>
+            </div>
           )}
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-12 space-y-10">
-        {/* Free, no-signup practice — the actual front door now. Shown to
-            everyone (logged in or not); the account/certificate path above
-            stays available as the upgrade, not a gate in front of this. */}
-        {stats.total > 0 && (
-          <section>
-            <GuestPracticeQuiz subjectSlug={subject.slug} subjectName={subject.name} />
-          </section>
-        )}
+      {/* Same max-w-7xl + padding as the hero section above (and the navbar)
+          — not the narrower max-w-4xl used by the Jobs/Articles sections
+          below, so this section's edges line up exactly with the hero's
+          instead of the page looking lopsided on large screens. */}
+      {latestQuestions.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <SubjectLatestQuestions questions={latestQuestions} />
+        </div>
+      )}
 
+      <div className="max-w-4xl mx-auto px-4 pb-12 space-y-10">
         {isLoggedIn && relatedJobs.length > 0 && (
           <section>
             <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><Briefcase className="w-5 h-5" /> Related Jobs</h2>

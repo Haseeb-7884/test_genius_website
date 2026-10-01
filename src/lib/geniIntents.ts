@@ -17,7 +17,7 @@ import {
   normalize, pick, extractSearchTerm, extractPageSearchTerm, hasQuantityPhrase,
   SITE_OVERVIEW, HOW_QUIZZES_WORK, HOW_CERTIFICATES_WORK, HOW_JOBS_WORK, HOW_BLOG_COMMENTS_WORK,
   ACCOUNTS_INFO, ACCOUNTS_PRICING, ACCOUNTS_SIGNUP, CONTENT_MANAGEMENT_BOUNDARY, PERSONAL_DATA_BOUNDARY,
-  GREETING, CLOSING_REMARK, FALLBACK,
+  GREETING, CLOSING_REMARK, IDENTITY, FALLBACK,
 } from './geniLocalAnswers';
 import { getPlatformStats, listCategories, searchJobs, searchBlogs, getLatestUpdates } from './geniData';
 
@@ -304,6 +304,18 @@ const INTENTS: GeniIntent[] = [
       return words.slice(1).every((w) => GREETING_FILLER_WORDS.has(w));
     },
     handle: () => pick(GREETING),
+  },
+  {
+    // "hi who are you", bare "who are you", "what is geni", "your name" —
+    // an identity question about Geni itself. Must come before every
+    // topic-search intent below, or a message like "who are you" (no
+    // recognized category name in it) falls all the way through to the
+    // bare-topic catch-all and gets treated as a failed category search.
+    id: 'identity',
+    test: (n) =>
+      (/\b(who|what)\b/.test(n) && /\b(are you|is geni|r u)\b/.test(n)) ||
+      n.includes('your name') || n === 'geni',
+    handle: () => pick(IDENTITY),
   },
   {
     id: 'latest_job',

@@ -1,0 +1,136 @@
+import { NextRequest } from 'next/server';
+import bcrypt from 'bcryptjs';
+import { createAdminClient } from '../../../../lib/supabase/admin';
+import { corsJson, corsPreflight } from '../../../../lib/auth/cors';
+import { signPortalToken } from '../../../../lib/auth/portalToken';
+
+// ── Phase 2: custom registration endpoint ───────────────────────────────────
+// Email/password only — Google sign-in creates its profile row itself, in
+// authOptions.ts's signIn callback, not here. This route:
+//   1. Validates input.
+//   2. Rejects if the email already has a row in `users` (whichever system
+//      created it — old Supabase Auth, or a previous custom registration).
+//   3. Hashes the password with bcrypt (cost factor 12 — the Phase 1
+//      migration's password_hash column is what stores this; it is NEVER
+//      the plaintext password, and is never sent back in any response).
+//   4. Inserts the row via the admin (service-role) client — see
+//      supabase/admin.ts for exactly why this bypasses RLS on purpose and
+//      what that means for every other read/write on this account going
+//      forward (Phase 4's job).
+// Same IP-based rate limiter pattern already used by /api/guest-practice
+// and /api/question-comments — account creation is exactly the kind of
+// endpoint a script will hammer if it isn't limited.
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const RATE_LIMIT_MAX = 5; // registrations per IP per window
+
+const rateLimitStore = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (rateLimitStore.get(ip) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (recent.length >= RATE_LIMIT_MAX) {
+    rateLimitStore.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  rateLimitStore.set(ip, recent);
+  return false;
+}
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  return req.headers.get('x-real-ip') || 'unknown';
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validate(input: { name?: unknown; email?: unknown; password?: unknown }): string | null {
+  if (typeof input.name !== 'string' || input.name.trim().length < 2) return 'Please enter your name.';
+  if (input.name.trim().length > 80) return 'Name is too long.';
+  if (typeof input.email !== 'string' || !EMAIL_RE.test(input.email.trim())) return 'Please enter a valid email address.';
+  if (typeof input.password !== 'string' || input.password.length < 8) return 'Password must be at least 8 characters.';
+  if (input.password.length > 200) return 'Password is too long.';
+  return null;
+}
+
+export async function OPTIONS(req: NextRequest) {
+  return corsPreflight(req);
+}
+
+export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  if (isRateLimited(ip)) {
+    return corsJson(
+      req,
+      { error: 'Too many registration attempts. Please wait a while and try again.' },
+      { status: 429 }
+    );
+  }
+
+  let body: { name?: unknown; email?: unknown; password?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return corsJson(req, { error: 'Invalid request body.' }, { status: 400 });
+  }
+
+  const validationError = validate(body);
+  if (validationError) return corsJson(req, { error: validationError }, { status: 400 });
+
+  const name = (body.name as string).trim();
+  const email = (body.email as string).trim().toLowerCase();
+  const password = body.password as string;
+
+  try {
+    const supabase = createAdminClient();
+
+    const { data: existing, error: findError } = await supabase
+      .from('users')
+      .select('id')
+      .eq('email', email)
+      .maybeSingle();
+
+    if (findError) {
+      console.error('[auth/register] lookup failed:', findError);
+      return corsJson(req, { error: 'Something went wrong. Please try again.' }, { status: 500 });
+    }
+    if (existing) {
+      return corsJson(req, { error: 'An account with this email already exists. Try signing in instead.' }, { status: 409 });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const { data: inserted, error: insertError } = await supabase
+      .from('users')
+      .insert({
+        name,
+        email,
+        password_hash: passwordHash,
+        role: 'student',
+        // Email verification is Phase 5 (needs Resend wired up first) — until
+        // then every account is simply unverified, which is fine as long as
+        // nothing in the app actually gates functionality on it yet.
+        email_verified_at: null,
+      })
+      .select('id, name, email, role, created_at')
+      .single();
+
+    if (insertError || !inserted) {
+      console.error('[auth/register] insert failed:', insertError);
+      return corsJson(req, { error: 'Could not create your account. Please try again.' }, { status: 500 });
+    }
+
+    // Return a portal token straight away so the React portal can log the
+    // person straight in after registering, same as the old flow did.
+    const token = signPortalToken({ sub: inserted.id, email: inserted.email, role: inserted.role });
+    return corsJson(req, {
+      ok: true,
+      token,
+      user: { id: inserted.id, name: inserted.name, email: inserted.email, role: inserted.role, created_at: inserted.created_at },
+    });
+  } catch (err) {
+    console.error('[auth/register] unexpected failure:', err);
+    return corsJson(req, { error: 'Could not create your account. Please try again.' }, { status: 500 });
+  }
+}

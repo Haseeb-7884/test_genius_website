@@ -132,6 +132,16 @@ export const PERSONAL_DATA_BOUNDARY = [
   "That's in your dashboard — look under My History or My Certificates once you're signed in.",
 ];
 
+// "Hi who are you" / "who are you" / "what is Geni" — an identity question,
+// not a category name. Without this, "who are you" fell all the way through
+// to the bare-topic-category catch-all, which tried to match "who" against
+// every category name and dumped the entire category list as a "no match"
+// reply — confusing for a visitor who was just asking what Geni is.
+export const IDENTITY = [
+  "I'm Geni 👋 — the TestGenius support assistant. I can help with MCQ categories, quizzes, blog articles, and job listings on the site. What are you looking for?",
+  "I'm Geni, TestGenius's assistant — here to help you find categories, quizzes, study articles, and job listings. What can I help with?",
+];
+
 export const GREETING = [
   "Hey! 👋 I can help with MCQ categories, quizzes, blog articles, and job listings on TestGenius — what are you looking for?",
   "Hi there! Ask me about our categories, how quizzes work, job listings, or anything else about TestGenius.",
