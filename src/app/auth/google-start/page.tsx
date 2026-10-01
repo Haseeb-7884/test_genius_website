@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { isAllowedOrigin } from '../../../lib/auth/cors';
@@ -20,7 +20,7 @@ import { isAllowedOrigin } from '../../../lib/auth/cors';
 // query param) so step 2 (portal-bridge) knows which origin to hand the
 // finished token back to. It's re-validated there against the same
 // allow-list — never trust it just because it round-tripped through here.
-export default function GoogleStartPage() {
+function GoogleStartInner() {
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
 
@@ -35,17 +35,29 @@ export default function GoogleStartPage() {
   }, [searchParams]);
 
   return (
+    <div style={{ textAlign: 'center' }}>
+      {error ? (
+        <p style={{ color: '#dc2626', fontSize: 14 }}>{error}</p>
+      ) : (
+        <p style={{ fontSize: 14 }}>Redirecting to Google…</p>
+      )}
+    </div>
+  );
+}
+
+// useSearchParams() opts the page out of static prerendering unless wrapped
+// in its own Suspense boundary — without this, `next build` fails trying to
+// prerender this route at build time (it has no server data to prerender
+// anyway; this page only ever runs client-side after a real navigation).
+export default function GoogleStartPage() {
+  return (
     <div style={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
       fontFamily: 'system-ui, sans-serif', color: '#334155', background: '#f8fafc',
     }}>
-      <div style={{ textAlign: 'center' }}>
-        {error ? (
-          <p style={{ color: '#dc2626', fontSize: 14 }}>{error}</p>
-        ) : (
-          <p style={{ fontSize: 14 }}>Redirecting to Google…</p>
-        )}
-      </div>
+      <Suspense fallback={<p style={{ fontSize: 14 }}>Redirecting to Google…</p>}>
+        <GoogleStartInner />
+      </Suspense>
     </div>
   );
 }
