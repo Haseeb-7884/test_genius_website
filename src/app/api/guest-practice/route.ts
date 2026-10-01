@@ -171,6 +171,14 @@ export async function POST(req: NextRequest) {
       for (const r of results) {
         if (r.error) console.error('[guest-practice] tier RPC failed:', r.error);
       }
+      // If every tier call actually failed (not just "no rows for this
+      // difficulty" — a real DB/network error on each one), don't let that
+      // fall through as a silent empty batch; the client would show "No
+      // practice questions are available" which is misleading for a
+      // transient failure. Say so plainly instead.
+      if (results.every((r) => r.error)) {
+        return NextResponse.json({ error: 'Could not load practice questions. Please try again.' }, { status: 500 });
+      }
 
       const seen = new Set<string>();
       const picked: GuestQuestion[] = [];
