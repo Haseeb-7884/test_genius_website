@@ -89,68 +89,61 @@ export const authOptions: NextAuthOptions = {
       if (account?.provider !== 'google') return true;
       if (!user.email) return false;
 
+      const email = user.email.trim().toLowerCase();
       const supabase = createAdminClient();
-      const { data: existing, error: findError } = await supabase
+
+      // Rewritten after a real production incident: the previous version
+      // did a SELECT (does this email exist?) then, only if not,  a plain
+      // INSERT. That left a real race window — if anything else (the old
+      // system, a second concurrent sign-in, a leftover DB trigger) created
+      // the same email between those two calls, the INSERT hit the `email`
+      // unique constraint and failed, and the whole sign-in was rejected
+      // with an unexplained "Access Denied". A follow-up patch only caught
+      // that one specific error code, which still wasn't enough — other
+      // transient failures hit the same dead end.
+      //
+      // This version is a single atomic step instead: upsert with
+      // `ignoreDuplicates: true` (ON CONFLICT (email) DO NOTHING), which
+      // either creates the row or silently no-ops if it already exists —
+      // it NEVER overwrites an existing user's role/profile either way.
+      // Then ALWAYS do one plain SELECT as the single source of truth for
+      // who to actually log in, regardless of whether the upsert just
+      // created the row, found it already there, or even itself reported
+      // an error (e.g. a transient timeout) — as long as the row exists by
+      // the time the SELECT runs, sign-in still succeeds. Only an actual
+      // missing row after all of this fails closed.
+      const { error: upsertError } = await supabase
+        .from('users')
+        .upsert(
+          {
+            name: user.name || email.split('@')[0],
+            email,
+            role: 'student',
+            email_verified_at: new Date().toISOString(),
+          },
+          { onConflict: 'email', ignoreDuplicates: true }
+        );
+      if (upsertError) {
+        // Don't fail closed yet — log it, but still check below whether the
+        // row exists regardless (it may well already have, which is why
+        // ignoreDuplicates skipped the write in the first place).
+        console.error('[auth] google sign-in upsert warning (continuing to lookup):', upsertError);
+      }
+
+      const { data: row, error: findError } = await supabase
         .from('users')
         .select('id, role, is_suspended')
-        .eq('email', user.email.trim().toLowerCase())
+        .eq('email', email)
         .maybeSingle();
 
-      if (findError) { console.error('[auth] google sign-in lookup failed:', findError); return false; }
-
-      if (existing) {
-        // Matches an existing row, whichever system created it (old
-        // Supabase-Auth signup, an earlier custom-system registration, or
-        // a previous Google sign-in) — same person, same profile, just
-        // logging in. Block if that account was suspended.
-        if (existing.is_suspended) return false;
-        user.id = existing.id;
-        (user as { role?: string }).role = existing.role;
-        return true;
-      }
-
-      // Brand new person, first time via Google — create the profile row.
-      // password_hash stays NULL (this account can only ever sign in via
-      // Google unless they separately set a password later); email_verified_at
-      // is set immediately since Google has already verified this address.
-      const { data: created, error: insertError } = await supabase
-        .from('users')
-        .insert({
-          name: user.name || user.email.split('@')[0],
-          email: user.email.trim().toLowerCase(),
-          role: 'student',
-          email_verified_at: new Date().toISOString(),
-        })
-        .select('id, role')
-        .single();
-
-      if (insertError || !created) {
-        // Someone else created this exact email in the window between our
-        // lookup above and this insert — a genuine race (two tabs/devices
-        // signing up at once), or a leftover trigger from the old system
-        // still inserting a bare `users` row for new signups. Either way,
-        // a duplicate-email failure here just means the row DOES now exist
-        // — re-fetch it and log in rather than hard-failing the whole
-        // sign-in with an unexplained "Access Denied" (postgres unique
-        // violation is error code 23505). Any OTHER kind of insert failure
-        // (DB down, bad connection, etc.) still fails closed as before.
-        if (insertError?.code === '23505') {
-          const { data: retryExisting, error: retryError } = await supabase
-            .from('users')
-            .select('id, role, is_suspended')
-            .eq('email', user.email.trim().toLowerCase())
-            .maybeSingle();
-          if (!retryError && retryExisting && !retryExisting.is_suspended) {
-            user.id = retryExisting.id;
-            (user as { role?: string }).role = retryExisting.role;
-            return true;
-          }
-        }
-        console.error('[auth] google sign-in profile create failed:', insertError);
+      if (findError || !row) {
+        console.error('[auth] google sign-in: no user row found after upsert:', findError);
         return false;
       }
-      user.id = created.id;
-      (user as { role?: string }).role = created.role;
+      if (row.is_suspended) return false;
+
+      user.id = row.id;
+      (user as { role?: string }).role = row.role;
       return true;
     },
     async jwt({ token, user }) {
