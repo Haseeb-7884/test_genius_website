@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLenis } from 'lenis/react';
-import { GraduationCap, Mail, Phone, MapPin, Tag, FileText, Briefcase, FileCheck2, Keyboard } from 'lucide-react';
+import { GraduationCap, Mail, Phone, MapPin, MessageCircle, Tag, FileText, Briefcase, FileCheck2, Keyboard } from 'lucide-react';
 import PortalLink from './PortalLink';
 
 const Footer: React.FC = () => {
@@ -71,8 +71,9 @@ const Footer: React.FC = () => {
           <div>
             <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h3>
             <ul className="space-y-3">
-              <li className="flex items-center gap-2 text-gray-400 text-sm"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> support@testgenius.com</li>
-              <li className="flex items-center gap-2 text-gray-400 text-sm"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> +92 300 4439221</li>
+              <li><a href="mailto:support@testgenius.com" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> support@testgenius.com</a></li>
+              <li><a href="tel:+923004439221" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> +92 300 4439221</a></li>
+              <li><a href="https://wa.me/923004439221" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><MessageCircle className="w-4 h-4 text-purple-300 flex-shrink-0" /> WhatsApp Us</a></li>
               <li className="flex items-center gap-2 text-gray-400 text-sm"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available in Pakistan</li>
             </ul>
           </div>

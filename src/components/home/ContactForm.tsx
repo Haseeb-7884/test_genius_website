@@ -1,13 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, Phone, MapPin, CheckCircle, ArrowRight } from 'lucide-react';
+import { Mail, Phone, MapPin, MessageCircle, CheckCircle, ArrowRight } from 'lucide-react';
 import Reveal from './Reveal';
 
+// Single source of truth for the site's real contact number — same number
+// used in Footer.tsx. Kept here too (not imported from there) since this is
+// a tiny, framework-free constant; if this ever needs to change in more
+// than these two places, it's worth promoting to a shared lib/constants.ts.
+const CONTACT_PHONE_DISPLAY = '+92 300 4439221';
+const CONTACT_PHONE_TEL = '+923004439221'; // tel: link — no spaces
+const CONTACT_WHATSAPP_NUMBER = '923004439221'; // wa.me — no leading +, no spaces
+
 const contactPoints = [
-  { icon: Mail, title: 'Email Us', detail: 'support@testgenius.com', sub: 'We reply within 24 hours' },
-  { icon: Phone, title: 'Call Us', detail: '+1 (555) 000-0000', sub: 'Mon–Fri, 9am–6pm' },
-  { icon: MapPin, title: 'Location', detail: 'Available in Pakistan', sub: '100% online platform' },
+  { icon: Mail, title: 'Email Us', detail: 'support@testgenius.com', sub: 'We reply within 24 hours', href: 'mailto:support@testgenius.com' },
+  { icon: Phone, title: 'Call Us', detail: CONTACT_PHONE_DISPLAY, sub: 'Mon–Fri, 9am–6pm', href: `tel:${CONTACT_PHONE_TEL}` },
+  {
+    icon: MessageCircle, title: 'WhatsApp Us', detail: CONTACT_PHONE_DISPLAY, sub: 'Fastest way to reach us',
+    href: `https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi TestGenius, I have a question about')}`,
+  },
+  { icon: MapPin, title: 'Location', detail: 'Available in Pakistan', sub: '100% online platform', href: null },
 ];
 
 export default function ContactSection() {
@@ -34,18 +46,28 @@ export default function ContactSection() {
         </Reveal>
         <div className="grid md:grid-cols-2 gap-12">
           <div className="space-y-4">
-            {contactPoints.map((item) => (
-              <div key={item.title} className="flex items-start gap-4 p-5 bg-gray-50 dark:bg-[#0f172a] rounded-xl border border-gray-100 dark:border-gray-700">
-                <div className="w-12 h-12 bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-xl flex items-center justify-center flex-shrink-0">
-                  <item.icon className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-[#1e3a5f] dark:text-white mb-1">{item.title}</h4>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm">{item.detail}</p>
-                  <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">{item.sub}</p>
-                </div>
-              </div>
-            ))}
+            {contactPoints.map((item) => {
+              const content = (
+                <>
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-xl flex items-center justify-center flex-shrink-0">
+                    <item.icon className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-[#1e3a5f] dark:text-white mb-1">{item.title}</h4>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">{item.detail}</p>
+                    <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">{item.sub}</p>
+                  </div>
+                </>
+              );
+              const className = "flex items-start gap-4 p-5 bg-gray-50 dark:bg-[#0f172a] rounded-xl border border-gray-100 dark:border-gray-700 transition" + (item.href ? " hover:border-[#7c3aed]/50 hover:shadow-md" : "");
+              return item.href ? (
+                <a key={item.title} href={item.href} target={item.href.startsWith('http') ? '_blank' : undefined} rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined} className={className}>
+                  {content}
+                </a>
+              ) : (
+                <div key={item.title} className={className}>{content}</div>
+              );
+            })}
           </div>
           <div className="bg-gray-50 dark:bg-[#0f172a] rounded-xl border border-gray-100 dark:border-gray-700 p-6">
             {contactSent ? (
