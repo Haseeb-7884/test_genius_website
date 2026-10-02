@@ -124,7 +124,31 @@ export const authOptions: NextAuthOptions = {
         .select('id, role')
         .single();
 
-      if (insertError || !created) { console.error('[auth] google sign-in profile create failed:', insertError); return false; }
+      if (insertError || !created) {
+        // Someone else created this exact email in the window between our
+        // lookup above and this insert — a genuine race (two tabs/devices
+        // signing up at once), or a leftover trigger from the old system
+        // still inserting a bare `users` row for new signups. Either way,
+        // a duplicate-email failure here just means the row DOES now exist
+        // — re-fetch it and log in rather than hard-failing the whole
+        // sign-in with an unexplained "Access Denied" (postgres unique
+        // violation is error code 23505). Any OTHER kind of insert failure
+        // (DB down, bad connection, etc.) still fails closed as before.
+        if (insertError?.code === '23505') {
+          const { data: retryExisting, error: retryError } = await supabase
+            .from('users')
+            .select('id, role, is_suspended')
+            .eq('email', user.email.trim().toLowerCase())
+            .maybeSingle();
+          if (!retryError && retryExisting && !retryExisting.is_suspended) {
+            user.id = retryExisting.id;
+            (user as { role?: string }).role = retryExisting.role;
+            return true;
+          }
+        }
+        console.error('[auth] google sign-in profile create failed:', insertError);
+        return false;
+      }
       user.id = created.id;
       (user as { role?: string }).role = created.role;
       return true;
