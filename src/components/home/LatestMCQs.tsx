@@ -39,8 +39,13 @@ const layoutOptions: { id: Layout; label: string }[] = [
 // the real category list instead gives them somewhere to go right now, and
 // since data.categoryTree is already being fetched for the Categories
 // section above this one, this costs nothing extra.
+// Same count as the normal 6-card question preview this replaces (3-column
+// grid × 2 rows) — not meant to be a full category directory inline (that's
+// what /categories and the "Browse All Categories" button below are for).
+const FALLBACK_CATEGORY_COUNT = 6;
+
 function CategoryFallback({ categoryTree }: { categoryTree: CategoryWithChildren[] }) {
-  const parents = categoryTree.filter((c) => c.children.length > 0);
+  const parents = categoryTree.filter((c) => c.children.length > 0).slice(0, FALLBACK_CATEGORY_COUNT);
 
   if (parents.length === 0) {
     // Genuinely nothing in the system yet (first deploy, empty database) —
@@ -58,7 +63,7 @@ function CategoryFallback({ categoryTree }: { categoryTree: CategoryWithChildren
       <p className="text-center text-gray-500 dark:text-gray-400 mb-6">
         No new questions added this week yet — but here&apos;s everything already available to practice.
       </p>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {parents.map((cat) => (
           <Link
             key={cat.id}

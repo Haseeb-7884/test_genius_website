@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, Phone, MapPin, MessageCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import { Mail, Phone, MapPin, CheckCircle, ArrowRight } from 'lucide-react';
 import Reveal from './Reveal';
 
 // Single source of truth for the site's real contact number — same number
@@ -11,16 +11,24 @@ import Reveal from './Reveal';
 const CONTACT_PHONE_DISPLAY = '+92 300 4439221';
 const CONTACT_PHONE_TEL = '+923004439221'; // tel: link — no spaces
 const CONTACT_WHATSAPP_NUMBER = '923004439221'; // wa.me — no leading +, no spaces
+const WHATSAPP_HREF = `https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi TestGenius, I have a question about')}`;
 
 const contactPoints = [
   { icon: Mail, title: 'Email Us', detail: 'support@testgenius.com', sub: 'We reply within 24 hours', href: 'mailto:support@testgenius.com' },
   { icon: Phone, title: 'Call Us', detail: CONTACT_PHONE_DISPLAY, sub: 'Mon–Fri, 9am–6pm', href: `tel:${CONTACT_PHONE_TEL}` },
-  {
-    icon: MessageCircle, title: 'WhatsApp Us', detail: CONTACT_PHONE_DISPLAY, sub: 'Fastest way to reach us',
-    href: `https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi TestGenius, I have a question about')}`,
-  },
   { icon: MapPin, title: 'Location', detail: 'Available in Pakistan', sub: '100% online platform', href: null },
 ];
+
+// Real WhatsApp glyph (not lucide's generic MessageCircle) so this reads as
+// unmistakably WhatsApp at a glance, not just "some chat icon" — official
+// brand mark, single-color so it can sit on the brand-green background below.
+function WhatsAppLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M16.004 3C9.374 3 3.998 8.373 3.998 15c0 2.357.675 4.556 1.838 6.42L3 29l7.76-2.787A12.93 12.93 0 0 0 16.004 27C22.634 27 28 21.627 28 15S22.634 3 16.004 3Zm0 23.4a10.36 10.36 0 0 1-5.288-1.447l-.379-.225-4.605 1.654 1.527-4.578-.246-.392A10.36 10.36 0 0 1 5.6 15c0-5.744 4.66-10.4 10.404-10.4C21.742 4.6 26.4 9.256 26.4 15S21.742 26.4 16.004 26.4Zm5.723-7.797c-.313-.157-1.853-.914-2.14-1.018-.287-.105-.497-.157-.706.157-.21.313-.812 1.018-.996 1.227-.183.21-.366.236-.679.079-.313-.157-1.322-.487-2.518-1.553-.931-.83-1.56-1.856-1.744-2.17-.183-.314-.02-.483.138-.64.141-.14.313-.366.47-.549.157-.183.209-.314.313-.523.105-.21.052-.392-.026-.549-.079-.157-.706-1.701-.967-2.33-.254-.612-.512-.529-.706-.539l-.601-.01c-.209 0-.549.078-.837.392-.287.313-1.096 1.07-1.096 2.61s1.122 3.028 1.278 3.237c.157.21 2.21 3.374 5.354 4.732.748.323 1.33.516 1.785.66.75.239 1.433.205 1.973.124.602-.09 1.853-.757 2.114-1.488.261-.732.261-1.358.183-1.488-.078-.131-.287-.21-.6-.366Z" />
+    </svg>
+  );
+}
 
 export default function ContactSection() {
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
@@ -103,6 +111,33 @@ export default function ContactSection() {
             )}
           </div>
         </div>
+
+        {/* Standalone WhatsApp callout — deliberately separate from the
+            contact-points list and the form above, in WhatsApp's own brand
+            green, so it reads as its own clear "chat with us instantly"
+            option rather than getting lost as one more line item among
+            email/phone/location. */}
+        <Reveal className="mt-10">
+          <a
+            href={WHATSAPP_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex flex-col sm:flex-row items-center justify-between gap-5 bg-gradient-to-r from-[#25D366] to-[#1DA851] rounded-2xl p-6 sm:p-7 shadow-lg shadow-emerald-900/10 hover:shadow-xl hover:shadow-emerald-900/20 transition-all hover:-translate-y-0.5"
+          >
+            <div className="flex items-center gap-4 text-center sm:text-left">
+              <div className="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center flex-shrink-0">
+                <WhatsAppLogo className="w-8 h-8 text-white" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-white">Chat with us on WhatsApp</h3>
+                <p className="text-emerald-50/90 text-sm">{CONTACT_PHONE_DISPLAY} — usually replies within minutes</p>
+              </div>
+            </div>
+            <span className="flex-shrink-0 inline-flex items-center gap-2 px-6 py-3 bg-white text-[#1DA851] rounded-full font-semibold text-sm group-hover:scale-[1.03] transition-transform">
+              <WhatsAppLogo className="w-4.5 h-4.5" /> Message Us
+            </span>
+          </a>
+        </Reveal>
       </div>
     </section>
   );
