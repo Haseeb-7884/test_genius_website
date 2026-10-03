@@ -90,10 +90,41 @@ function cleanQuestionText(text: string): string {
 // the new hidden 'expert' difficulty tier from every count. The old RPC is
 // left untouched (its exact live definition was never in version control),
 // this is a new, additive function this one call site now points at.
+// Shared one-retry guard for RPCs whose failure mode is "silently render as
+// empty/zero" rather than a visible error (fetchMcqStats and the two
+// get_latest_public_questions_by_category call sites below). See
+// idx_questions_subcategory_category_difficulty / idx_questions_category_
+// created_at (20261003010000) for the actual root cause this is a backstop
+// for — a slow aggregate/sort query occasionally hitting a timeout.
+async function rpcWithRetry<T>(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  fn: string,
+  args: Record<string, unknown>,
+  label: string
+): Promise<T[]> {
+  const first = await supabase.rpc(fn, args);
+  if (!first.error) return (first.data || []) as T[];
+  console.error(`[${label}] RPC call failed, retrying once:`, first.error);
+  const retry = await supabase.rpc(fn, args);
+  if (retry.error) { console.error(`[${label}] retry also failed:`, retry.error); return []; }
+  return (retry.data || []) as T[];
+}
+
 async function fetchMcqStats(supabase: Awaited<ReturnType<typeof createClient>>): Promise<McqStatRow[]> {
   const { data, error } = await supabase.rpc('get_subcategory_mcq_public_stats');
-  if (error) { console.error('[fetchMcqStats] RPC call failed:', error); return []; }
-  return (data || []) as McqStatRow[];
+  if (!error) return (data || []) as McqStatRow[];
+
+  // A failed stats call used to silently become an empty array here, which
+  // renders as "0 MCQs" everywhere on the site — indistinguishable from a
+  // genuinely empty category. Fixed at the root (idx_questions_subcategory_
+  // category_difficulty, 20261003010000) for the actual cause, but a single
+  // retry here is a cheap extra guard against any other one-off transient
+  // failure (a connection blip, Supabase hiccup) still showing a real "0"
+  // instead of trying once more first.
+  console.error('[fetchMcqStats] RPC call failed, retrying once:', error);
+  const retry = await supabase.rpc('get_subcategory_mcq_public_stats');
+  if (retry.error) { console.error('[fetchMcqStats] retry also failed:', retry.error); return []; }
+  return (retry.data || []) as McqStatRow[];
 }
 
 // Approved comment counts for one page of blog or job cards — a single
@@ -163,7 +194,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
     // it's correct no matter how large or skewed any one upload batch is.
     // Already returns at most 1 row per category, so no client-side
     // dedup/diversity logic is needed below at all anymore.
-    supabase.rpc('get_latest_public_questions_by_category', { p_limit: 6 }),
+    rpcWithRetry<PublicQuestionRow>(supabase, 'get_latest_public_questions_by_category', { p_limit: 6 }, 'fetchHomePageData latest questions'),
   ]);
 
   // Surface any Supabase errors in the server terminal instead of silently
@@ -173,7 +204,9 @@ export async function fetchHomePageData(): Promise<HomePageData> {
   const namedResults: [string, { error: unknown } ][] = [
     ['categories', categoriesResult], ['students', studentsResult],
     ['certificates', certificatesResult], ['attempts', attemptsResult],
-    ['blogs', blogsResult], ['jobs', jobsResult], ['questions', questionsResult],
+    ['blogs', blogsResult], ['jobs', jobsResult],
+    // 'questions' not included here — rpcWithRetry already logs its own
+    // failures (including the retry) internally.
   ];
   for (const [name, result] of namedResults) {
     if (result.error) console.error(`[fetchHomePageData] "${name}" query failed:`, result.error);
@@ -220,7 +253,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
   // src/app/page.tsx, i.e. every 5 minutes — reading live data fresh each
   // time. A new upload shows up here within 5 minutes automatically; no
   // separate cron job or scheduled task needed.
-  const latestQuestions: QuestionListItem[] = ((questionsResult.data || []) as PublicQuestionRow[])
+  const latestQuestions: QuestionListItem[] = questionsResult
     .filter((q) => q.subcategory_id && q.category_id)
     .map((q) => {
       const sub = allCategories.find((c) => c.id === q.subcategory_id);
@@ -527,12 +560,11 @@ export async function fetchSubjectDetailData(subjectSlug: string): Promise<{
     supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
       .eq('subcategory_id', subject.id).eq('is_published', true).limit(3),
     supabase.from('categories').select('id, name, slug, parent_id'),
-    supabase.rpc('get_latest_public_questions_by_category', { p_limit: 8 }),
+    rpcWithRetry<PublicQuestionRow>(supabase, 'get_latest_public_questions_by_category', { p_limit: 8 }, 'fetchSubjectDetailData latest questions'),
   ]);
 
-  if (latestQuestionsResult.error) console.error('[fetchSubjectDetailData] latest questions RPC failed:', latestQuestionsResult.error);
   const allCategoriesForNames = categoriesResult.data || [];
-  const latestQuestions: QuestionListItem[] = ((latestQuestionsResult.data || []) as PublicQuestionRow[])
+  const latestQuestions: QuestionListItem[] = latestQuestionsResult
     .filter((q) => q.subcategory_id && q.category_id)
     .map((q) => {
       const sub = allCategoriesForNames.find((c) => c.id === q.subcategory_id);

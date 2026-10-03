@@ -298,10 +298,18 @@ const INTENTS: GeniIntent[] = [
     // ("hi do you have any jobs") still correctly falls through, since
     // "jobs" isn't filler.
     test: (n) => {
-      if (!GREETING_STARTERS.test(n)) return false;
       const words = n.split(' ').filter(Boolean);
-      if (words.length > 7) return false;
-      return words.slice(1).every((w) => GREETING_FILLER_WORDS.has(w));
+      if (words.length === 0 || words.length > 7) return false;
+      if (GREETING_STARTERS.test(n)) {
+        return words.slice(1).every((w) => GREETING_FILLER_WORDS.has(w));
+      }
+      // No leading greeting word ("hi", "hello", ...) — bare small talk
+      // like "how are you" or "whats up" on its own still needs to be
+      // caught here, not fall through to the category-search catch-all.
+      // Safe because every word must ALSO be filler: "how do quizzes
+      // work" still correctly misses this (quizzes/work aren't filler)
+      // and reaches how_quizzes_work below instead.
+      return words.every((w) => GREETING_FILLER_WORDS.has(w));
     },
     handle: () => pick(GREETING),
   },

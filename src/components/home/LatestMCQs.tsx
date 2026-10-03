@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { HelpCircle, ArrowRight, Layers } from 'lucide-react';
-import { QuestionListItem, CategoryWithChildren } from '../../types';
+import { HelpCircle, ArrowRight } from 'lucide-react';
+import { QuestionListItem } from '../../types';
 import { playfair } from '../../lib/fonts';
 import Reveal from './Reveal';
 
@@ -33,61 +33,15 @@ const layoutOptions: { id: Layout; label: string }[] = [
 // call to action. Client component (not just the Reveal wrapper) because
 // the layout toggle and difficulty filter below are real, visitor-facing
 // interactivity, not just a scroll animation.
-// When there's no "fresh this week" content yet (a brand-new site, or a
-// quiet upload week), falling back to an empty "check back soon" state is a
-// dead end for a new visitor — there's nothing to actually click. Showing
-// the real category list instead gives them somewhere to go right now, and
-// since data.categoryTree is already being fetched for the Categories
-// section above this one, this costs nothing extra.
-// Same count as the normal 6-card question preview this replaces (3-column
-// grid × 2 rows) — not meant to be a full category directory inline (that's
-// what /categories and the "Browse All Categories" button below are for).
-const FALLBACK_CATEGORY_COUNT = 6;
-
-function CategoryFallback({ categoryTree }: { categoryTree: CategoryWithChildren[] }) {
-  const parents = categoryTree.filter((c) => c.children.length > 0).slice(0, FALLBACK_CATEGORY_COUNT);
-
-  if (parents.length === 0) {
-    // Genuinely nothing in the system yet (first deploy, empty database) —
-    // this is the only case where there's truly nothing to link to.
-    return (
-      <div className="text-center py-12">
-        <HelpCircle className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
-        <p className="text-gray-500 dark:text-gray-400 text-lg">No questions yet. Check back soon!</p>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <p className="text-center text-gray-500 dark:text-gray-400 mb-6">
-        No new questions added this week yet — but here&apos;s everything already available to practice.
-      </p>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {parents.map((cat) => (
-          <Link
-            key={cat.id}
-            href={`/categories/${cat.slug}`}
-            className="group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5 hover:shadow-xl hover:shadow-purple-900/5 transition-all hover:-translate-y-1 flex flex-col items-center text-center gap-2"
-          >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] flex items-center justify-center flex-shrink-0">
-              <Layers className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-semibold text-sm text-[#1e3a5f] dark:text-white group-hover:text-[#7c3aed] transition line-clamp-2">{cat.name}</span>
-            <span className="text-xs text-gray-400">{cat.children.length} subject{cat.children.length === 1 ? '' : 's'}</span>
-          </Link>
-        ))}
-      </div>
-      <div className="text-center mt-10">
-        <Link href="/categories" className="inline-block px-7 py-3 bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] text-white rounded-full hover:scale-[1.03] active:scale-[0.98] transition-all font-semibold shadow-lg shadow-purple-300/50 dark:shadow-purple-900/30">
-          Browse All Categories →
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-export default function LatestMCQs({ questions, categoryTree }: { questions: QuestionListItem[]; categoryTree: CategoryWithChildren[] }) {
+// This section must NEVER substitute category cards for actual questions —
+// per Usman, explicitly: if nothing counts as "added this week," fall back
+// to the latest questions BY TIME regardless of age (which is exactly what
+// get_latest_public_questions_by_category already does — it has no time
+// window at all, it's just "most recent per category"), never to a
+// category-browsing grid. The only state below this point with literally
+// zero questions to show is a genuinely empty database — a plain message,
+// not a stand-in content grid.
+export default function LatestMCQs({ questions }: { questions: QuestionListItem[] }) {
   const [layout, setLayout] = useState<Layout>('grid');
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('all');
 
@@ -129,7 +83,10 @@ export default function LatestMCQs({ questions, categoryTree }: { questions: Que
         <p className="text-gray-600 dark:text-gray-400 -mt-4 mb-8">A live look at what&apos;s newest in our growing MCQ library</p>
 
         {questions.length === 0 ? (
-          <CategoryFallback categoryTree={categoryTree} />
+          <div className="text-center py-12">
+            <HelpCircle className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+            <p className="text-gray-500 dark:text-gray-400 text-lg">No questions yet. Check back soon!</p>
+          </div>
         ) : (
           <>
             {layout === 'filtered' && (

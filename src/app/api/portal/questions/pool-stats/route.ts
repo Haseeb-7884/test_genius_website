@@ -18,10 +18,17 @@ export async function GET(req: NextRequest) {
   if (isPortalAuthError(auth)) return auth;
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase.rpc('get_admin_pool_stats');
+  let { data, error } = await supabase.rpc('get_admin_pool_stats');
+  if (error) {
+    // One retry before failing — see idx_questions_subcategory_category_
+    // difficulty (20261003010000) for the actual root cause this guards
+    // against (a slow aggregate query occasionally timing out).
+    console.error('[portal/questions/pool-stats GET] failed, retrying once:', error);
+    ({ data, error } = await supabase.rpc('get_admin_pool_stats'));
+  }
 
   if (error) {
-    console.error('[portal/questions/pool-stats GET] failed:', error);
+    console.error('[portal/questions/pool-stats GET] retry also failed:', error);
     return corsJson(req, { error: 'Could not load pool stats.' }, { status: 500 });
   }
   return corsJson(req, { rows: data || [] });

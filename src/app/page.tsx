@@ -107,7 +107,7 @@ export default async function HomePage() {
       /> */}
       <QuickNav />
       <Categories categoryTree={data.categoryTree} poolStats={data.poolStats} />
-      <LatestMCQs questions={data.latestQuestions} categoryTree={data.categoryTree} />
+      <LatestMCQs questions={data.latestQuestions} />
       <HowItWorks />
       <LatestArticles blogs={data.latestBlogs} />
       <LatestJobs jobs={data.latestJobs} />
