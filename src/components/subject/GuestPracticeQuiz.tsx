@@ -13,7 +13,7 @@ import { Brain } from 'lucide-react';
 // (page.tsx), next to "Sign in for a timed quiz & certificate" — not here —
 // so both sign-in reasons sit side by side above the fold instead of being
 // stacked under this card.
-export default function GuestPracticeQuiz({ subjectSlug, subjectName }: { subjectSlug: string; subjectName: string }) {
+export default function GuestPracticeQuiz({ subjectSlug, subjectName, limit = 20 }: { subjectSlug: string; subjectName: string; limit?: number }) {
   return (
     <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 text-center">
       <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#7c3aed] to-[#1e3a5f] flex items-center justify-center">
@@ -21,7 +21,7 @@ export default function GuestPracticeQuiz({ subjectSlug, subjectName }: { subjec
       </div>
       <h3 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-1.5">Try it now — free, no signup</h3>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-5 max-w-sm mx-auto">
-        Answer 20 {subjectName} questions — a mix of easy, medium, and hard — and see instantly if you got them right. Nothing to create, nothing saved.
+        Answer {limit} {subjectName} questions — a mix of easy, medium, and hard — and see instantly if you got them right. Nothing to create, nothing saved.
       </p>
       <Link
         href={`/subject/${subjectSlug}/practice`}

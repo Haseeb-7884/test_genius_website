@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '../../../lib/supabase/public';
+import { fetchGuestPracticeLimit } from '../../../lib/data';
 
 // ── Guest (no-login) MCQ practice endpoint ──────────────────────────────────
 // Routed through a Next.js API route rather than calling the Supabase RPC
@@ -7,10 +8,20 @@ import { createClient } from '../../../lib/supabase/public';
 // GRANTed to anon and could be called client-side) for exactly one reason:
 // this is the only place that sees the visitor's real IP, which is what the
 // rate limiter below needs. The RPC itself is already scoped narrowly (one
-// subcategory per call, hard-capped at 20 rows) — this route adds the
+// subcategory per call, hard-capped at 50 rows) — this route adds the
 // second, independent layer: capping how often any one visitor can call it
 // at all.
-const MAX_QUESTIONS = 20;
+// Per-RPC-call ceiling — matches the SQL function's own LEAST(..., 50) cap.
+// The actual batch size served is the admin-controlled setting (5..50,
+// guest_practice_settings), read server-side below; the client no longer
+// gets any say in it.
+const MAX_QUESTIONS = 50;
+
+// How many rows to ask the RPC for when `needed` are wanted: 2x headroom for
+// dedupe losses and tier backfill, +5 floor, never above the RPC cap. Keeps
+// the query light (the anon role has a ~3s statement timeout) instead of
+// always pulling 50 random rows per tier.
+const fetchSize = (needed: number) => Math.min(MAX_QUESTIONS, Math.max(5, needed * 2 + 5));
 
 // Client-confirmed mix for the guest 20-question practice batch: 50% easy,
 // 30% medium, 20% hard — and intermixed (shuffled), never grouped in blocks
@@ -111,9 +122,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'subcategoryId is required.' }, { status: 400 });
   }
 
-  const limit = typeof body.limit === 'number' && Number.isFinite(body.limit)
-    ? Math.min(Math.max(Math.trunc(body.limit), 1), MAX_QUESTIONS)
-    : 10;
+  // Admin-controlled batch size (5..50). A client-sent `limit` is ignored on
+  // purpose — otherwise anyone could request more than the admin allows.
+  const limit = await fetchGuestPracticeLimit();
 
   const requestedDifficulty = typeof body.difficulty === 'string' && VALID_DIFFICULTIES.has(body.difficulty)
     ? body.difficulty
@@ -142,7 +153,7 @@ export async function POST(req: NextRequest) {
       // path today, but kept working) — single pool, dedupe, trim.
       const { data, error } = await supabase.rpc('get_guest_practice_questions', {
         p_subcategory_id: subcategoryId,
-        p_limit: MAX_QUESTIONS,
+        p_limit: fetchSize(limit),
         p_difficulty: requestedDifficulty,
       });
       if (error) {
@@ -152,7 +163,7 @@ export async function POST(req: NextRequest) {
       questions = dedupe((data || []) as GuestQuestion[], new Set()).slice(0, limit);
     } else {
       // Normal path — weighted 50/30/20 easy/medium/hard mix, one RPC call
-      // per tier (each already capped at the RPC's own max of 20), then
+      // per tier (each capped at the RPC's own max of 50), then
       // deduped across the combined pool and shuffled together so the
       // difficulties actually intermix instead of arriving in three blocks.
       let counts = DIFFICULTY_MIX.map((m) => Math.round(limit * m.pct));
@@ -163,7 +174,7 @@ export async function POST(req: NextRequest) {
         DIFFICULTY_MIX.map((m) =>
           supabase.rpc('get_guest_practice_questions', {
             p_subcategory_id: subcategoryId,
-            p_limit: MAX_QUESTIONS,
+            p_limit: fetchSize(Math.round(limit * m.pct)),
             p_difficulty: m.difficulty,
           })
         )

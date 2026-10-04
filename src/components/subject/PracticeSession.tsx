@@ -40,10 +40,8 @@ const diffBadge: Record<string, string> = {
   hard: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400',
 };
 
-// Client-confirmed: 20 questions per guest batch, weighted 50% easy / 30%
-// medium / 20% hard (the actual mix is built server-side, see
-// /api/guest-practice — this just has to ask for the right total).
-const BATCH_SIZE = 20;
+// Guest batch size is admin-controlled (5..50) and weighted 50% easy / 30%
+// medium / 20% hard — both decided server-side, see /api/guest-practice.
 
 // Bulk-uploaded question text sometimes carries an internal bookkeeping
 // prefix/suffix — e.g. "[Medium #287] ... (Variant 287)" — meant for the
@@ -125,7 +123,8 @@ export default function PracticeSession({
         headers: { 'Content-Type': 'application/json' },
         // No difficulty sent on purpose — the API/RPC default is "any", so
         // this comes back as a natural easy/medium/hard mix.
-        body: JSON.stringify({ subcategoryId, limit: BATCH_SIZE }),
+        // Batch size is decided server-side (admin setting) — not sent.
+        body: JSON.stringify({ subcategoryId }),
       });
       const data = await res.json();
       if (!res.ok) {

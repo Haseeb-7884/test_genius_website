@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Award, Brain, Briefcase, FileText, MapPin, Calendar, Infinity as InfinityIcon } from 'lucide-react';
-import { fetchSubjectDetailData, getServerUser } from '../../../lib/data';
+import { fetchSubjectDetailData, getServerUser, fetchGuestPracticeLimit } from '../../../lib/data';
 import PortalLink from '../../../components/layout/PortalLink';
 import SubjectLatestQuestions from '../../../components/subject/SubjectLatestQuestions';
 
@@ -25,9 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SubjectPage({ params }: Props) {
   const { slug } = await params;
-  const [{ subject, parentCategoryName, parentCategorySlug, stats, relatedBlogs, relatedJobs, latestQuestions }, user] = await Promise.all([
+  const [{ subject, parentCategoryName, parentCategorySlug, stats, relatedBlogs, relatedJobs, latestQuestions }, user, guestLimit] = await Promise.all([
     fetchSubjectDetailData(slug),
     getServerUser(),
+    fetchGuestPracticeLimit(),
   ]);
 
   if (!subject) notFound();
@@ -103,7 +104,7 @@ export default async function SubjectPage({ params }: Props) {
                   <Brain className="w-4.5 h-4.5" /> Start Free Practice
                 </span>
                 <p className="text-xs text-white/80 leading-snug">
-                  Attempt 20 questions — a mix of easy, medium &amp; hard. No signup needed.
+                  Attempt {guestLimit} questions — a mix of easy, medium &amp; hard. No signup needed.
                 </p>
               </Link>
               <PortalLink

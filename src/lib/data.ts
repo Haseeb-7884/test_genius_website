@@ -110,6 +110,29 @@ async function rpcWithRetry<T>(
   return (retry.data || []) as T[];
 }
 
+// How many questions a guest gets per free-practice batch. Admin-controlled
+// (Admin panel → Guest Practice, stored in guest_practice_settings, enforced
+// 5..50 by a CHECK constraint). Falls back to 20 — the long-standing value —
+// if the row is unreadable for any reason, so guest practice never breaks
+// just because the setting couldn't be fetched. Clamped again here so even
+// an out-of-range value somehow in the table can't escape 5..50.
+export const DEFAULT_GUEST_PRACTICE_LIMIT = 20;
+export async function fetchGuestPracticeLimit(
+  supabase?: Awaited<ReturnType<typeof createClient>>
+): Promise<number> {
+  try {
+    const client = supabase ?? (await createClient());
+    const { data, error } = await client
+      .from('guest_practice_settings').select('question_limit').eq('id', 1).maybeSingle();
+    if (error || !data) return DEFAULT_GUEST_PRACTICE_LIMIT;
+    const n = Number(data.question_limit);
+    if (!Number.isFinite(n)) return DEFAULT_GUEST_PRACTICE_LIMIT;
+    return Math.min(50, Math.max(5, Math.trunc(n)));
+  } catch {
+    return DEFAULT_GUEST_PRACTICE_LIMIT;
+  }
+}
+
 async function fetchMcqStats(supabase: Awaited<ReturnType<typeof createClient>>): Promise<McqStatRow[]> {
   const { data, error } = await supabase.rpc('get_subcategory_mcq_public_stats');
   if (!error) return (data || []) as McqStatRow[];
