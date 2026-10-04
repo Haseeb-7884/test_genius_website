@@ -17,7 +17,7 @@ export default function Categories({ categoryTree, poolStats }: { categoryTree: 
   const hasMoreCategories = categoryTree.length > 4;
 
   return (
-    <section id="categories" className="py-16 px-4 bg-gray-50 dark:bg-[#0f172a]">
+    <section id="categories" className="scroll-mt-20 py-16 px-4 bg-gray-50 dark:bg-[#0f172a]">
       <div className="max-w-6xl mx-auto">
         <Reveal className="text-center mb-12">
           <span className="inline-block px-4 py-1 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-3">Quiz Topics</span>

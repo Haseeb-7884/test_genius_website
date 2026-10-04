@@ -69,12 +69,12 @@ export default function Hero({ usersCount, totalMCQs }: HeroProps) {
               >
                 Register Free →
               </PortalLink>
-              <PortalLink
-                href="/login"
+              <a
+                href="#categories"
                 className="px-8 py-3.5 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-full hover:bg-[#1e3a5f] hover:text-white dark:hover:bg-purple-400 dark:hover:text-white transition font-semibold text-center"
               >
-                Sign In
-              </PortalLink>
+                Start Practicing ↓
+              </a>
             </div>
             <p className="text-xs text-gray-400 dark:text-gray-500 animate-fade-up" style={{ animationDelay: '350ms' }}>
               No credit card &middot; No hidden fees &middot; Always free

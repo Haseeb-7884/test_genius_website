@@ -38,3 +38,6 @@ html, body { max-width: 100vw; overflow-x: hidden; }
 .animate-blob-1        { animation: floatBlob 9s ease-in-out infinite; }
 .animate-blob-2        { animation: floatBlobReverse 11s ease-in-out infinite; }
 .animate-pulse-soft    { animation: pulseSoft 2.5s ease-in-out infinite; }
+/* Smooth in-page anchor scrolling (hero "Start Practicing" -> #categories) */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
