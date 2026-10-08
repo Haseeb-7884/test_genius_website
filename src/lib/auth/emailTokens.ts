@@ -13,6 +13,10 @@ const ttlMinutes = (() => {
 })();
 export const EMAIL_LINK_TTL_MINUTES = ttlMinutes;
 
+// How long a signup that never confirmed its email is kept before it is
+// deleted (see purge_unverified_users in the cleanup migration — same 24h).
+export const UNVERIFIED_RETENTION_HOURS = 24;
+
 const TTL_MS: Record<TokenPurpose, number> = {
   verify: ttlMinutes * 60 * 1000,
   reset: ttlMinutes * 60 * 1000,

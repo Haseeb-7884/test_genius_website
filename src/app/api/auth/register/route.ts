@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { createAdminClient } from '../../../../lib/supabase/admin';
 import { corsJson, corsPreflight } from '../../../../lib/auth/cors';
 import { signPortalToken } from '../../../../lib/auth/portalToken';
-import { createEmailToken, verifyLink } from '../../../../lib/auth/emailTokens';
+import { createEmailToken, verifyLink, UNVERIFIED_RETENTION_HOURS } from '../../../../lib/auth/emailTokens';
 import { isMailConfigured, sendVerificationEmail } from '../../../../lib/email/mailer';
 
 // ── Phase 2: custom registration endpoint ───────────────────────────────────
@@ -87,9 +87,16 @@ export async function POST(req: NextRequest) {
   try {
     const supabase = createAdminClient();
 
+    // Housekeeping first: drop signups that were never confirmed within 24h.
+    // This is what frees an email address whose owner never clicked the link,
+    // so they can sign up again. Best-effort — a failure here must never block
+    // a real signup.
+    const { error: purgeError } = await supabase.rpc('purge_unverified_users', { p_older_than_hours: UNVERIFIED_RETENTION_HOURS });
+    if (purgeError) console.error('[auth/register] purge skipped:', purgeError.code);
+
     const { data: existing, error: findError } = await supabase
       .from('users')
-      .select('id')
+      .select('id, email_verified_at, password_hash')
       .eq('email', email)
       .maybeSingle();
 
@@ -98,6 +105,16 @@ export async function POST(req: NextRequest) {
       return corsJson(req, { error: 'Something went wrong. Please try again.' }, { status: 500 });
     }
     if (existing) {
+      // Deliberately NOT re-using/overwriting the pending row with a new
+      // password: that would let a stranger pre-set the password on an
+      // address they don't own, then wait for the real owner to confirm it.
+      if (existing.password_hash && !existing.email_verified_at) {
+        return corsJson(
+          req,
+          { error: 'This email already has a signup waiting for confirmation. Check your inbox (and spam), or open the confirmation page and press Resend. Unconfirmed signups are removed after 24 hours.' },
+          { status: 409 }
+        );
+      }
       return corsJson(req, { error: 'An account with this email already exists. Try signing in instead.' }, { status: 409 });
     }
 
