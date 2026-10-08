@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     const supabase = createAdminClient();
     const { data: user, error } = await supabase
       .from('users')
-      .select('id, name, email, role, is_suspended, password_hash, created_at')
+      .select('id, name, email, role, is_suspended, password_hash, email_verified_at, created_at')
       .eq('email', email)
       .maybeSingle();
 
@@ -85,6 +85,16 @@ export async function POST(req: NextRequest) {
     const valid = await bcrypt.compare(password, user.password_hash);
     if (!valid) {
       return corsJson(req, { error: 'Incorrect email or password.' }, { status: 401 });
+    }
+
+    // Checked only AFTER the password is correct, so this can't be used to
+    // probe which emails exist — a wrong password still gets the generic error.
+    if (!user.email_verified_at) {
+      return corsJson(
+        req,
+        { error: 'Please confirm your email before logging in — check your inbox for the confirmation link.', code: 'EMAIL_NOT_VERIFIED' },
+        { status: 403 }
+      );
     }
 
     const token = signPortalToken({ sub: user.id, email: user.email, role: user.role });

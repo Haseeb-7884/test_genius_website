@@ -38,7 +38,7 @@ const providers: NextAuthOptions['providers'] = [
       const supabase = createAdminClient();
       const { data: user, error } = await supabase
         .from('users')
-        .select('id, name, email, role, is_suspended, password_hash')
+        .select('id, name, email, role, is_suspended, password_hash, email_verified_at')
         .eq('email', credentials.email.trim().toLowerCase())
         .maybeSingle();
 
@@ -52,6 +52,8 @@ const providers: NextAuthOptions['providers'] = [
 
       const valid = await bcrypt.compare(credentials.password, user.password_hash);
       if (!valid) return null;
+      // Same rule as /api/auth/login: no session until the email is confirmed.
+      if (!user.email_verified_at) return null;
 
       return { id: user.id, name: user.name, email: user.email, role: user.role };
     },

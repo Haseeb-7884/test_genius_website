@@ -38,6 +38,10 @@ export function corsHeaders(req: NextRequest): Record<string, string> {
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Credentials': 'true',
+    // Auth responses carry tokens and account state — never cache them in
+    // the browser or any proxy, and never let a browser sniff the type.
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
   };
 }
 

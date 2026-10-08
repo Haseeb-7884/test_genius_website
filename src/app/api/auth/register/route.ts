@@ -3,6 +3,8 @@ import bcrypt from 'bcryptjs';
 import { createAdminClient } from '../../../../lib/supabase/admin';
 import { corsJson, corsPreflight } from '../../../../lib/auth/cors';
 import { signPortalToken } from '../../../../lib/auth/portalToken';
+import { createEmailToken, verifyLink } from '../../../../lib/auth/emailTokens';
+import { isMailConfigured, sendVerificationEmail } from '../../../../lib/email/mailer';
 
 // ── Phase 2: custom registration endpoint ───────────────────────────────────
 // Email/password only — Google sign-in creates its profile row itself, in
@@ -108,10 +110,11 @@ export async function POST(req: NextRequest) {
         email,
         password_hash: passwordHash,
         role: 'student',
-        // Email verification is Phase 5 (needs Resend wired up first) — until
-        // then every account is simply unverified, which is fine as long as
-        // nothing in the app actually gates functionality on it yet.
-        email_verified_at: null,
+        // Unverified until they click the emailed link — login is blocked
+        // until then (see login/route.ts). SAFETY NET: if SMTP isn't
+        // configured on this deployment yet, nobody could ever verify, so
+        // the account is auto-verified instead of being locked out forever.
+        email_verified_at: isMailConfigured() ? null : new Date().toISOString(),
       })
       .select('id, name, email, role, created_at')
       .single();
@@ -121,8 +124,21 @@ export async function POST(req: NextRequest) {
       return corsJson(req, { error: 'Could not create your account. Please try again.' }, { status: 500 });
     }
 
-    // Return a portal token straight away so the React portal can log the
-    // person straight in after registering, same as the old flow did.
+    if (isMailConfigured()) {
+      // No token returned — the person must confirm their email first. A
+      // failed send isn't fatal: the check-email page has a Resend button.
+      const verifyToken = await createEmailToken(inserted.id, 'verify');
+      if (verifyToken) {
+        await sendVerificationEmail(inserted.email, inserted.name, verifyLink(verifyToken));
+      }
+      return corsJson(req, {
+        ok: true,
+        needsVerification: true,
+        user: { id: inserted.id, name: inserted.name, email: inserted.email, role: inserted.role, created_at: inserted.created_at },
+      });
+    }
+
+    // Mail not configured — log straight in, same as before.
     const token = signPortalToken({ sub: inserted.id, email: inserted.email, role: inserted.role });
     return corsJson(req, {
       ok: true,
