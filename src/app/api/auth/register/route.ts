@@ -91,8 +91,12 @@ export async function POST(req: NextRequest) {
     // This is what frees an email address whose owner never clicked the link,
     // so they can sign up again. Best-effort — a failure here must never block
     // a real signup.
-    const { error: purgeError } = await supabase.rpc('purge_unverified_users', { p_older_than_hours: UNVERIFIED_RETENTION_HOURS });
-    if (purgeError) console.error('[auth/register] purge skipped:', purgeError.code);
+    try {
+      const { error: purgeError } = await supabase.rpc('purge_unverified_users', { p_older_than_hours: UNVERIFIED_RETENTION_HOURS });
+      if (purgeError) console.error('[auth/register] purge skipped:', purgeError.code, purgeError.message);
+    } catch (purgeErr) {
+      console.error('[auth/register] purge threw:', (purgeErr as Error)?.message);
+    }
 
     const { data: existing, error: findError } = await supabase
       .from('users')
@@ -137,16 +141,26 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (insertError || !inserted) {
-      console.error('[auth/register] insert failed:', insertError);
+      // Server log only (code/message/details/hint — no password or token in
+      // any of these); the client just gets the generic message.
+      console.error('[auth/register] insert failed:', {
+        code: insertError?.code, message: insertError?.message, details: insertError?.details, hint: insertError?.hint,
+      });
       return corsJson(req, { error: 'Could not create your account. Please try again.' }, { status: 500 });
     }
 
     if (isMailConfigured()) {
-      // No token returned — the person must confirm their email first. A
-      // failed send isn't fatal: the check-email page has a Resend button.
-      const verifyToken = await createEmailToken(inserted.id, 'verify');
-      if (verifyToken) {
-        await sendVerificationEmail(inserted.email, inserted.name, verifyLink(verifyToken));
+      // No token returned — the person must confirm their email first. The
+      // account row already exists at this point, so nothing below may turn
+      // into a "could not create your account" error: a failed token/email
+      // step is logged, and the check-email page's Resend button recovers.
+      try {
+        const verifyToken = await createEmailToken(inserted.id, 'verify');
+        if (verifyToken) {
+          await sendVerificationEmail(inserted.email, inserted.name, verifyLink(verifyToken));
+        }
+      } catch (mailErr) {
+        console.error('[auth/register] verification email step failed:', (mailErr as Error)?.message);
       }
       return corsJson(req, {
         ok: true,
@@ -163,7 +177,7 @@ export async function POST(req: NextRequest) {
       user: { id: inserted.id, name: inserted.name, email: inserted.email, role: inserted.role, created_at: inserted.created_at },
     });
   } catch (err) {
-    console.error('[auth/register] unexpected failure:', err);
+    console.error('[auth/register] unexpected failure:', (err as Error)?.name, (err as Error)?.message);
     return corsJson(req, { error: 'Could not create your account. Please try again.' }, { status: 500 });
   }
 }
