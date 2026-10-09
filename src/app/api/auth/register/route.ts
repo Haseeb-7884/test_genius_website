@@ -84,9 +84,17 @@ export async function POST(req: NextRequest) {
   const email = (body.email as string).trim().toLowerCase();
   const password = body.password as string;
 
+  // `stage` + `ref`: a short, non-sensitive reference (stage name + Postgres
+  // error code / JS error name — never data, passwords or tokens) returned
+  // with 500s so a failure can be diagnosed from the browser alone, without
+  // digging through server logs. Safe to remove once signup is stable.
+  let stage = 'init';
+
   try {
+    stage = 'client';
     const supabase = createAdminClient();
 
+    stage = 'purge';
     // Housekeeping first: drop signups that were never confirmed within 24h.
     // This is what frees an email address whose owner never clicked the link,
     // so they can sign up again. Best-effort — a failure here must never block
@@ -98,6 +106,7 @@ export async function POST(req: NextRequest) {
       console.error('[auth/register] purge threw:', (purgeErr as Error)?.message);
     }
 
+    stage = 'lookup';
     const { data: existing, error: findError } = await supabase
       .from('users')
       .select('id, email_verified_at, password_hash')
@@ -122,8 +131,10 @@ export async function POST(req: NextRequest) {
       return corsJson(req, { error: 'An account with this email already exists. Try signing in instead.' }, { status: 409 });
     }
 
+    stage = 'hash';
     const passwordHash = await bcrypt.hash(password, 12);
 
+    stage = 'insert';
     const { data: inserted, error: insertError } = await supabase
       .from('users')
       .insert({
@@ -146,9 +157,14 @@ export async function POST(req: NextRequest) {
       console.error('[auth/register] insert failed:', {
         code: insertError?.code, message: insertError?.message, details: insertError?.details, hint: insertError?.hint,
       });
-      return corsJson(req, { error: 'Could not create your account. Please try again.' }, { status: 500 });
+      return corsJson(
+        req,
+        { error: 'Could not create your account. Please try again.', ref: `REG-INSERT-${insertError?.code || 'NOROW'}` },
+        { status: 500 }
+      );
     }
 
+    stage = 'post-insert';
     if (isMailConfigured()) {
       // No token returned — the person must confirm their email first. The
       // account row already exists at this point, so nothing below may turn
@@ -177,7 +193,11 @@ export async function POST(req: NextRequest) {
       user: { id: inserted.id, name: inserted.name, email: inserted.email, role: inserted.role, created_at: inserted.created_at },
     });
   } catch (err) {
-    console.error('[auth/register] unexpected failure:', (err as Error)?.name, (err as Error)?.message);
-    return corsJson(req, { error: 'Could not create your account. Please try again.' }, { status: 500 });
+    console.error('[auth/register] unexpected failure at', stage, ':', (err as Error)?.name, (err as Error)?.message);
+    return corsJson(
+      req,
+      { error: 'Could not create your account. Please try again.', ref: `REG-EXC-${stage}-${(err as Error)?.name || 'Error'}` },
+      { status: 500 }
+    );
   }
 }
