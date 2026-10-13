@@ -8,6 +8,7 @@ import { GraduationCap, LogOut, User, Menu, X, Sun, Moon, ChevronDown, FileText,
 import { createClient } from '../../lib/supabase/client';
 import { useTheme } from './ThemeProvider';
 import PortalLink from './PortalLink';
+import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 
 const legalLinks = [
   { name: 'Terms & Conditions', href: '/terms', icon: FileText },
@@ -20,6 +21,10 @@ function useAuthState() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Delinked from the portal: no session lookup, so no "Dashboard" /
+    // "Admin Panel" / "Logout" links ever appear (see lib/siteConfig.ts).
+    if (!PORTAL_LINKS_ENABLED) { setLoading(false); return; }
+
     const supabase = createClient();
 
     const loadUser = async () => {

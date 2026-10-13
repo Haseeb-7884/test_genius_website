@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Award, Brain, Briefcase, FileText, MapPin, Calendar, Infinity as InfinityIcon } from 'lucide-react';
 import { fetchSubjectDetailData, getServerUser, fetchGuestPracticeLimit } from '../../../lib/data';
 import PortalLink from '../../../components/layout/PortalLink';
+import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import SubjectLatestQuestions from '../../../components/subject/SubjectLatestQuestions';
 
 interface Props {
@@ -80,7 +81,7 @@ export default async function SubjectPage({ params }: Props) {
             <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400 rounded-xl font-medium">
               <Brain className="w-5 h-5" /> No MCQs available yet — check back soon
             </div>
-          ) : isLoggedIn ? (
+          ) : PORTAL_LINKS_ENABLED && isLoggedIn ? (
             <div className="flex flex-wrap items-center gap-3">
               <PortalLink href={`/quiz/${subject.id}`} className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
                 <Award className="w-5 h-5" /> Take Timed Quiz &amp; Earn Certificate
@@ -95,7 +96,7 @@ export default async function SubjectPage({ params }: Props) {
             // description directly underneath its own label, so it's
             // unambiguous which explanation belongs to which button (rather
             // than one shared caption line under both).
-            <div className="grid sm:grid-cols-2 gap-4 max-w-xl">
+            <div className={`grid gap-4 max-w-xl ${PORTAL_LINKS_ENABLED ? 'sm:grid-cols-2' : ''}`}>
               <Link
                 href={`/subject/${subject.slug}/practice`}
                 className="group flex flex-col gap-1.5 p-5 rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] text-white shadow-lg shadow-purple-900/20 hover:scale-[1.02] active:scale-[0.98] transition"

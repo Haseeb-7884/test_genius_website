@@ -7,6 +7,7 @@ import { fetchJobBySlugData } from '../../../lib/data';
 import { JobType } from '../../../types';
 import CommentsSection from '../../../components/shared/CommentsSection';
 import PortalLink from '../../../components/layout/PortalLink';
+import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 
 // Same reasoning as blog/[slug] — no cookies()/searchParams here, so this
 // caches cleanly per-slug for 5 minutes instead of querying Supabase fresh
@@ -142,7 +143,7 @@ export default async function JobDetailPage({ params }: Props) {
           </article>
 
           <aside className="space-y-5">
-            {job.subcategory_id && subcategoryName && (
+            {PORTAL_LINKS_ENABLED && job.subcategory_id && subcategoryName && (
               <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
                 <h3 className="font-bold mb-1">Prepare with {subcategoryName} MCQs</h3>

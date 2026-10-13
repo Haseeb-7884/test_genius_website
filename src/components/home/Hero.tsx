@@ -1,5 +1,6 @@
 import { Award, Brain, CheckCircle2 } from 'lucide-react';
 import PortalLink from '../layout/PortalLink';
+import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 import { playfair } from '../../lib/fonts';
 
 interface HeroProps {
@@ -44,13 +45,13 @@ export default function Hero({ usersCount, totalMCQs }: HeroProps) {
 
             <p className="text-lg text-gray-600 dark:text-gray-300 mb-6 leading-relaxed max-w-xl animate-fade-up" style={{ animationDelay: '200ms' }}>
               Practice {totalMCQs.toLocaleString()}+ verified MCQs for NTS, CSS, and university admissions across
-              Pakistan. Take a quiz, score above 60%, and download a verifiable certificate — all free.
+              Pakistan. {PORTAL_LINKS_ENABLED ? 'Take a quiz, score above 60%, and download a verifiable certificate — all free.' : 'Pick a subject and start practicing instantly — no signup, completely free.'}
             </p>
 
             <ul className="mb-8 space-y-2.5 animate-fade-up" style={{ animationDelay: '250ms' }}>
               {[
                 'Instant results after every attempt',
-                'Auto-issued certificates on passing',
+                PORTAL_LINKS_ENABLED ? 'Auto-issued certificates on passing' : 'Easy, medium & hard questions mixed together',
                 'Practice mode — no timer, retake anytime',
               ].map((line) => (
                 <li key={line} className="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300">
@@ -71,7 +72,9 @@ export default function Hero({ usersCount, totalMCQs }: HeroProps) {
               </PortalLink>
               <a
                 href="#categories"
-                className="px-8 py-3.5 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-full hover:bg-[#1e3a5f] hover:text-white dark:hover:bg-purple-400 dark:hover:text-white transition font-semibold text-center"
+                className={PORTAL_LINKS_ENABLED
+                  ? 'px-8 py-3.5 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-full hover:bg-[#1e3a5f] hover:text-white dark:hover:bg-purple-400 dark:hover:text-white transition font-semibold text-center'
+                  : 'px-8 py-3.5 bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] text-white rounded-full hover:scale-[1.03] active:scale-[0.98] transition-all font-semibold text-center shadow-lg shadow-purple-300/50 dark:shadow-purple-900/30'}
               >
                 Start Practicing ↓
               </a>

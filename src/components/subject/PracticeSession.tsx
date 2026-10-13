@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, RotateCcw, Award, Loader2 } from 'lucide-react';
 import PortalLink from '../layout/PortalLink';
+import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 import QuestionCommentsSection from './QuestionCommentsSection';
 import { CategoryWithChildren } from '../../types';
 
@@ -262,7 +263,9 @@ export default function PracticeSession({
                 You scored {score} / {questions.length}
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
-                Want to make it official — a timed attempt and a verifiable certificate you can share?
+                {PORTAL_LINKS_ENABLED
+                  ? 'Want to make it official — a timed attempt and a verifiable certificate you can share?'
+                  : 'Nice work! Practice again to keep improving.'}
               </p>
             </div>
             <div className="w-full space-y-3">

@@ -77,6 +77,15 @@ export async function POST(req: NextRequest) {
     return corsJson(req, { error: 'Invalid request body.' }, { status: 400 });
   }
 
+  // Email/password signup is handled by Supabase Auth (confirmation email,
+  // resend and reset included). This route must never become a back door
+  // that creates a ready-to-use account WITHOUT email confirmation, so
+  // unless real mail is configured it refuses outright instead of
+  // auto-verifying.
+  if (!isMailConfigured()) {
+    return corsJson(req, { error: 'Sign up here is unavailable. Please use the Register page.' }, { status: 503 });
+  }
+
   const validationError = validate(body);
   if (validationError) return corsJson(req, { error: validationError }, { status: 400 });
 

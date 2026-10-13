@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
   // redirect, correct here since this isn't "this URL moved forever",
   // just cross-app navigation.
   async redirects() {
+    // Delinked: while the master switch is off (see lib/siteConfig.ts), this
+    // site does NOT forward any path to the React portal.
+    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [];
     return [
       { source: '/admin', destination: `${REACT_APP}/admin`, permanent: false },
       { source: '/admin/:path*', destination: `${REACT_APP}/admin/:path*`, permanent: false },

@@ -7,6 +7,7 @@ import { fetchBlogBySlugData } from '../../../lib/data';
 import ShareButtons from '../../../components/shared/ShareButtons';
 import CommentsSection from '../../../components/shared/CommentsSection';
 import PortalLink from '../../../components/layout/PortalLink';
+import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 
 // No cookies()/searchParams dependency on this page, so this is a clean,
 // safe ISR win — each article's HTML gets cached per-slug and reused for up
@@ -120,7 +121,7 @@ export default async function BlogPostPage({ params }: Props) {
 
           {/* Sidebar — related MCQs + jobs, matching the original React app's cross-linking */}
           <aside className="space-y-5">
-            {blog.subcategory_id && subcategoryName && (
+            {PORTAL_LINKS_ENABLED && blog.subcategory_id && subcategoryName && (
               <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
                 <h3 className="font-bold mb-1">Practice {subcategoryName} MCQs</h3>

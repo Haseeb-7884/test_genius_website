@@ -2,6 +2,7 @@
 
 import { AnchorHTMLAttributes } from 'react';
 import { useTheme } from './ThemeProvider';
+import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 
 // Every cross-app link (site -> the React portal at testgenius-portal.netlify.app)
 // should go through this instead of a raw <a>. The portal is a separate
@@ -17,6 +18,9 @@ interface PortalLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 
 export default function PortalLink({ href, ...props }: PortalLinkProps) {
   const { isDark } = useTheme();
+  // Delinked: every link into the portal disappears while the master switch
+  // (lib/siteConfig.ts) is off. Re-enable there — no other change needed.
+  if (!PORTAL_LINKS_ENABLED) return null;
   const separator = href.includes('?') ? '&' : '?';
   const themedHref = `${href}${separator}theme=${isDark ? 'dark' : 'light'}`;
   return <a href={themedHref} {...props} />;
