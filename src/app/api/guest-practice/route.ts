@@ -93,6 +93,11 @@ const STOPWORDS = new Set([
 function normalizeForDedup(text: string): string {
   const cleaned = text
     .toLowerCase()
+    // Test-upload labels like "[Easy #213]" and "(Variant 213)" are not part
+    // of the question — without stripping them, 25,000 copies of the same
+    // question looked "different" because only the label number changed.
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\(\s*variant[^)]*\)/g, ' ')
     .replace(/^\s*\d+[.)]\s*/, '')
     .replace(/[?.,!;:'"()\-]/g, ' ')
     .replace(/\s+/g, ' ')

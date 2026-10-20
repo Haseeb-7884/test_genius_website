@@ -13,14 +13,24 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const { category } = await fetchCategoryDetailData(slug);
+  const { category, subcategories } = await fetchCategoryDetailData(slug);
   if (!category) return { title: 'Category Not Found' };
 
+  const total = subcategories.reduce((sum, s) => sum + s.stats.total, 0);
+  const topNames = [...subcategories].sort((a, b) => b.stats.total - a.stats.total).slice(0, 4).map((s) => s.name);
+  // A hand-written description wins when it's a real sentence; otherwise build
+  // a specific one (counts + subject names) — generic one-liners rank and
+  // click worse than descriptions that say what's actually on the page.
+  const generated =
+    `Practice ${total > 0 ? `${total.toLocaleString()}+ ` : ''}${category.name} MCQs with instant answers` +
+    (topNames.length ? ` — ${topNames.join(', ')} and more` : '') + '. Free, no signup needed.';
+  const description = (category.description && category.description.length >= 70 ? category.description : generated).slice(0, 158);
+
   return {
-    title: `${category.name} — Practice MCQs`,
-    description: category.description || `Explore subjects and practice MCQs in ${category.name} on TestGenius.`,
+    title: `${category.name} MCQs with Answers — Free Practice`,
+    description,
     alternates: { canonical: `/categories/${category.slug}` },
-    openGraph: { title: `${category.name} | TestGenius`, url: `/categories/${category.slug}`, type: 'website' },
+    openGraph: { title: `${category.name} MCQs with Answers | TestGenius`, description, url: `/categories/${category.slug}`, type: 'website' },
   };
 }
 
@@ -48,14 +58,36 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
     sort === 'mcqs' ? b.stats.total - a.stats.total : a.name.localeCompare(b.name)
   );
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.pk/categories' },
-      { '@type': 'ListItem', position: 2, name: category.name, item: `https://testgenius.pk/categories/${category.slug}` },
-    ],
-  };
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.pk/categories' },
+        { '@type': 'ListItem', position: 2, name: category.name, item: `https://testgenius.pk/categories/${category.slug}` },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `${category.name} MCQs`,
+      url: `https://testgenius.pk/categories/${category.slug}`,
+      inLanguage: 'en',
+      isPartOf: { '@type': 'WebSite', name: 'TestGenius', url: 'https://testgenius.pk' },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: subcategories.length,
+        itemListElement: subcategories.slice(0, 50).map((s, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: s.name,
+          url: `https://testgenius.pk/subject/${s.slug}`,
+        })),
+      },
+    },
+  ];
+
+  const topSubjects = [...subcategories].sort((a, b) => b.stats.total - a.stats.total).slice(0, 5);
 
   return (
     <>
@@ -81,6 +113,33 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
           </p>
         ) : (
           <SubcategoriesGridTable rows={filtered} />
+        )}
+
+        {/* Real, crawlable text for this category (search engines rank pages
+            on words, not just cards): what's here, how big it is, and links
+            straight into the biggest subjects. Auto-built from live counts so
+            it is unique per category and never goes stale. */}
+        {!search && subcategories.length > 0 && (
+          <section className="mt-12 max-w-3xl">
+            <h2 className="text-xl font-bold text-[#1e3a5f] dark:text-white mb-3">About {category.name} MCQs</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
+              This section of TestGenius has {totalMCQs.toLocaleString()} {category.name} multiple-choice questions
+              across {subcategories.length} subject{subcategories.length === 1 ? '' : 's'}, each with easy, medium and
+              hard questions. Pick a subject, attempt a batch of questions, and see the correct answer straight away —
+              no account or signup needed.
+            </p>
+            {topSubjects.length > 0 && (
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                Popular in {category.name}:{' '}
+                {topSubjects.map((s, i) => (
+                  <span key={s.slug}>
+                    <Link href={`/subject/${s.slug}`} className="text-[#7c3aed] hover:underline">{s.name} MCQs</Link>
+                    {i < topSubjects.length - 1 ? ', ' : '.'}
+                  </span>
+                ))}
+              </p>
+            )}
+          </section>
         )}
       </div>
     </>

@@ -15,9 +15,20 @@ export const metadata: Metadata = {
     default: 'TestGenius — Free MCQ Learning Platform for Pakistan',
     template: '%s | TestGenius',
   },
-  description: 'Practice verified MCQs for NTS, CSS, and university admissions. Read expert exam guides and find your next career opportunity — all free to join.',
+  description: 'Practice verified MCQs for NTS, CSS, and university admissions in Pakistan. Read expert exam guides and find your next career opportunity — free, no signup needed.',
   metadataBase: new URL('https://testgenius.pk'),
-  alternates: { canonical: '/' },
+  // NOTE: no site-wide canonical here on purpose. A canonical set in the root
+  // layout is inherited by every page that doesn't define its own, which
+  // tells Google "this page is a copy of the homepage" and gets it dropped
+  // from the index. Every page sets its own canonical (home, categories,
+  // subjects, blog, jobs…).
+  // Search Console / Bing ownership tags — set the env vars on the host to
+  // activate (values come from the verification screens; nothing to deploy
+  // besides the env var).
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
+  },
   openGraph: {
     siteName: 'TestGenius',
     type: 'website',
@@ -45,11 +56,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         // for Google's Organization/Logo rich results. apple-icon.png is
         // a real file (180x180, well above Google's 112x112 minimum).
         logo: 'https://testgenius.pk/apple-icon.png',
+        description: 'Free MCQ practice platform for NTS, CSS, PPSC, FPSC and university admission tests in Pakistan.',
+        areaServed: { '@type': 'Country', name: 'Pakistan' },
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: '+92-300-4439221',
+          contactType: 'customer support',
+          areaServed: 'PK',
+          availableLanguage: ['English', 'Urdu'],
+        },
       },
       {
         '@type': 'WebSite',
         name: 'TestGenius',
         url: 'https://testgenius.pk',
+        inLanguage: 'en',
         potentialAction: {
           '@type': 'SearchAction',
           target: 'https://testgenius.pk/categories?search={search_term_string}',

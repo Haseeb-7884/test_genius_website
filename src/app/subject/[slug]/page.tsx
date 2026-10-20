@@ -13,14 +13,24 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const { subject } = await fetchSubjectDetailData(slug);
+  const { subject, stats } = await fetchSubjectDetailData(slug);
   if (!subject) return { title: 'Subject Not Found' };
 
+  // Specific beats generic: real question counts in the snippet. A written
+  // description is used when it's a proper sentence (70+ chars).
+  const generated = stats.total > 0
+    ? `Practice ${stats.total.toLocaleString()} ${subject.name} MCQs (${stats.easy} easy, ${stats.medium} medium, ${stats.hard} hard) with instant answers. Free, no signup needed.`
+    : `Practice ${subject.name} MCQs and read expert articles on TestGenius.`;
+  const description = (subject.description && subject.description.length >= 70 ? subject.description : generated).slice(0, 158);
+
   return {
-    title: `${subject.name} MCQs — Practice & Prepare`,
-    description: subject.description || `Practice MCQs and read expert articles about ${subject.name} on TestGenius.`,
+    title: `${subject.name} MCQs with Answers — Free Practice Online`,
+    description,
     alternates: { canonical: `/subject/${subject.slug}` },
-    openGraph: { title: `${subject.name} | TestGenius`, url: `/subject/${subject.slug}`, type: 'website' },
+    openGraph: { title: `${subject.name} MCQs with Answers | TestGenius`, description, url: `/subject/${subject.slug}`, type: 'website' },
+    // Subjects with no questions are thin pages — keep them out of the index
+    // until they have content (they still render normally for visitors).
+    ...(stats.total === 0 ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -36,15 +46,29 @@ export default async function SubjectPage({ params }: Props) {
 
   const isLoggedIn = !!user;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.pk/categories' },
-      ...(subject.parent_id ? [{ '@type': 'ListItem', position: 2, name: parentCategoryName || 'Category', item: `https://testgenius.pk/categories/${parentCategorySlug}` }] : []),
-      { '@type': 'ListItem', position: subject.parent_id ? 3 : 2, name: subject.name, item: `https://testgenius.pk/subject/${subject.slug}` },
-    ],
-  };
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Categories', item: 'https://testgenius.pk/categories' },
+        ...(subject.parent_id ? [{ '@type': 'ListItem', position: 2, name: parentCategoryName || 'Category', item: `https://testgenius.pk/categories/${parentCategorySlug}` }] : []),
+        { '@type': 'ListItem', position: subject.parent_id ? 3 : 2, name: subject.name, item: `https://testgenius.pk/subject/${subject.slug}` },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: `${subject.name} MCQs`,
+      url: `https://testgenius.pk/subject/${subject.slug}`,
+      inLanguage: 'en',
+      learningResourceType: 'Practice questions',
+      educationalUse: 'practice',
+      isAccessibleForFree: true,
+      about: { '@type': 'Thing', name: subject.name },
+      provider: { '@type': 'Organization', name: 'TestGenius', url: 'https://testgenius.pk' },
+    },
+  ];
 
   return (
     <>
@@ -132,6 +156,22 @@ export default async function SubjectPage({ params }: Props) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <SubjectLatestQuestions questions={latestQuestions} />
         </div>
+      )}
+
+      {/* Crawlable intro text for this subject — built from the live counts so
+          it is unique per page and never stale. */}
+      {stats.total > 0 && (
+        <section className="max-w-4xl mx-auto px-4 pb-10">
+          <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-2">About {subject.name} MCQs</h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+            Practice {stats.total.toLocaleString()} {subject.name} multiple-choice questions{parentCategoryName ? ` from ${parentCategoryName}` : ''},
+            including {stats.easy} easy, {stats.medium} medium and {stats.hard} hard questions. Attempt a batch, check
+            each answer instantly and repeat as often as you like — free, with no signup.
+            {parentCategorySlug && parentCategoryName && (
+              <> Explore more subjects in <Link href={`/categories/${parentCategorySlug}`} className="text-[#7c3aed] hover:underline">{parentCategoryName}</Link>.</>
+            )}
+          </p>
+        </section>
       )}
 
       <div className="max-w-4xl mx-auto px-4 pb-12 space-y-10">

@@ -16,6 +16,7 @@ export default function robots(): MetadataRoute.Robots {
         '/login', '/register',
         '/quiz/*', '/results/*',
         '/auth/*',
+        '/api/',
       ],
     },
     sitemap: 'https://testgenius.pk/sitemap.xml',

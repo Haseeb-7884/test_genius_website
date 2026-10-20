@@ -50,11 +50,11 @@ export const metadata: Metadata = {
   // 155-160 characters (varies by pixel width), and the previous version
   // (159 chars) was right at the edge of getting cut off mid-sentence in
   // search results.
-  description: 'Practice verified MCQs for NTS, CSS, and university admissions in Pakistan. Get instant results and a verified certificate on passing — 100% free.',
+  description: 'Practice thousands of verified MCQs for NTS, CSS, and university admissions in Pakistan. Instant answers, no signup needed — 100% free.',
   alternates: { canonical: '/' },
   openGraph: {
     title: "TestGenius — Pakistan's Free MCQ Practice Platform",
-    description: 'Practice verified MCQs for NTS, CSS, and university admissions. Instant results, free certificates on passing.',
+    description: 'Practice verified MCQs for NTS, CSS, and university admissions. Instant answers, no signup needed.',
     url: '/',
     type: 'website',
     // Explicit here (not just relying on layout.tsx's default) since this
