@@ -4,6 +4,10 @@ import type { MetadataRoute } from 'next';
 // regenerate on every crawl request instead of being cached.
 import { createClient } from '../lib/supabase/public';
 
+// Rebuilt at most once an hour, so categories/subjects/blogs/jobs the admin
+// adds appear in the sitemap automatically — no redeploy needed.
+export const revalidate = 3600;
+
 // Dynamically includes every published blog post, job posting, and category
 // — not just the static top-level pages. This is what actually helps Google
 // discover and index individual content pages, not just list pages.
