@@ -6,6 +6,7 @@ import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import GeniChatWidget from '../components/shared/GeniChatWidget';
 import PageViewTracker from '../components/shared/PageViewTracker';
+import GoogleAnalytics from '../components/shared/GoogleAnalytics';
 import './globals.css';
 
 // Site-wide default metadata — individual pages can override any of this
@@ -93,6 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ThemeProvider>
             <SmoothScroll />
             <PageViewTracker />
+            <GoogleAnalytics />
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
