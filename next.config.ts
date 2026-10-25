@@ -22,15 +22,18 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Delinked: while the master switch is off (see lib/siteConfig.ts), this
     // site does NOT forward any path to the React portal.
-    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [];
+    // Exception: typing testgenius.pk/login always opens the portal's login
+    // page (a shortcut for staff; no link to it is shown anywhere on the site).
+    const loginShortcut = { source: '/login', destination: `${REACT_APP}/login`, permanent: false };
+    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [loginShortcut];
     return [
+      loginShortcut,
       { source: '/admin', destination: `${REACT_APP}/admin`, permanent: false },
       { source: '/admin/:path*', destination: `${REACT_APP}/admin/:path*`, permanent: false },
       { source: '/enroller', destination: `${REACT_APP}/enroller`, permanent: false },
       { source: '/enroller/:path*', destination: `${REACT_APP}/enroller/:path*`, permanent: false },
       { source: '/dashboard', destination: `${REACT_APP}/dashboard`, permanent: false },
       { source: '/dashboard/:path*', destination: `${REACT_APP}/dashboard/:path*`, permanent: false },
-      { source: '/login', destination: `${REACT_APP}/login`, permanent: false },
       { source: '/register', destination: `${REACT_APP}/register`, permanent: false },
       { source: '/quiz/:path*', destination: `${REACT_APP}/quiz/:path*`, permanent: false },
       { source: '/results/:path*', destination: `${REACT_APP}/results/:path*`, permanent: false },
