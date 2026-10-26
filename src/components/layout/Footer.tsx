@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLenis } from 'lenis/react';
 import { GraduationCap, Mail, Phone, MapPin, MessageCircle, Tag, FileText, Briefcase, FileCheck2, Keyboard } from 'lucide-react';
 import PortalLink from './PortalLink';
+import { SOCIAL_LINKS } from '../../lib/siteConfig';
 
 const Footer: React.FC = () => {
   const pathname = usePathname();
@@ -45,6 +46,12 @@ const Footer: React.FC = () => {
             <p className="text-gray-400 text-sm leading-relaxed max-w-xs">
               A dynamic MCQ portal for students and professionals. Practice quizzes, read expert articles, and find your next career opportunity — all in one place.
             </p>
+            <div className="flex items-center gap-3 mt-4">
+              <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="TestGenius on Facebook"
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#7c3aed] flex items-center justify-center transition">
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.5-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21h3z" /></svg>
+              </a>
+            </div>
           </div>
 
           <div>

@@ -7,6 +7,10 @@ import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import SubjectLatestQuestions from '../../../components/subject/SubjectLatestQuestions';
 
+// Re-generate at most every 10 minutes so new MCQ counts, titles and related
+// content show up without a redeploy (previously cached until the next deploy).
+export const revalidate = 600;
+
 interface Props {
   params: Promise<{ slug: string }>;
 }

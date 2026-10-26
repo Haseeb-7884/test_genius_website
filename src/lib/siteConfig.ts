@@ -9,3 +9,11 @@
 // everything, set NEXT_PUBLIC_PORTAL_LINKS_ENABLED=true on the website host
 // and redeploy (without cache).
 export const PORTAL_LINKS_ENABLED = process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED === 'true';
+
+// ── Official social profiles ────────────────────────────────────────────────
+// Single place to edit. Used by the footer icons and by the site's structured
+// data (Organization "sameAs"), which tells Google these profiles belong to
+// testgenius.pk. Add more links here as other channels are created.
+export const SOCIAL_LINKS = {
+  facebook: 'https://www.facebook.com/share/1DzBM2UJ1R/',
+};

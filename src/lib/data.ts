@@ -2,6 +2,7 @@
 // ./supabase/public.ts for why this matters (it's what actually lets these
 // pages' `revalidate` exports take effect instead of being silently
 // overridden into full dynamic rendering on every request).
+import { unstable_cache } from 'next/cache';
 import { createClient } from './supabase/public';
 // Only getServerUser() below needs the cookie-aware client — that's the one
 // place this file actually needs to know who's visiting.
@@ -312,7 +313,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
 }
 
 // ── Categories page — every category, with MCQ counts ────────────────────────
-export async function fetchAllCategoriesData(): Promise<{ categoryTree: CategoryWithChildren[]; poolStats: SubcategoryPoolStats[] }> {
+async function fetchAllCategoriesDataUncached(): Promise<{ categoryTree: CategoryWithChildren[]; poolStats: SubcategoryPoolStats[] }> {
   const supabase = await createClient();
 
   const [categoriesResult, mcqStats] = await Promise.all([
@@ -421,7 +422,7 @@ export async function fetchJobsListData(
 }
 
 // ── Category detail page — one category + its subcategories with counts ─────
-export async function fetchCategoryDetailData(categorySlug: string): Promise<{
+async function fetchCategoryDetailDataUncached(categorySlug: string): Promise<{
   category: Category | null;
   subcategories: SubcategoryWithStats[];
 }> {
@@ -549,7 +550,7 @@ export async function fetchJobBySlugData(slug: string) {
 }
 
 // ── Subject/MCQ page ───────────────────────────────────────────────────────────
-export async function fetchSubjectDetailData(subjectSlug: string): Promise<{
+async function fetchSubjectDetailDataUncached(subjectSlug: string): Promise<{
   subject: Category | null;
   parentCategoryName: string | null;
   parentCategorySlug: string | null;
@@ -637,4 +638,30 @@ export async function getServerUser(): Promise<User | null> {
   const supabase = await createAuthClient();
   const { data: { user } } = await supabase.auth.getUser();
   return user;
+}
+
+// ── Short-lived data cache for the public listing pages ─────────────────────
+// The categories / category / subject pages used to hit the database on every
+// visit (the category pages read searchParams, which forces per-request
+// rendering). These wrappers keep the result for 5 minutes, so most visits and
+// every crawler hit are served from cache — faster TTFB, less database load.
+// An empty / "not found" result is never trusted from the cache: it is
+// re-checked live, so a temporary database hiccup can't turn into a cached 404.
+const DATA_CACHE_SECONDS = 300;
+
+const _allCategoriesCached = unstable_cache(fetchAllCategoriesDataUncached, ['all-categories'], { revalidate: DATA_CACHE_SECONDS, tags: ['catalog'] });
+const _categoryDetailCached = unstable_cache(fetchCategoryDetailDataUncached, ['category-detail'], { revalidate: DATA_CACHE_SECONDS, tags: ['catalog'] });
+const _subjectDetailCached = unstable_cache(fetchSubjectDetailDataUncached, ['subject-detail'], { revalidate: DATA_CACHE_SECONDS, tags: ['catalog'] });
+
+export async function fetchAllCategoriesData() {
+  const r = await _allCategoriesCached();
+  return r.categoryTree.length > 0 ? r : fetchAllCategoriesDataUncached();
+}
+export async function fetchCategoryDetailData(categorySlug: string) {
+  const r = await _categoryDetailCached(categorySlug);
+  return r.category ? r : fetchCategoryDetailDataUncached(categorySlug);
+}
+export async function fetchSubjectDetailData(subjectSlug: string) {
+  const r = await _subjectDetailCached(subjectSlug);
+  return r.subject ? r : fetchSubjectDetailDataUncached(subjectSlug);
 }

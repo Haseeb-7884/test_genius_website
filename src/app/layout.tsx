@@ -7,6 +7,7 @@ import Footer from '../components/layout/Footer';
 import GeniChatWidget from '../components/shared/GeniChatWidget';
 import PageViewTracker from '../components/shared/PageViewTracker';
 import GoogleAnalytics from '../components/shared/GoogleAnalytics';
+import { SOCIAL_LINKS } from '../lib/siteConfig';
 import './globals.css';
 
 // Site-wide default metadata — individual pages can override any of this
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         // a real file (180x180, well above Google's 112x112 minimum).
         logo: 'https://testgenius.pk/apple-icon.png',
         description: 'Free MCQ practice platform for NTS, CSS, PPSC, FPSC and university admission tests in Pakistan.',
+        sameAs: Object.values(SOCIAL_LINKS),
         areaServed: { '@type': 'Country', name: 'Pakistan' },
         contactPoint: {
           '@type': 'ContactPoint',
