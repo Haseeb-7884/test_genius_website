@@ -8,6 +8,7 @@ import ShareButtons from '../../../components/shared/ShareButtons';
 import CommentsSection from '../../../components/shared/CommentsSection';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
+import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
 
 // No cookies()/searchParams dependency on this page, so this is a clean,
 // safe ISR win — each article's HTML gets cached per-slug and reused for up
@@ -24,13 +25,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { blog } = await fetchBlogBySlugData(slug);
   if (!blog) return { title: 'Article Not Found' };
 
+  const seoTitle = plainText(blog.meta_title || blog.title);
+  const description = metaDescription(blog.meta_description || blog.excerpt || blog.content);
+
   return {
-    title: blog.meta_title || blog.title,
-    description: blog.meta_description || blog.excerpt,
+    title: pageTitle(seoTitle),
+    description,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
-      title: blog.meta_title || blog.title,
-      description: blog.meta_description || blog.excerpt,
+      title: seoTitle,
+      description,
       url: `/blog/${slug}`,
       type: 'article',
       images: blog.cover_image_url ? [blog.cover_image_url] : undefined,
@@ -53,7 +57,7 @@ export default async function BlogPostPage({ params }: Props) {
     datePublished: blog.published_at || blog.created_at,
     dateModified: blog.updated_at,
     author: { '@type': 'Person', name: blog.author_name || 'TestGenius' },
-    description: blog.meta_description || blog.excerpt,
+    description: metaDescription(blog.meta_description || blog.excerpt || blog.content),
   };
 
   return (
@@ -120,7 +124,7 @@ export default async function BlogPostPage({ params }: Props) {
           </article>
 
           {/* Sidebar — related MCQs + jobs, matching the original React app's cross-linking */}
-          <aside className="space-y-5">
+          <aside className="space-y-5 lg:sticky lg:top-24 self-start">
             {PORTAL_LINKS_ENABLED && blog.subcategory_id && subcategoryName && (
               <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
@@ -134,7 +138,7 @@ export default async function BlogPostPage({ params }: Props) {
 
             {relatedJobs.length > 0 && (
               <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><Briefcase className="w-4 h-4" /> Related Jobs</h3>
+                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><Briefcase className="w-4 h-4" /> Latest Jobs</h3>
                 <div className="space-y-3">
                   {relatedJobs.map((job) => (
                     <Link key={job.id} href={`/jobs/${job.slug}`} className="block group">
@@ -148,7 +152,7 @@ export default async function BlogPostPage({ params }: Props) {
 
             {relatedBlogs.length > 0 && (
               <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><FileText className="w-4 h-4" /> Related Articles</h3>
+                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><FileText className="w-4 h-4" /> More Articles</h3>
                 <div className="space-y-3">
                   {relatedBlogs.map((b) => (
                     <Link key={b.id} href={`/blog/${b.slug}`} className="block group">

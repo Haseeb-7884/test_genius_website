@@ -29,6 +29,7 @@ import Testimonials from '../components/home/Testimonials';
 import OurProducts from '../components/home/OurProducts';
 import ContactSection from '../components/home/ContactForm';
 import CTA from '../components/home/CTA';
+import FollowFacebook from '../components/home/FollowFacebook';
 
 // Page-specific SEO — this is what actually shows up in Google search
 // results and social share previews for the homepage specifically.
@@ -122,6 +123,7 @@ export default async function HomePage() {
       <Testimonials />
       <OurProducts />
       <ContactSection />
+      <FollowFacebook />
       <CTA />
     </>
   );

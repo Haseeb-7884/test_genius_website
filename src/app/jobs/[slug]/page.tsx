@@ -8,6 +8,7 @@ import { JobType } from '../../../types';
 import CommentsSection from '../../../components/shared/CommentsSection';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
+import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
 
 // Same reasoning as blog/[slug] — no cookies()/searchParams here, so this
 // caches cleanly per-slug for 5 minutes instead of querying Supabase fresh
@@ -31,11 +32,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { job } = await fetchJobBySlugData(slug);
   if (!job) return { title: 'Job Not Found' };
 
+  // Admin's SEO title wins; otherwise the job title. The company is only
+  // appended when it isn't already in the title and the result stays short.
+  const base = plainText(job.meta_title || job.title);
+  const withCompany = `${base} at ${job.company}`;
+  const seoTitle = base.toLowerCase().includes(job.company.toLowerCase().slice(0, 12)) || withCompany.length + 13 > 60 ? base : withCompany;
+  const description = metaDescription(job.meta_description || job.description);
+
   return {
-    title: `${job.title} at ${job.company}`,
-    description: job.description.replace(/<[^>]*>/g, ' ').slice(0, 155),
+    title: pageTitle(seoTitle),
+    description,
     alternates: { canonical: `/jobs/${slug}` },
-    openGraph: { title: `${job.title} at ${job.company} | TestGenius Jobs`, url: `/jobs/${slug}`, type: 'website' },
+    openGraph: { title: seoTitle, description, url: `/jobs/${slug}`, type: 'website' },
   };
 }
 
@@ -142,7 +150,7 @@ export default async function JobDetailPage({ params }: Props) {
             </section>
           </article>
 
-          <aside className="space-y-5">
+          <aside className="space-y-5 lg:sticky lg:top-24 self-start">
             {PORTAL_LINKS_ENABLED && job.subcategory_id && subcategoryName && (
               <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
@@ -156,7 +164,7 @@ export default async function JobDetailPage({ params }: Props) {
 
             {relatedBlogs.length > 0 && (
               <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><FileText className="w-4 h-4" /> Related Articles</h3>
+                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><FileText className="w-4 h-4" /> Latest Articles</h3>
                 <div className="space-y-3">
                   {relatedBlogs.map((b) => (
                     <Link key={b.id} href={`/blog/${b.slug}`} className="block group">
@@ -170,7 +178,7 @@ export default async function JobDetailPage({ params }: Props) {
 
             {relatedJobs.length > 0 && (
               <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><Building2 className="w-4 h-4" /> Similar Jobs</h3>
+                <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><Building2 className="w-4 h-4" /> More Jobs</h3>
                 <div className="space-y-3">
                   {relatedJobs.map((j) => (
                     <Link key={j.id} href={`/jobs/${j.slug}`} className="block group">

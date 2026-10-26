@@ -466,6 +466,21 @@ export interface BlogPost extends BlogListItem {
   updated_at: string;
 }
 
+// Sidebar lists on article / job pages: items from the same subject come first,
+// then the list is topped up with the newest posts so the sidebar is never
+// empty (most posts have no subject set).
+const SIDEBAR_COUNT = 5;
+const BLOG_COLS = 'id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at';
+const JOB_COLS = 'id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at';
+function topUp<T extends { id: string }>(related: T[], latest: T[], excludeId: string): T[] {
+  const out = [...related];
+  for (const item of latest) {
+    if (out.length >= SIDEBAR_COUNT) break;
+    if (item.id !== excludeId && !out.some((x) => x.id === item.id)) out.push(item);
+  }
+  return out.slice(0, SIDEBAR_COUNT);
+}
+
 export async function fetchBlogBySlugData(slug: string) {
   const supabase = await createClient();
 
@@ -479,24 +494,26 @@ export async function fetchBlogBySlugData(slug: string) {
   if (error) console.error('[fetchBlogBySlugData] query failed:', error);
   if (!blog) return { blog: null, relatedBlogs: [], relatedJobs: [], subcategoryName: null };
 
-  const [relatedBlogsResult, relatedJobsResult, subcategoryResult] = await Promise.all([
+  const [relatedBlogsResult, relatedJobsResult, subcategoryResult, latestBlogsResult, latestJobsResult] = await Promise.all([
     blog.subcategory_id
-      ? supabase.from('blogs').select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at')
-          .eq('subcategory_id', blog.subcategory_id).eq('is_published', true).neq('id', blog.id).limit(3)
+      ? supabase.from('blogs').select(BLOG_COLS)
+          .eq('subcategory_id', blog.subcategory_id).eq('is_published', true).neq('id', blog.id).limit(SIDEBAR_COUNT)
       : Promise.resolve({ data: [] }),
     blog.subcategory_id
-      ? supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
-          .eq('subcategory_id', blog.subcategory_id).eq('is_published', true).limit(3)
+      ? supabase.from('jobs').select(JOB_COLS)
+          .eq('subcategory_id', blog.subcategory_id).eq('is_published', true).limit(SIDEBAR_COUNT)
       : Promise.resolve({ data: [] }),
     blog.subcategory_id
       ? supabase.from('categories').select('name').eq('id', blog.subcategory_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.from('blogs').select(BLOG_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
+    supabase.from('jobs').select(JOB_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
   ]);
 
   return {
     blog: blog as BlogPost,
-    relatedBlogs: (relatedBlogsResult.data || []) as BlogListItem[],
-    relatedJobs: (relatedJobsResult.data || []) as JobListItem[],
+    relatedBlogs: topUp((relatedBlogsResult.data || []) as BlogListItem[], (latestBlogsResult.data || []) as BlogListItem[], blog.id),
+    relatedJobs: topUp((relatedJobsResult.data || []) as JobListItem[], (latestJobsResult.data || []) as JobListItem[], ''),
     subcategoryName: subcategoryResult.data?.name || null,
   };
 }
@@ -511,6 +528,8 @@ export interface JobPost extends JobListItem {
   apply_whatsapp: string | null;
   category_id: string | null;
   subcategory_id: string | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
   updated_at: string;
 }
 
@@ -527,24 +546,26 @@ export async function fetchJobBySlugData(slug: string) {
   if (error) console.error('[fetchJobBySlugData] query failed:', error);
   if (!job) return { job: null, relatedJobs: [], relatedBlogs: [], subcategoryName: null };
 
-  const [relatedJobsResult, relatedBlogsResult, subcategoryResult] = await Promise.all([
+  const [relatedJobsResult, relatedBlogsResult, subcategoryResult, latestJobsResult, latestBlogsResult] = await Promise.all([
     job.subcategory_id
-      ? supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
-          .eq('subcategory_id', job.subcategory_id).eq('is_published', true).neq('id', job.id).limit(3)
+      ? supabase.from('jobs').select(JOB_COLS)
+          .eq('subcategory_id', job.subcategory_id).eq('is_published', true).neq('id', job.id).limit(SIDEBAR_COUNT)
       : Promise.resolve({ data: [] }),
     job.subcategory_id
-      ? supabase.from('blogs').select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at')
-          .eq('subcategory_id', job.subcategory_id).eq('is_published', true).limit(3)
+      ? supabase.from('blogs').select(BLOG_COLS)
+          .eq('subcategory_id', job.subcategory_id).eq('is_published', true).limit(SIDEBAR_COUNT)
       : Promise.resolve({ data: [] }),
     job.subcategory_id
       ? supabase.from('categories').select('name').eq('id', job.subcategory_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.from('jobs').select(JOB_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
+    supabase.from('blogs').select(BLOG_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
   ]);
 
   return {
     job: job as JobPost,
-    relatedJobs: (relatedJobsResult.data || []) as JobListItem[],
-    relatedBlogs: (relatedBlogsResult.data || []) as BlogListItem[],
+    relatedJobs: topUp((relatedJobsResult.data || []) as JobListItem[], (latestJobsResult.data || []) as JobListItem[], job.id),
+    relatedBlogs: topUp((relatedBlogsResult.data || []) as BlogListItem[], (latestBlogsResult.data || []) as BlogListItem[], ''),
     subcategoryName: subcategoryResult.data?.name || null,
   };
 }
