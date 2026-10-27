@@ -57,13 +57,10 @@ export default async function JobsListPage({ searchParams }: Props) {
     name: 'TestGenius Jobs',
     description: 'Open job positions across every subject TestGenius covers.',
     url: 'https://testgenius.pk/jobs',
-    hasPart: jobs.map((j) => ({
-      '@type': 'JobPosting',
-      title: j.title,
-      url: `https://testgenius.pk/jobs/${j.slug}`,
-      datePosted: j.published_at || j.created_at,
-      hiringOrganization: { '@type': 'Organization', name: j.company },
-    })),
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: jobs.map((j, idx) => ({ '@type': 'ListItem', position: page * 8 + idx + 1, url: `https://testgenius.pk/jobs/${j.slug}`, name: j.title })),
+    },
   };
 
   return (

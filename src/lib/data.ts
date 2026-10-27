@@ -499,6 +499,8 @@ export interface BlogPost extends BlogListItem {
   subcategory_id: string | null;
   content_category_id?: string | null;
   author_name: string | null;
+  quick_answer?: string | null;
+  faqs?: { question: string; answer: string }[] | null;
   updated_at: string;
 }
 
@@ -572,6 +574,9 @@ export interface JobPost extends JobListItem {
   meta_description?: string | null;
   content_category_id?: string | null;
   banner_image_url?: string | null;
+  expires_at?: string | null;
+  quick_answer?: string | null;
+  faqs?: { question: string; answer: string }[] | null;
   updated_at: string;
 }
 

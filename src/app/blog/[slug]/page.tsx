@@ -10,6 +10,8 @@ import ContentTracker from '../../../components/shared/ContentTracker';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
+import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
+import { articleLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredData';
 
 // No cookies()/searchParams dependency on this page, so this is a clean,
 // safe ISR win — each article's HTML gets cached per-slug and reused for up
@@ -50,20 +52,20 @@ export default async function BlogPostPage({ params }: Props) {
 
   if (!blog) notFound();
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: blog.title,
-    image: blog.cover_image_url ? [blog.cover_image_url] : [],
-    datePublished: blog.published_at || blog.created_at,
-    dateModified: blog.updated_at,
-    author: { '@type': 'Person', name: blog.author_name || 'TestGenius' },
-    description: metaDescription(blog.meta_description || blog.excerpt || blog.content),
-  };
+  const jsonLd = [
+    articleLd(blog, metaDescription(blog.meta_description || blog.excerpt || blog.content), category?.name),
+    breadcrumbLd([
+      { name: 'Home', path: '/' },
+      { name: 'Articles', path: '/blog' },
+      ...(category ? [{ name: category.name, path: `/blog?category=${category.slug}` }] : []),
+      { name: blog.title, path: `/blog/${blog.slug}` },
+    ]),
+    ...(faqLd(blog.faqs) ? [faqLd(blog.faqs)] : []),
+  ];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       <ContentTracker kind="blog" id={blog.id} categoryId={blog.content_category_id} />
 
       <div className="max-w-6xl mx-auto px-4 py-10">
@@ -101,6 +103,8 @@ export default async function BlogPostPage({ params }: Props) {
               <ShareButtons url={`https://testgenius.pk/blog/${slug}`} title={blog.title} />
             </div>
 
+            <QuickAnswer text={blog.quick_answer} />
+
             {/* Rich-text content authored in the admin editor */}
             <div
               className="prose prose-lg dark:prose-invert max-w-none
@@ -117,6 +121,8 @@ export default async function BlogPostPage({ params }: Props) {
                 min-w-0 break-words"
               dangerouslySetInnerHTML={{ __html: blog.content }}
             />
+
+            <FaqSection faqs={blog.faqs} />
 
             {/* Comments — reserved section, keeps its own overflow guard so
                 guest-submitted text can never widen the grid track. Built

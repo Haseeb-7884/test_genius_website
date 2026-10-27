@@ -10,6 +10,8 @@ import ContentTracker from '../../../components/shared/ContentTracker';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
+import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
+import { jobPostingLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredData';
 
 // Same reasoning as blog/[slug] — no cookies()/searchParams here, so this
 // caches cleanly per-slug for 5 minutes instead of querying Supabase fresh
@@ -54,22 +56,21 @@ export default async function JobDetailPage({ params }: Props) {
 
   if (!job) notFound();
 
-  // JobPosting is a well-supported rich-result type — Google Jobs can
-  // surface this directly if the required fields are present.
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'JobPosting',
-    title: job.title,
-    description: job.description,
-    datePosted: job.published_at || job.created_at,
-    employmentType: job.job_type.toUpperCase().replace('-', '_'),
-    hiringOrganization: { '@type': 'Organization', name: job.company, logo: job.company_logo_url || undefined },
-    jobLocation: job.location ? { '@type': 'Place', address: job.location } : undefined,
-  };
+  // JobPosting: full address (country), closing date, salary when parseable.
+  const jsonLd = [
+    jobPostingLd(job, metaDescription(job.meta_description || job.description)),
+    breadcrumbLd([
+      { name: 'Home', path: '/' },
+      { name: 'Jobs', path: '/jobs' },
+      ...(category ? [{ name: category.name, path: `/jobs?category=${category.slug}` }] : []),
+      { name: job.title, path: `/jobs/${job.slug}` },
+    ]),
+    ...(faqLd(job.faqs) ? [faqLd(job.faqs)] : []),
+  ];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       <ContentTracker kind="job" id={job.id} categoryId={job.content_category_id} />
 
       <div className="max-w-6xl mx-auto px-4 py-10">
@@ -114,6 +115,8 @@ export default async function JobDetailPage({ params }: Props) {
                 <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
               </div>
 
+              <QuickAnswer text={job.quick_answer} />
+
               <div
                 className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full min-w-0 break-words"
                 dangerouslySetInnerHTML={{ __html: job.description }}
@@ -149,6 +152,8 @@ export default async function JobDetailPage({ params }: Props) {
                 )}
               </div>
             </div>
+
+            <div className="mb-6"><FaqSection faqs={job.faqs} /></div>
 
             {/* Comments — reserved section in its own card so it never
                 crowds the job details above. Overflow-guarded for

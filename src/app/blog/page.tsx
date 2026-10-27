@@ -48,12 +48,10 @@ export default async function BlogListPage({ searchParams }: Props) {
     name: 'TestGenius Blog',
     description: 'Expert guides and articles for learners.',
     url: 'https://testgenius.pk/blog',
-    hasPart: blogs.map((b) => ({
-      '@type': 'Article',
-      headline: b.title,
-      url: `https://testgenius.pk/blog/${b.slug}`,
-      datePublished: b.published_at || b.created_at,
-    })),
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: blogs.map((b, idx) => ({ '@type': 'ListItem', position: page * 8 + idx + 1, url: `https://testgenius.pk/blog/${b.slug}`, name: b.title })),
+    },
   };
 
   return (

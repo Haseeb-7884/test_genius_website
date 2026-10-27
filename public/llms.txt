@@ -1,0 +1,13 @@
+# TestGenius
+
+> TestGenius (testgenius.pk) is a free Pakistani exam-preparation website. It offers practice MCQs for NTS, PPSC, FPSC and other test preparation, plus current job announcements and preparation articles. The audience is students and job seekers in Pakistan.
+
+## Main sections
+- [Practice MCQs by category](https://testgenius.pk/categories): subject-wise multiple-choice questions for exam preparation
+- [Jobs](https://testgenius.pk/jobs): latest job openings in Pakistan with last dates, eligibility and how to apply
+- [Articles](https://testgenius.pk/blog): exam guides, syllabus and preparation tips
+
+## Notes
+- Content is written for Pakistan (currency PKR, local exams and departments).
+- Job pages include the closing date, location, salary when known, and an FAQ.
+- Sitemap: https://testgenius.pk/sitemap.xml
