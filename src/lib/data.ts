@@ -349,7 +349,7 @@ export interface ContentCategoryLite { id: string; name: string; slug: string }
 // Active categories that apply to jobs or articles (shown as filter chips).
 // Returns [] if the table is not there yet, so pages keep working before the
 // database migration is run.
-export async function fetchContentCategoriesPublic(scope: 'jobs' | 'articles'): Promise<ContentCategoryLite[]> {
+async function fetchContentCategoriesPublicUncached(scope: 'jobs' | 'articles'): Promise<ContentCategoryLite[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('content_categories')
@@ -362,7 +362,7 @@ export async function fetchContentCategoriesPublic(scope: 'jobs' | 'articles'): 
   return (data || []) as ContentCategoryLite[];
 }
 
-async function categoryIdFromSlug(slug: string): Promise<string | null | undefined> {
+async function categoryIdFromSlugUncached(slug: string): Promise<string | null | undefined> {
   // undefined = no filter requested; null = a filter was requested but no such category
   if (!slug) return undefined;
   const supabase = await createClient();
@@ -375,14 +375,14 @@ const BLOG_PAGE_SIZE = 8;
 
 export type BlogSort = 'newest' | 'oldest' | 'title';
 
-export async function fetchBlogsListData(
+async function fetchBlogsListDataUncached(
   page = 0,
   search = '',
   sort: BlogSort = 'newest',
   categorySlug = ''
 ): Promise<{ blogs: BlogListItem[]; total: number }> {
   const supabase = await createClient();
-  const categoryId = await categoryIdFromSlug(categorySlug);
+  const categoryId = await categoryIdFromSlugCached(categorySlug);
   if (categoryId === null) return { blogs: [], total: 0 };
   const from = page * BLOG_PAGE_SIZE;
   const to = from + BLOG_PAGE_SIZE - 1;
@@ -418,14 +418,14 @@ const JOB_PAGE_SIZE = 8;
 
 export type JobSort = 'newest' | 'featured' | 'company';
 
-export async function fetchJobsListData(
+async function fetchJobsListDataUncached(
   page = 0,
   search = '',
   sort: JobSort = 'newest',
   categorySlug = ''
 ): Promise<{ jobs: JobListItem[]; total: number }> {
   const supabase = await createClient();
-  const categoryId = await categoryIdFromSlug(categorySlug);
+  const categoryId = await categoryIdFromSlugCached(categorySlug);
   if (categoryId === null) return { jobs: [], total: 0 };
   const from = page * JOB_PAGE_SIZE;
   const to = from + JOB_PAGE_SIZE - 1;
@@ -455,6 +455,18 @@ export async function fetchJobsListData(
 
   return { jobs, total: count || 0 };
 }
+
+// ── Cached wrappers ──────────────────────────────────────────────────────────
+// The list pages read ?page / ?search / ?category, so they render on every
+// click. Each render used to make 3–4 database round-trips in a row (category
+// lookup → list → comment counts), which is what made Jobs / Blog feel slow.
+// These cache each distinct query for 2 minutes (new posts still appear within
+// minutes) — repeat clicks and shared filters are instant.
+const LIST_CACHE_SECONDS = 120;
+export const fetchContentCategoriesPublic = unstable_cache(fetchContentCategoriesPublicUncached, ['content-categories-public'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
+const categoryIdFromSlugCached = unstable_cache(categoryIdFromSlugUncached, ['content-category-id'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
+export const fetchBlogsListData = unstable_cache(fetchBlogsListDataUncached, ['blogs-list'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
+export const fetchJobsListData = unstable_cache(fetchJobsListDataUncached, ['jobs-list'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
 
 // ── Category detail page — one category + its subcategories with counts ─────
 async function fetchCategoryDetailDataUncached(categorySlug: string): Promise<{

@@ -5,6 +5,7 @@ import SmoothScroll from '../components/layout/SmoothScroll';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import GeniChatWidget from '../components/shared/GeniChatWidget';
+import NavProgress from '../components/layout/NavProgress';
 import PageViewTracker from '../components/shared/PageViewTracker';
 import GoogleAnalytics from '../components/shared/GoogleAnalytics';
 import { SOCIAL_LINKS } from '../lib/siteConfig';
@@ -95,6 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthSessionProvider>
           <ThemeProvider>
             <SmoothScroll />
+            <NavProgress />
             <PageViewTracker />
             <GoogleAnalytics />
             <Navbar />
