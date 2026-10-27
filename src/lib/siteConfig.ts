@@ -16,4 +16,5 @@ export const PORTAL_LINKS_ENABLED = process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED
 // testgenius.pk. Add more links here as other channels are created.
 export const SOCIAL_LINKS = {
   facebook: 'https://www.facebook.com/share/1DzBM2UJ1R/',
+  instagram: 'https://www.instagram.com/testgenius.pk',
 };

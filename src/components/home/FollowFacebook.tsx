@@ -13,18 +13,28 @@ export default function FollowFacebook() {
             </svg>
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-[#1e3a5f] dark:text-white leading-snug">Follow our Facebook page for more updates</h3>
+            <h3 className="font-bold text-[#1e3a5f] dark:text-white leading-snug">Follow us on Facebook & Instagram for more updates</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400">Daily MCQs, new job alerts and exam tips — straight to your feed.</p>
           </div>
         </div>
-        <a
-          href={SOCIAL_LINKS.facebook}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-shrink-0 px-6 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#1468d8] text-white text-sm font-semibold transition shadow-md shadow-blue-900/20 active:scale-[0.98]"
-        >
-          Follow on Facebook
-        </a>
+        <div className="flex flex-shrink-0 gap-2.5">
+          <a
+            href={SOCIAL_LINKS.facebook}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#1468d8] text-white text-sm font-semibold transition shadow-md shadow-blue-900/20 active:scale-[0.98]"
+          >
+            Facebook
+          </a>
+          <a
+            href={SOCIAL_LINKS.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af] hover:opacity-90 text-white text-sm font-semibold transition shadow-md shadow-pink-900/20 active:scale-[0.98]"
+          >
+            Instagram
+          </a>
+        </div>
       </div>
     </section>
   );
