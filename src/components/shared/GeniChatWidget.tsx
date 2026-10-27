@@ -10,7 +10,7 @@ interface ChatMessage {
 
 const GREETING: ChatMessage = {
   role: 'assistant',
-  content: "Hi! I'm Geni AI 👋 Ask me anything about practicing MCQs, quiz modes, certificates, or job listings on TestGenius.",
+  content: "Hi! I'm Geni AI 👋 Ask me about practicing MCQs, exam-prep articles, or job listings on TestGenius.",
 };
 
 // Conversation history lives only in this component's state for v1 — no
@@ -150,7 +150,7 @@ export default function GeniChatWidget() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={loading}
-              placeholder="Ask about quizzes, jobs, blog..."
+              placeholder="Ask about MCQs, jobs, articles..."
               maxLength={2000}
               className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-white/10
                 bg-gray-50 dark:bg-[#111d35] text-gray-900 dark:text-white text-sm

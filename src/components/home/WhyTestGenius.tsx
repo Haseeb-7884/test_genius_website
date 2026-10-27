@@ -1,4 +1,5 @@
-import { Zap, Award, BookOpen, Smartphone, Bot, Lock } from 'lucide-react';
+import { Zap, Award, BookOpen, Smartphone, Bot, Lock, Briefcase } from 'lucide-react';
+import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 import { playfair } from '../../lib/fonts';
 import Reveal from './Reveal';
 
@@ -8,12 +9,14 @@ export default function WhyTestGenius({ totalMCQs }: { totalMCQs: number }) {
   // as the question bank grows (same reasoning as every other real-number
   // section on this page).
   const features = [
-    { icon: Zap, iconCls: 'text-amber-500 bg-amber-50 dark:bg-amber-500/10', title: 'Instant Results', desc: 'See your score the moment you submit. No waiting, no refresh.' },
-    { icon: Award, iconCls: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10', title: 'Auto-Certificates', desc: 'Pass a Quiz and get a verifiable certificate — download or share instantly.' },
-    { icon: BookOpen, iconCls: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10', title: `${totalMCQs.toLocaleString()}+ Questions`, desc: 'Every question manually verified by subject-matter experts.' },
+    { icon: Zap, iconCls: 'text-amber-500 bg-amber-50 dark:bg-amber-500/10', title: 'Instant Results', desc: 'See the correct answer the moment you pick an option. No waiting, no refresh.' },
+    PORTAL_LINKS_ENABLED
+      ? { icon: Award, iconCls: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10', title: 'Auto-Certificates', desc: 'Pass a Quiz and get a verifiable certificate — download or share instantly.' }
+      : { icon: Briefcase, iconCls: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10', title: 'Jobs & Exam Guides', desc: 'Latest job openings and preparation articles for Pakistani exams, in one place.' },
+    { icon: BookOpen, iconCls: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10', title: `${totalMCQs.toLocaleString()}+ Questions`, desc: 'Subject-wise MCQs with easy, medium and hard levels and instant answers.' },
     { icon: Smartphone, iconCls: 'text-gray-500 bg-gray-100 dark:bg-gray-500/10', title: 'Mobile-First', desc: 'Built for slower connections. Loads fast and stays usable on any device.' },
     { icon: Bot, iconCls: 'text-[#7c3aed] bg-purple-50 dark:bg-purple-500/10', title: 'AI Study Assistant', desc: 'Geni answers your doubts in plain Urdu or English, 24/7.' },
-    { icon: Lock, iconCls: 'text-[#1e3a5f] bg-gray-100 dark:bg-white/5 dark:text-gray-300', title: '100% Free', desc: 'No subscription, no paywalls. Every feature is free to join and use.' },
+    { icon: Lock, iconCls: 'text-[#1e3a5f] bg-gray-100 dark:bg-white/5 dark:text-gray-300', title: '100% Free', desc: 'No subscription, no paywalls, no signup. Everything is free to use.' },
   ];
 
   return (

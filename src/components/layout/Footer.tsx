@@ -44,7 +44,7 @@ const Footer: React.FC = () => {
               <span className="text-xl font-bold">TestGenius</span>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed max-w-xs">
-              A dynamic MCQ portal for students and professionals. Practice quizzes, read expert articles, and find your next career opportunity — all in one place.
+              A free exam-preparation website for Pakistan. Practice MCQs, read preparation guides, and find the latest job openings — all in one place.
             </p>
             <div className="flex items-center gap-3 mt-4">
               <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="TestGenius on Facebook"

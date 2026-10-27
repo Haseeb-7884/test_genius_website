@@ -13,6 +13,7 @@
 // FIRST match wins, so narrow/specific patterns are listed before broad
 // catch-alls (e.g. "how do I apply for a job" is caught by HOW_JOBS_WORK
 // before the generic job-search intent ever sees it).
+import { PORTAL_LINKS_ENABLED } from './siteConfig';
 import {
   normalize, pick, extractSearchTerm, extractPageSearchTerm, hasQuantityPhrase,
   SITE_OVERVIEW, HOW_QUIZZES_WORK, HOW_CERTIFICATES_WORK, HOW_JOBS_WORK, HOW_BLOG_COMMENTS_WORK,
@@ -57,6 +58,7 @@ async function handlePlatformStats(norm: string): Promise<string> {
 
   if (askedCount === 1) {
     if (wantsQuestions) return `We currently have ${stats.totalMcqQuestions.toLocaleString()} MCQs across all categories.`;
+    if (!PORTAL_LINKS_ENABLED && (wantsStudents || wantsCertificates || wantsPassRate)) return `TestGenius is a free practice, articles and jobs website — there are no student accounts, certificates or pass rates to report right now.`;
     if (wantsStudents) return `${stats.registeredStudents.toLocaleString()} students are registered on TestGenius right now.`;
     if (wantsCertificates) return `${stats.certificatesIssued.toLocaleString()} certificates have been issued so far.`;
     if (wantsPassRate) return `The average pass rate across all quiz attempts is ${stats.averagePassRatePercent}%.`;
@@ -66,6 +68,9 @@ async function handlePlatformStats(norm: string): Promise<string> {
   // Ambiguous, generic ("give me your stats"), or asked about more than one
   // thing at once — show the full picture rather than guess which one part
   // they meant.
+  if (!PORTAL_LINKS_ENABLED) {
+    return `Right now TestGenius has ${stats.totalMcqQuestions.toLocaleString()} free MCQs to practice, ${stats.totalJobs} job listing${stats.totalJobs === 1 ? '' : 's'} and ${stats.totalBlogs} blog article${stats.totalBlogs === 1 ? '' : 's'} live.`;
+  }
   return `Right now TestGenius has ${stats.totalMcqQuestions.toLocaleString()} MCQs, ${stats.registeredStudents.toLocaleString()} registered students, ${stats.certificatesIssued.toLocaleString()} certificates issued, and an average pass rate of ${stats.averagePassRatePercent}%. We also have ${stats.totalJobs} job listing${stats.totalJobs === 1 ? '' : 's'} and ${stats.totalBlogs} blog article${stats.totalBlogs === 1 ? '' : 's'} live.`;
 }
 

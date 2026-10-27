@@ -4,7 +4,6 @@ import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 import { playfair } from '../../lib/fonts';
 
 interface HeroProps {
-  usersCount: number;
   totalMCQs: number;
 }
 
@@ -15,7 +14,7 @@ interface HeroProps {
 // banner that already exists as its own section right below the hero
 // (<Stats /> in page.tsx) — the hero itself doesn't repeat those numbers,
 // so no stat cards are duplicated here.
-export default function Hero({ usersCount, totalMCQs }: HeroProps) {
+export default function Hero({ totalMCQs }: HeroProps) {
   return (
     <section className="relative pt-20 pb-16 px-4 bg-white dark:bg-[#0f172a] overflow-hidden">
       <div className="max-w-6xl mx-auto relative">
@@ -29,7 +28,7 @@ export default function Hero({ usersCount, totalMCQs }: HeroProps) {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              {usersCount.toLocaleString()}+ students already learning
+              {totalMCQs.toLocaleString()}+ free MCQs to practice
             </span>
 
             <h1
@@ -45,7 +44,7 @@ export default function Hero({ usersCount, totalMCQs }: HeroProps) {
 
             <p className="text-lg text-gray-600 dark:text-gray-300 mb-6 leading-relaxed max-w-xl animate-fade-up" style={{ animationDelay: '200ms' }}>
               Practice {totalMCQs.toLocaleString()}+ verified MCQs for NTS, CSS, and university admissions across
-              Pakistan. {PORTAL_LINKS_ENABLED ? 'Take a quiz, score above 60%, and download a verifiable certificate — all free.' : 'Pick a subject and start practicing instantly — no signup, completely free.'}
+              Pakistan. {PORTAL_LINKS_ENABLED ? 'Take a quiz, score above 60%, and download a verifiable certificate — all free.' : 'Pick a subject and start practicing instantly — no signup, completely free. Plus exam-prep articles and the latest job openings.'}
             </p>
 
             <ul className="mb-8 space-y-2.5 animate-fade-up" style={{ animationDelay: '250ms' }}>
@@ -92,7 +91,7 @@ export default function Hero({ usersCount, totalMCQs }: HeroProps) {
               <div className="absolute inset-0 bg-white/60 dark:bg-[#161f33] rounded-2xl border border-gray-100 dark:border-white/10 rotate-3 translate-x-3 translate-y-3" />
 
               <div className="absolute -top-3 right-6 bg-amber-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg shadow-amber-900/20 flex items-center gap-1 z-10">
-                <Award className="w-3.5 h-3.5" /> Certificate Earned!
+                {PORTAL_LINKS_ENABLED ? <><Award className="w-3.5 h-3.5" /> Certificate Earned!</> : <><CheckCircle2 className="w-3.5 h-3.5" /> Instant answers</>}
               </div>
 
               <div className="relative bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl p-6 border border-gray-100 dark:border-gray-700">
@@ -102,7 +101,7 @@ export default function Hero({ usersCount, totalMCQs }: HeroProps) {
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold text-[#1e3a5f] dark:text-white text-sm">NTS General Knowledge</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">Quiz mode • Certificate on pass</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{PORTAL_LINKS_ENABLED ? 'Quiz mode • Certificate on pass' : 'Free practice • No signup'}</p>
                   </div>
                 </div>
                 <div className="space-y-2 mb-4">

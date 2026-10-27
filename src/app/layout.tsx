@@ -59,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         // for Google's Organization/Logo rich results. apple-icon.png is
         // a real file (180x180, well above Google's 112x112 minimum).
         logo: 'https://testgenius.pk/apple-icon.png',
-        description: 'Free MCQ practice platform for NTS, CSS, PPSC, FPSC and university admission tests in Pakistan.',
+        description: 'Free MCQ practice website for NTS, CSS, PPSC, FPSC and university admission tests in Pakistan, with exam-prep articles and the latest job openings.',
         sameAs: Object.values(SOCIAL_LINKS),
         areaServed: { '@type': 'Country', name: 'Pakistan' },
         contactPoint: {
