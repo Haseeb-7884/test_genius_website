@@ -3,6 +3,7 @@
 import { useState, useEffect, useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Search, ArrowUpDown, Loader2 } from 'lucide-react';
+import { trackContentEvent, normalizeKeyword } from '../../lib/trackContent';
 
 interface SortOption {
   value: string;
@@ -12,6 +13,8 @@ interface SortOption {
 interface Props {
   sortOptions: SortOption[];
   searchPlaceholder: string;
+  // When set, what visitors type is logged (anonymously) for the admin trends page.
+  trackSearch?: 'jobs' | 'blogs';
 }
 
 // Shared search + sort toolbar for Blog and Jobs list pages. Updates the
@@ -19,7 +22,7 @@ interface Props {
 // the actual data fetching still happens server-side in each page's Server
 // Component, re-triggered automatically when the URL changes. This keeps
 // every filtered state a real, shareable, bookmarkable URL.
-export default function SearchSortBar({ sortOptions, searchPlaceholder }: Props) {
+export default function SearchSortBar({ sortOptions, searchPlaceholder, trackSearch }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -33,6 +36,13 @@ export default function SearchSortBar({ sortOptions, searchPlaceholder }: Props)
       if (searchValue.trim()) params.set('search', searchValue.trim());
       else params.delete('search');
       params.delete('page'); // reset to page 1 on a new search
+      // Log the search once the visitor has paused typing (never partial words:
+      // the 400 ms debounce already waits) — skip empty / 1-letter input and
+      // unchanged text (e.g. when only the sort changed).
+      const kw = normalizeKeyword(searchValue);
+      if (trackSearch && kw.length >= 2 && kw !== (searchParams.get('search') || '').toLowerCase().trim()) {
+        trackContentEvent({ type: trackSearch === 'jobs' ? 'search_jobs' : 'search_blogs', keyword: kw });
+      }
       startTransition(() => router.push(`${pathname}?${params.toString()}`));
     }, 400);
     return () => clearTimeout(timer);

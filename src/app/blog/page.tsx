@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { FileText, Calendar, Newspaper, MessageCircle } from 'lucide-react';
-import { fetchBlogsListData, BlogSort } from '../../lib/data';
+import { fetchBlogsListData, fetchContentCategoriesPublic, BlogSort } from '../../lib/data';
 import SearchSortBar from '../../components/shared/SearchSortBar';
+import CategoryChips from '../../components/shared/CategoryChips';
 
 export const metadata: Metadata = {
   title: 'Blog — Expert Articles & Guides',
@@ -24,7 +25,7 @@ const sortOptions = [
 ];
 
 interface Props {
-  searchParams: Promise<{ page?: string; search?: string; sort?: string }>;
+  searchParams: Promise<{ page?: string; search?: string; sort?: string; category?: string }>;
 }
 
 export default async function BlogListPage({ searchParams }: Props) {
@@ -32,7 +33,11 @@ export default async function BlogListPage({ searchParams }: Props) {
   const page = Math.max(0, parseInt(params.page || '0', 10) || 0);
   const search = params.search || '';
   const sort = (params.sort as BlogSort) || 'newest';
-  const { blogs, total } = await fetchBlogsListData(page, search, sort);
+  const category = params.category || '';
+  const [{ blogs, total }, categories] = await Promise.all([
+    fetchBlogsListData(page, search, sort, category),
+    fetchContentCategoriesPublic('articles'),
+  ]);
   const totalPages = Math.ceil(total / 8);
 
   // Helps Google understand this page is a list of articles — can surface
@@ -68,7 +73,8 @@ export default async function BlogListPage({ searchParams }: Props) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-        <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search articles by title or topic…" />
+        <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search articles by title or topic…" trackSearch="blogs" />
+        <CategoryChips basePath="/blog" categories={categories} active={category} search={search} sort={params.sort} />
 
         {blogs.length === 0 ? (
           <div className="text-center py-16">
@@ -124,7 +130,7 @@ export default async function BlogListPage({ searchParams }: Props) {
                 {Array.from({ length: totalPages }, (_, i) => (
                   <Link
                     key={i}
-                    href={`/blog?page=${i}${search ? `&search=${encodeURIComponent(search)}` : ''}${sort !== 'newest' ? `&sort=${sort}` : ''}`}
+                    href={`/blog?page=${i}${search ? `&search=${encodeURIComponent(search)}` : ''}${category ? `&category=${encodeURIComponent(category)}` : ''}${sort !== 'newest' ? `&sort=${sort}` : ''}`}
                     className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition ${
                       i === page ? 'bg-[#7c3aed] text-white shadow-lg shadow-purple-900/20' : 'border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
                     }`}

@@ -6,6 +6,7 @@ import { Calendar, Clock, ArrowLeft, Brain, Briefcase, FileText, MapPin } from '
 import { fetchBlogBySlugData } from '../../../lib/data';
 import ShareButtons from '../../../components/shared/ShareButtons';
 import CommentsSection from '../../../components/shared/CommentsSection';
+import ContentTracker from '../../../components/shared/ContentTracker';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const { blog, relatedBlogs, relatedJobs, subcategoryName } = await fetchBlogBySlugData(slug);
+  const { blog, relatedBlogs, relatedJobs, subcategoryName, category } = await fetchBlogBySlugData(slug);
 
   if (!blog) notFound();
 
@@ -63,6 +64,7 @@ export default async function BlogPostPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ContentTracker kind="blog" id={blog.id} categoryId={blog.content_category_id} />
 
       <div className="max-w-6xl mx-auto px-4 py-10">
         <Link href="/blog" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
@@ -79,6 +81,7 @@ export default async function BlogPostPage({ params }: Props) {
             )}
 
             <div className="flex items-center gap-2 flex-wrap mb-3">
+              {category && <Link href={`/blog?category=${category.slug}`} className="text-[11px] px-2.5 py-1 rounded-full bg-[#1e3a5f] text-white font-semibold hover:bg-[#7c3aed] transition">{category.name}</Link>}
               {(blog.tags || []).map((tag) => (
                 <span key={tag} className="text-[11px] px-2.5 py-1 rounded-full bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] font-semibold">{tag}</span>
               ))}

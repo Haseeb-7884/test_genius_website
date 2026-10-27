@@ -6,6 +6,7 @@ import { ArrowLeft, Building2, MapPin, DollarSign, Calendar, ExternalLink, Mail,
 import { fetchJobBySlugData } from '../../../lib/data';
 import { JobType } from '../../../types';
 import CommentsSection from '../../../components/shared/CommentsSection';
+import ContentTracker from '../../../components/shared/ContentTracker';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
@@ -43,13 +44,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: pageTitle(seoTitle),
     description,
     alternates: { canonical: `/jobs/${slug}` },
-    openGraph: { title: seoTitle, description, url: `/jobs/${slug}`, type: 'website' },
+    openGraph: { title: seoTitle, description, url: `/jobs/${slug}`, type: 'website', images: job.banner_image_url ? [job.banner_image_url] : undefined },
   };
 }
 
 export default async function JobDetailPage({ params }: Props) {
   const { slug } = await params;
-  const { job, relatedJobs, relatedBlogs, subcategoryName } = await fetchJobBySlugData(slug);
+  const { job, relatedJobs, relatedBlogs, subcategoryName, category } = await fetchJobBySlugData(slug);
 
   if (!job) notFound();
 
@@ -69,6 +70,7 @@ export default async function JobDetailPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ContentTracker kind="job" id={job.id} categoryId={job.content_category_id} />
 
       <div className="max-w-6xl mx-auto px-4 py-10">
         <Link href="/jobs" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
@@ -77,6 +79,11 @@ export default async function JobDetailPage({ params }: Props) {
 
         <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] gap-10">
           <article className="min-w-0">
+            {job.banner_image_url && (
+              <div className="relative w-full aspect-[1200/630] rounded-2xl overflow-hidden mb-6 bg-gray-100 dark:bg-black/20">
+                <Image src={job.banner_image_url} alt={`${job.title} — ${job.company}`} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 70vw" priority />
+              </div>
+            )}
             <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 sm:p-8 mb-6">
               <div className="flex items-start gap-4 mb-5">
                 {job.company_logo_url ? (
@@ -101,6 +108,7 @@ export default async function JobDetailPage({ params }: Props) {
 
               <div className="flex items-center gap-3 flex-wrap mb-6">
                 <span className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize ${jobTypeBadge[job.job_type]}`}>{job.job_type.replace('-', ' ')}</span>
+                {category && <Link href={`/jobs?category=${category.slug}`} className="text-xs px-2.5 py-1 rounded-full font-semibold bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] hover:underline">{category.name}</Link>}
                 {job.location && <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>}
                 {job.salary_range && <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><DollarSign className="w-3.5 h-3.5" /> {job.salary_range}</span>}
                 <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
@@ -120,22 +128,22 @@ export default async function JobDetailPage({ params }: Props) {
 
               <div className="flex items-center gap-3 flex-wrap pt-6 mt-6 border-t border-gray-100 dark:border-gray-700">
                 {job.apply_url && (
-                  <a href={job.apply_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition">
+                  <a data-apply="url" href={job.apply_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition">
                     Apply Now <ExternalLink className="w-4 h-4" />
                   </a>
                 )}
                 {job.apply_email && (
-                  <a href={`mailto:${job.apply_email}?subject=Application for ${encodeURIComponent(job.title)}`} className="flex items-center gap-2 px-5 py-3 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-xl font-medium hover:bg-[#1e3a5f] hover:text-white transition">
+                  <a data-apply="email" href={`mailto:${job.apply_email}?subject=Application for ${encodeURIComponent(job.title)}`} className="flex items-center gap-2 px-5 py-3 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-xl font-medium hover:bg-[#1e3a5f] hover:text-white transition">
                     <Mail className="w-4 h-4" /> Email
                   </a>
                 )}
                 {job.apply_phone && (
-                  <a href={`tel:${job.apply_phone}`} className="flex items-center gap-2 px-5 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-white/5 transition">
+                  <a data-apply="phone" href={`tel:${job.apply_phone}`} className="flex items-center gap-2 px-5 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-white/5 transition">
                     <Phone className="w-4 h-4" /> {job.apply_phone}
                   </a>
                 )}
                 {job.apply_whatsapp && (
-                  <a href={`https://wa.me/${job.apply_whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 bg-emerald-500 text-white rounded-xl font-medium hover:bg-emerald-600 transition">
+                  <a data-apply="whatsapp" href={`https://wa.me/${job.apply_whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 bg-emerald-500 text-white rounded-xl font-medium hover:bg-emerald-600 transition">
                     <MessageCircle className="w-4 h-4" /> WhatsApp
                   </a>
                 )}

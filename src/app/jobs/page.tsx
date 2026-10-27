@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar, MessageCircle } from 'lucide-react';
-import { fetchJobsListData, JobSort } from '../../lib/data';
+import { fetchJobsListData, fetchContentCategoriesPublic, JobSort } from '../../lib/data';
 import { JobType } from '../../types';
 import SearchSortBar from '../../components/shared/SearchSortBar';
+import CategoryChips from '../../components/shared/CategoryChips';
 
 export const metadata: Metadata = {
   title: 'Jobs — Career Opportunities',
@@ -33,7 +34,7 @@ const sortOptions = [
 ];
 
 interface Props {
-  searchParams: Promise<{ page?: string; search?: string; sort?: string }>;
+  searchParams: Promise<{ page?: string; search?: string; sort?: string; category?: string }>;
 }
 
 export default async function JobsListPage({ searchParams }: Props) {
@@ -41,7 +42,11 @@ export default async function JobsListPage({ searchParams }: Props) {
   const page = Math.max(0, parseInt(params.page || '0', 10) || 0);
   const search = params.search || '';
   const sort = (params.sort as JobSort) || 'newest';
-  const { jobs, total } = await fetchJobsListData(page, search, sort);
+  const category = params.category || '';
+  const [{ jobs, total }, categories] = await Promise.all([
+    fetchJobsListData(page, search, sort, category),
+    fetchContentCategoriesPublic('jobs'),
+  ]);
   const totalPages = Math.ceil(total / 8);
 
   // JobPosting-per-item list schema — helps these surface correctly for
@@ -77,7 +82,8 @@ export default async function JobsListPage({ searchParams }: Props) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-        <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search jobs by title or company…" />
+        <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search jobs by title or company…" trackSearch="jobs" />
+        <CategoryChips basePath="/jobs" categories={categories} active={category} search={search} sort={params.sort} />
 
         {jobs.length === 0 ? (
           <div className="text-center py-16">
@@ -143,7 +149,7 @@ export default async function JobsListPage({ searchParams }: Props) {
                 {Array.from({ length: totalPages }, (_, i) => (
                   <Link
                     key={i}
-                    href={`/jobs?page=${i}${search ? `&search=${encodeURIComponent(search)}` : ''}${sort !== 'newest' ? `&sort=${sort}` : ''}`}
+                    href={`/jobs?page=${i}${search ? `&search=${encodeURIComponent(search)}` : ''}${category ? `&category=${encodeURIComponent(category)}` : ''}${sort !== 'newest' ? `&sort=${sort}` : ''}`}
                     className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition ${
                       i === page ? 'bg-[#7c3aed] text-white shadow-lg shadow-purple-900/20' : 'border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
                     }`}

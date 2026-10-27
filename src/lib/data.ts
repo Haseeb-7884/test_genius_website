@@ -343,6 +343,33 @@ async function fetchAllCategoriesDataUncached(): Promise<{ categoryTree: Categor
   return { categoryTree, poolStats };
 }
 
+// ── Job / article categories (independent of the MCQ categories) ─────────────
+export interface ContentCategoryLite { id: string; name: string; slug: string }
+
+// Active categories that apply to jobs or articles (shown as filter chips).
+// Returns [] if the table is not there yet, so pages keep working before the
+// database migration is run.
+export async function fetchContentCategoriesPublic(scope: 'jobs' | 'articles'): Promise<ContentCategoryLite[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('content_categories')
+    .select('id, name, slug')
+    .eq('is_active', true)
+    .in('applies_to', [scope, 'both'])
+    .order('sort_order')
+    .order('name');
+  if (error) return [];
+  return (data || []) as ContentCategoryLite[];
+}
+
+async function categoryIdFromSlug(slug: string): Promise<string | null | undefined> {
+  // undefined = no filter requested; null = a filter was requested but no such category
+  if (!slug) return undefined;
+  const supabase = await createClient();
+  const { data } = await supabase.from('content_categories').select('id').eq('slug', slug).eq('is_active', true).maybeSingle();
+  return data?.id ?? null;
+}
+
 // ── Blog list page ────────────────────────────────────────────────────────────
 const BLOG_PAGE_SIZE = 8;
 
@@ -351,9 +378,12 @@ export type BlogSort = 'newest' | 'oldest' | 'title';
 export async function fetchBlogsListData(
   page = 0,
   search = '',
-  sort: BlogSort = 'newest'
+  sort: BlogSort = 'newest',
+  categorySlug = ''
 ): Promise<{ blogs: BlogListItem[]; total: number }> {
   const supabase = await createClient();
+  const categoryId = await categoryIdFromSlug(categorySlug);
+  if (categoryId === null) return { blogs: [], total: 0 };
   const from = page * BLOG_PAGE_SIZE;
   const to = from + BLOG_PAGE_SIZE - 1;
 
@@ -361,6 +391,7 @@ export async function fetchBlogsListData(
     .from('blogs')
     .select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at', { count: 'exact' })
     .eq('is_published', true);
+  if (categoryId) query = query.eq('content_category_id', categoryId);
 
   const safeSearch = sanitizeSearchTerm(search);
   if (safeSearch) {
@@ -390,9 +421,12 @@ export type JobSort = 'newest' | 'featured' | 'company';
 export async function fetchJobsListData(
   page = 0,
   search = '',
-  sort: JobSort = 'newest'
+  sort: JobSort = 'newest',
+  categorySlug = ''
 ): Promise<{ jobs: JobListItem[]; total: number }> {
   const supabase = await createClient();
+  const categoryId = await categoryIdFromSlug(categorySlug);
+  if (categoryId === null) return { jobs: [], total: 0 };
   const from = page * JOB_PAGE_SIZE;
   const to = from + JOB_PAGE_SIZE - 1;
 
@@ -400,6 +434,7 @@ export async function fetchJobsListData(
     .from('jobs')
     .select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at', { count: 'exact' })
     .eq('is_published', true);
+  if (categoryId) query = query.eq('content_category_id', categoryId);
 
   const safeSearch = sanitizeSearchTerm(search);
   if (safeSearch) {
@@ -462,6 +497,7 @@ export interface BlogPost extends BlogListItem {
   meta_description: string | null;
   category_id: string | null;
   subcategory_id: string | null;
+  content_category_id?: string | null;
   author_name: string | null;
   updated_at: string;
 }
@@ -492,22 +528,25 @@ export async function fetchBlogBySlugData(slug: string) {
     .maybeSingle();
 
   if (error) console.error('[fetchBlogBySlugData] query failed:', error);
-  if (!blog) return { blog: null, relatedBlogs: [], relatedJobs: [], subcategoryName: null };
+  if (!blog) return { blog: null, relatedBlogs: [], relatedJobs: [], subcategoryName: null, category: null as ContentCategoryLite | null };
 
-  const [relatedBlogsResult, relatedJobsResult, subcategoryResult, latestBlogsResult, latestJobsResult] = await Promise.all([
-    blog.subcategory_id
+  const [relatedBlogsResult, relatedJobsResult, subcategoryResult, latestBlogsResult, latestJobsResult, categoryResult] = await Promise.all([
+    blog.content_category_id
       ? supabase.from('blogs').select(BLOG_COLS)
-          .eq('subcategory_id', blog.subcategory_id).eq('is_published', true).neq('id', blog.id).limit(SIDEBAR_COUNT)
+          .eq('content_category_id', blog.content_category_id).eq('is_published', true).neq('id', blog.id).limit(SIDEBAR_COUNT)
       : Promise.resolve({ data: [] }),
-    blog.subcategory_id
+    blog.content_category_id
       ? supabase.from('jobs').select(JOB_COLS)
-          .eq('subcategory_id', blog.subcategory_id).eq('is_published', true).limit(SIDEBAR_COUNT)
+          .eq('content_category_id', blog.content_category_id).eq('is_published', true).limit(SIDEBAR_COUNT)
       : Promise.resolve({ data: [] }),
     blog.subcategory_id
       ? supabase.from('categories').select('name').eq('id', blog.subcategory_id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from('blogs').select(BLOG_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
     supabase.from('jobs').select(JOB_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
+    blog.content_category_id
+      ? supabase.from('content_categories').select('id, name, slug').eq('id', blog.content_category_id).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
 
   return {
@@ -515,6 +554,7 @@ export async function fetchBlogBySlugData(slug: string) {
     relatedBlogs: topUp((relatedBlogsResult.data || []) as BlogListItem[], (latestBlogsResult.data || []) as BlogListItem[], blog.id),
     relatedJobs: topUp((relatedJobsResult.data || []) as JobListItem[], (latestJobsResult.data || []) as JobListItem[], ''),
     subcategoryName: subcategoryResult.data?.name || null,
+    category: (categoryResult.data || null) as ContentCategoryLite | null,
   };
 }
 
@@ -530,6 +570,8 @@ export interface JobPost extends JobListItem {
   subcategory_id: string | null;
   meta_title?: string | null;
   meta_description?: string | null;
+  content_category_id?: string | null;
+  banner_image_url?: string | null;
   updated_at: string;
 }
 
@@ -544,22 +586,25 @@ export async function fetchJobBySlugData(slug: string) {
     .maybeSingle();
 
   if (error) console.error('[fetchJobBySlugData] query failed:', error);
-  if (!job) return { job: null, relatedJobs: [], relatedBlogs: [], subcategoryName: null };
+  if (!job) return { job: null, relatedJobs: [], relatedBlogs: [], subcategoryName: null, category: null as ContentCategoryLite | null };
 
-  const [relatedJobsResult, relatedBlogsResult, subcategoryResult, latestJobsResult, latestBlogsResult] = await Promise.all([
-    job.subcategory_id
+  const [relatedJobsResult, relatedBlogsResult, subcategoryResult, latestJobsResult, latestBlogsResult, categoryResult] = await Promise.all([
+    job.content_category_id
       ? supabase.from('jobs').select(JOB_COLS)
-          .eq('subcategory_id', job.subcategory_id).eq('is_published', true).neq('id', job.id).limit(SIDEBAR_COUNT)
+          .eq('content_category_id', job.content_category_id).eq('is_published', true).neq('id', job.id).limit(SIDEBAR_COUNT)
       : Promise.resolve({ data: [] }),
-    job.subcategory_id
+    job.content_category_id
       ? supabase.from('blogs').select(BLOG_COLS)
-          .eq('subcategory_id', job.subcategory_id).eq('is_published', true).limit(SIDEBAR_COUNT)
+          .eq('content_category_id', job.content_category_id).eq('is_published', true).limit(SIDEBAR_COUNT)
       : Promise.resolve({ data: [] }),
     job.subcategory_id
       ? supabase.from('categories').select('name').eq('id', job.subcategory_id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from('jobs').select(JOB_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
     supabase.from('blogs').select(BLOG_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
+    job.content_category_id
+      ? supabase.from('content_categories').select('id, name, slug').eq('id', job.content_category_id).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
 
   return {
@@ -567,6 +612,7 @@ export async function fetchJobBySlugData(slug: string) {
     relatedJobs: topUp((relatedJobsResult.data || []) as JobListItem[], (latestJobsResult.data || []) as JobListItem[], job.id),
     relatedBlogs: topUp((relatedBlogsResult.data || []) as BlogListItem[], (latestBlogsResult.data || []) as BlogListItem[], ''),
     subcategoryName: subcategoryResult.data?.name || null,
+    category: (categoryResult.data || null) as ContentCategoryLite | null,
   };
 }
 
