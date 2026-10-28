@@ -92,7 +92,7 @@ export default async function BlogPostPage({ params }: Props) {
             <h1 className="text-3xl sm:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-4 leading-tight break-words">{blog.title}</h1>
 
             <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400 mb-8 pb-6 border-b border-gray-100 dark:border-gray-700">
-              <span>{blog.author_name || 'TestGenius'}</span>
+              <span>TestGenius Team</span>
               <span>·</span>
               <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
               <span>·</span>
