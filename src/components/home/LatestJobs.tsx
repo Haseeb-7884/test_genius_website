@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import SmartImage from '../shared/SmartImage';
 import { Briefcase, Building2, Star, MapPin, DollarSign, ArrowRight } from 'lucide-react';
 import { JobListItem, JobType } from '../../types';
 import { playfair } from '../../lib/fonts';
@@ -57,7 +57,7 @@ export default function LatestJobs({ jobs }: { jobs: JobListItem[] }) {
                       <div className="flex items-start justify-between mb-4">
                         {job.company_logo_url ? (
                           <div className="relative w-12 h-12 bg-gray-50 dark:bg-black/20 rounded-xl p-1.5">
-                            <Image src={job.company_logo_url} alt={job.company} fill className="object-contain p-1.5" sizes="48px" />
+                            <SmartImage src={job.company_logo_url} alt={job.company} fill className="object-contain p-1.5" sizes="48px" />
                           </div>
                         ) : (
                           <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center`}>

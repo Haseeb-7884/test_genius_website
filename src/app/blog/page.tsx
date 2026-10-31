@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
+import SmartImage from '../../components/shared/SmartImage';
 import { FileText, Calendar, Newspaper, MessageCircle } from 'lucide-react';
 import { fetchBlogsListData, fetchContentCategoriesPublic, BlogSort } from '../../lib/data';
 import SearchSortBar from '../../components/shared/SearchSortBar';
@@ -95,7 +95,7 @@ export default async function BlogListPage({ searchParams }: Props) {
                   >
                     {blog.cover_image_url ? (
                       <div className="relative w-full h-36">
-                        <Image src={blog.cover_image_url} alt={blog.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 25vw" />
+                        <SmartImage src={blog.cover_image_url} alt={blog.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 25vw" />
                       </div>
                     ) : (
                       <div className={`h-36 bg-gradient-to-br ${color} flex items-center justify-center`}>

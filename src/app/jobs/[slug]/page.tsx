@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
+import SmartImage from '../../../components/shared/SmartImage';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Building2, MapPin, DollarSign, Calendar, ExternalLink, Mail, Phone, MessageCircle, Brain, FileText, Star } from 'lucide-react';
 import { fetchJobBySlugData } from '../../../lib/data';
@@ -10,7 +10,10 @@ import ContentTracker from '../../../components/shared/ContentTracker';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
+import ShareButtons from '../../../components/shared/ShareButtons';
 import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
+import { optimizeContentHtml } from '../../../lib/images';
+import { shareMetadata } from '../../../lib/shareImage';
 import { jobPostingLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredData';
 
 // Same reasoning as blog/[slug] — no cookies()/searchParams here, so this
@@ -46,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: pageTitle(seoTitle),
     description,
     alternates: { canonical: `/jobs/${slug}` },
-    openGraph: { title: seoTitle, description, url: `/jobs/${slug}`, type: 'website', images: job.banner_image_url ? [job.banner_image_url] : undefined },
+    ...shareMetadata({ title: seoTitle, description, path: `/jobs/${slug}`, image: job.banner_image_url || job.company_logo_url, type: 'website' }),
   };
 }
 
@@ -73,7 +76,7 @@ export default async function JobDetailPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       <ContentTracker kind="job" id={job.id} categoryId={job.content_category_id} />
 
-      <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="max-w-6xl mx-auto px-4 py-6 sm:py-10">
         <Link href="/jobs" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> All Jobs
         </Link>
@@ -81,15 +84,15 @@ export default async function JobDetailPage({ params }: Props) {
         <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] gap-10">
           <article className="min-w-0">
             {job.banner_image_url && (
-              <div className="relative w-full aspect-[1200/630] rounded-2xl overflow-hidden mb-6 bg-gray-100 dark:bg-black/20">
-                <Image src={job.banner_image_url} alt={`${job.title} — ${job.company}`} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 70vw" priority />
+              <div className="w-full rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
+                <SmartImage src={job.banner_image_url} alt={`${job.title} — ${job.company}`} width={1200} height={630} className="w-full h-auto" sizes="(max-width: 1024px) 100vw, 70vw" priority />
               </div>
             )}
-            <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 sm:p-8 mb-6">
-              <div className="flex items-start gap-4 mb-5">
+            <div className="bg-white dark:bg-[#1e293b] rounded-xl sm:rounded-2xl border border-gray-100 dark:border-gray-700 p-4 sm:p-8 mb-6">
+              <div className="flex items-start gap-3 sm:gap-4 mb-4 sm:mb-5">
                 {job.company_logo_url ? (
                   <div className="relative w-16 h-16 bg-gray-50 dark:bg-black/20 rounded-2xl p-2 flex-shrink-0">
-                    <Image src={job.company_logo_url} alt={job.company} fill className="object-contain p-2" sizes="64px" />
+                    <SmartImage src={job.company_logo_url} alt={job.company} fill className="object-contain p-2" sizes="64px" />
                   </div>
                 ) : (
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] flex items-center justify-center flex-shrink-0">
@@ -102,7 +105,7 @@ export default async function JobDetailPage({ params }: Props) {
                       <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> Featured
                     </span>
                   )}
-                  <h1 className="text-2xl sm:text-3xl font-bold text-[#1e3a5f] dark:text-white leading-tight break-words">{job.title}</h1>
+                  <h1 className="text-xl sm:text-3xl font-bold text-[#1e3a5f] dark:text-white leading-tight break-words">{job.title}</h1>
                   <p className="text-gray-500 dark:text-gray-400 mt-1 break-words">{job.company}</p>
                 </div>
               </div>
@@ -115,17 +118,19 @@ export default async function JobDetailPage({ params }: Props) {
                 <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
               </div>
 
+              <div className="mb-5"><ShareButtons url={`https://testgenius.pk/jobs/${slug}`} title={job.title} /></div>
+
               <QuickAnswer text={job.quick_answer} />
 
               <div
-                className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full min-w-0 break-words"
-                dangerouslySetInnerHTML={{ __html: job.description }}
+                className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full [&_img]:h-auto min-w-0 break-words"
+                dangerouslySetInnerHTML={{ __html: optimizeContentHtml(job.description, job.title) }}
               />
 
               {job.requirements && (
                 <>
                   <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mt-6 mb-2">Requirements</h2>
-                  <div className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full min-w-0 break-words" dangerouslySetInnerHTML={{ __html: job.requirements }} />
+                  <div className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full [&_img]:h-auto min-w-0 break-words" dangerouslySetInnerHTML={{ __html: optimizeContentHtml(job.requirements || '', job.title) }} />
                 </>
               )}
 

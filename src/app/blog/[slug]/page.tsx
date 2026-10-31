@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
+import SmartImage from '../../../components/shared/SmartImage';
 import { notFound } from 'next/navigation';
 import { Calendar, Clock, ArrowLeft, Brain, Briefcase, FileText, MapPin } from 'lucide-react';
 import { fetchBlogBySlugData } from '../../../lib/data';
@@ -11,6 +11,8 @@ import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
 import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
+import { optimizeContentHtml } from '../../../lib/images';
+import { shareMetadata } from '../../../lib/shareImage';
 import { articleLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredData';
 
 // No cookies()/searchParams dependency on this page, so this is a clean,
@@ -35,14 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: pageTitle(seoTitle),
     description,
     alternates: { canonical: `/blog/${slug}` },
-    openGraph: {
-      title: seoTitle,
-      description,
-      url: `/blog/${slug}`,
-      type: 'article',
-      images: blog.cover_image_url ? [blog.cover_image_url] : undefined,
-      publishedTime: blog.published_at || blog.created_at,
-    },
+    ...shareMetadata({ title: seoTitle, description, path: `/blog/${slug}`, image: blog.cover_image_url, type: 'article' }),
   };
 }
 
@@ -68,7 +63,7 @@ export default async function BlogPostPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       <ContentTracker kind="blog" id={blog.id} categoryId={blog.content_category_id} />
 
-      <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="max-w-6xl mx-auto px-4 py-6 sm:py-10">
         <Link href="/blog" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> All Articles
         </Link>
@@ -77,21 +72,25 @@ export default async function BlogPostPage({ params }: Props) {
           {/* Main article */}
           <article className="min-w-0">
             {blog.cover_image_url && (
-              <div className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden mb-6">
-                <Image src={blog.cover_image_url} alt={blog.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 70vw" priority />
+              // Whole image is always shown (no cropping), scaling with the screen width.
+              <div className="w-full rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
+                <SmartImage src={blog.cover_image_url} alt={blog.title} width={1200} height={675} className="w-full h-auto" sizes="(max-width: 1024px) 100vw, 70vw" priority />
               </div>
             )}
 
             <div className="flex items-center gap-2 flex-wrap mb-3">
               {category && <Link href={`/blog?category=${category.slug}`} className="text-[11px] px-2.5 py-1 rounded-full bg-[#1e3a5f] text-white font-semibold hover:bg-[#7c3aed] transition">{category.name}</Link>}
-              {(blog.tags || []).map((tag) => (
-                <span key={tag} className="text-[11px] px-2.5 py-1 rounded-full bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] font-semibold">{tag}</span>
+              {(blog.tags || []).map((tag, idx) => (
+                <span key={tag} className={`${idx >= 4 ? 'hidden sm:inline-block ' : ''}text-[10px] sm:text-[11px] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] font-semibold max-w-full truncate`}>{tag}</span>
               ))}
+              {(blog.tags || []).length > 4 && (
+                <span className="sm:hidden text-[10px] px-2 py-0.5 rounded-full bg-gray-100 dark:bg-white/10 text-gray-500 font-semibold">+{(blog.tags || []).length - 4} more</span>
+              )}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-4 leading-tight break-words">{blog.title}</h1>
+            <h1 className="text-2xl sm:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-4 leading-tight break-words">{blog.title}</h1>
 
-            <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400 mb-8 pb-6 border-b border-gray-100 dark:border-gray-700">
+            <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-6 sm:mb-8 pb-4 sm:pb-6 border-b border-gray-100 dark:border-gray-700">
               <span>TestGenius Team</span>
               <span>·</span>
               <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
@@ -107,7 +106,7 @@ export default async function BlogPostPage({ params }: Props) {
 
             {/* Rich-text content authored in the admin editor */}
             <div
-              className="prose prose-lg dark:prose-invert max-w-none
+              className="prose prose-base sm:prose-lg dark:prose-invert max-w-none
                 text-gray-800 dark:text-gray-100
                 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-3 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white
                 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white
@@ -117,9 +116,10 @@ export default async function BlogPostPage({ params }: Props) {
                 [&_blockquote]:border-l-4 [&_blockquote]:border-purple-400 [&_blockquote]:pl-4 [&_blockquote]:italic
                 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6
                 [&_a]:text-[#7c3aed] [&_a]:underline
-                [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full
+                [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full [&_img]:h-auto
+                [&_pre]:overflow-x-auto [&_iframe]:max-w-full [&_video]:max-w-full
                 min-w-0 break-words"
-              dangerouslySetInnerHTML={{ __html: blog.content }}
+              dangerouslySetInnerHTML={{ __html: optimizeContentHtml(blog.content, blog.title) }}
             />
 
             <FaqSection faqs={blog.faqs} />

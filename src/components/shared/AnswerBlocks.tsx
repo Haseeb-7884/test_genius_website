@@ -6,11 +6,11 @@ import type { FaqItem } from '../../lib/structuredData';
 export function QuickAnswer({ text }: { text?: string | null }) {
   if (!text || !text.trim()) return null;
   return (
-    <aside className="mb-6 rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/10 p-4 flex gap-3" aria-label="Quick answer">
+    <aside className="mb-6 min-w-0 overflow-hidden rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/10 p-4 flex gap-3" aria-label="Quick answer">
       <Lightbulb className="w-5 h-5 text-[#7c3aed] flex-shrink-0 mt-0.5" />
-      <div>
+      <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-[#7c3aed] mb-1">Quick answer</p>
-        <p className="text-gray-800 dark:text-gray-100 leading-relaxed">{text.trim()}</p>
+        <p className="text-gray-800 dark:text-gray-100 leading-relaxed text-[15px] sm:text-base break-words [overflow-wrap:anywhere]">{text.trim()}</p>
       </div>
     </aside>
   );
@@ -31,7 +31,7 @@ export function FaqSection({ faqs }: { faqs?: FaqItem[] | null }) {
               <span>{f.question}</span>
               <span className="text-[#7c3aed] transition group-open:rotate-45 flex-shrink-0">+</span>
             </summary>
-            <p className="mt-2 text-gray-700 dark:text-gray-300 leading-relaxed">{f.answer}</p>
+            <p className="mt-2 text-gray-700 dark:text-gray-300 leading-relaxed break-words [overflow-wrap:anywhere]">{f.answer}</p>
           </details>
         ))}
       </div>

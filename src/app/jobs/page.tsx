@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
+import SmartImage from '../../components/shared/SmartImage';
 import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar, MessageCircle } from 'lucide-react';
 import { fetchJobsListData, fetchContentCategoriesPublic, JobSort } from '../../lib/data';
 import { JobType } from '../../types';
@@ -106,7 +106,7 @@ export default async function JobsListPage({ searchParams }: Props) {
                       <div className="flex items-start justify-between mb-3">
                         {job.company_logo_url ? (
                           <div className="relative w-11 h-11 bg-gray-50 dark:bg-black/20 rounded-xl p-1.5">
-                            <Image src={job.company_logo_url} alt={job.company} fill className="object-contain p-1.5" sizes="44px" />
+                            <SmartImage src={job.company_logo_url} alt={job.company} fill className="object-contain p-1.5" sizes="44px" />
                           </div>
                         ) : (
                           <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center`}>

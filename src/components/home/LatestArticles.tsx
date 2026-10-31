@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import SmartImage from '../shared/SmartImage';
 import { FileText, ArrowRight } from 'lucide-react';
 import { BlogListItem } from '../../types';
 import { playfair } from '../../lib/fonts';
@@ -41,7 +41,7 @@ export default function LatestArticles({ blogs }: { blogs: BlogListItem[] }) {
                     style={{ animationDelay: `${i * 80}ms` }}>
                     {blog.cover_image_url ? (
                       <div className="relative w-full h-44">
-                        <Image src={blog.cover_image_url} alt={blog.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, 33vw" />
+                        <SmartImage src={blog.cover_image_url} alt={blog.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, 33vw" />
                       </div>
                     ) : (
                       <div className={`h-44 bg-gradient-to-br ${color} flex items-center justify-center`}>
