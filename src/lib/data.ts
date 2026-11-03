@@ -10,7 +10,7 @@ import { createClient as createAuthClient } from './supabase/server';
 import type { User } from '@supabase/supabase-js';
 import {
   Category, CategoryWithChildren, SubcategoryWithStats, SubcategoryPoolStats, BlogListItem, JobListItem,
-  QuestionListItem, HomePageData,
+  QuestionListItem, HomePageData, PublicMcq, PublicMcqOption,
 } from '../types';
 
 // Confirmed working directly in Supabase: get_subcategory_mcq_stats() returns
@@ -712,6 +712,83 @@ async function fetchSubjectDetailDataUncached(subjectSlug: string): Promise<{
     relatedJobs: (jobsResult.data || []) as JobListItem[],
     latestQuestions,
   };
+}
+
+// ── Crawlable MCQ preview for subject pages (SEO) ────────────────────────────
+// The subject landing page server-renders up to 20 real MCQs *of that
+// subject* — question, options, correct answer and explanation — in plain
+// HTML, so search engines can index the actual question bank instead of only
+// counts and a templated About paragraph (Phase 1.1 of the SEO plan; exact-
+// question searches are how competitors' question pages rank).
+//
+// Data source is the SAME anon-granted RPC the guest-practice flow already
+// uses (get_guest_practice_questions) — it is SECURITY DEFINER, narrowly
+// scoped to one subcategory, and already exposes options + correct answers
+// + explanations to anonymous visitors through /subject/[slug]/practice, so
+// rendering a fixed sample on the landing page exposes nothing new. No new
+// RPC, no RLS change, no service-role key. A fixed sample (not the full
+// bank) is deliberate: the interactive practice/quiz flow stays the product,
+// the landing page carries enough real content to rank.
+// Ask for 30 so dedupe/filter losses still leave a full page of 20.
+const SUBJECT_PREVIEW_LIMIT = 20;
+const SUBJECT_PREVIEW_FETCH = 30;
+
+interface GuestPracticeRow {
+  id: string;
+  question_text: string;
+  explanation?: string | null;
+  difficulty: 'easy' | 'medium' | 'hard' | null;
+  options: unknown;
+}
+
+async function fetchSubjectMcqPreviewUncached(subcategoryId: string): Promise<PublicMcq[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('get_guest_practice_questions', {
+    p_subcategory_id: subcategoryId,
+    p_limit: SUBJECT_PREVIEW_FETCH,
+    p_difficulty: null,
+  });
+  if (error) {
+    console.error('[fetchSubjectMcqPreview] RPC failed:', error);
+    return [];
+  }
+
+  const seen = new Set<string>();
+  const out: PublicMcq[] = [];
+  for (const row of (data || []) as GuestPracticeRow[]) {
+    if (out.length >= SUBJECT_PREVIEW_LIMIT) break;
+    const options = (Array.isArray(row.options) ? row.options : []) as PublicMcqOption[];
+    // Only render questions that can be shown completely and honestly:
+    // at least 2 options and a marked correct answer.
+    if (!row.question_text || options.length < 2) continue;
+    if (!options.some((o) => o && o.is_correct && o.option_text)) continue;
+    const key = normalizeForDedup(row.question_text);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      id: row.id,
+      question_text: cleanQuestionText(row.question_text),
+      explanation: row.explanation?.trim() ? row.explanation.trim() : null,
+      difficulty: row.difficulty ?? null,
+      options: options.map((o) => ({ id: o.id, option_text: o.option_text, is_correct: !!o.is_correct })),
+    });
+  }
+  return out;
+}
+
+// Cached like the other subject data (10 minutes, matching the subject
+// page's own revalidate) — crawlers and most visitors get the cached HTML,
+// and the random RPC sample only re-rolls on revalidation.
+const _subjectMcqPreviewCached = unstable_cache(fetchSubjectMcqPreviewUncached, ['subject-mcq-preview'], { revalidate: 600, tags: ['catalog'] });
+
+export async function fetchSubjectMcqPreview(subcategoryId: string): Promise<PublicMcq[]> {
+  if (!subcategoryId) return [];
+  try {
+    return await _subjectMcqPreviewCached(subcategoryId);
+  } catch (err) {
+    console.error('[fetchSubjectMcqPreview] cached call failed, retrying live:', err);
+    return fetchSubjectMcqPreviewUncached(subcategoryId);
+  }
 }
 
 // ── Server-side auth check ───────────────────────────────────────────────────

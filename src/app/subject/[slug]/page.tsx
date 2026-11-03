@@ -3,10 +3,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Award, Brain, Briefcase, FileText, MapPin, Calendar, Infinity as InfinityIcon } from 'lucide-react';
-import { fetchSubjectDetailData, getServerUser, fetchGuestPracticeLimit } from '../../../lib/data';
+import { fetchSubjectDetailData, getServerUser, fetchGuestPracticeLimit, fetchSubjectMcqPreview } from '../../../lib/data';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import SubjectLatestQuestions from '../../../components/subject/SubjectLatestQuestions';
+import SubjectMcqPreview from '../../../components/subject/SubjectMcqPreview';
+import { FaqSection } from '../../../components/shared/AnswerBlocks';
+import { faqLd, quizLd } from '../../../lib/structuredData';
 
 // Re-generate at most every 10 minutes so new MCQ counts, titles and related
 // content show up without a redeploy (previously cached until the next deploy).
@@ -51,6 +54,35 @@ export default async function SubjectPage({ params }: Props) {
 
   const isLoggedIn = !!user;
 
+  // Crawlable sample of this subject's own MCQs (with answers) for the
+  // server-rendered preview below — see fetchSubjectMcqPreview in lib/data.
+  const mcqPreview = stats.total > 0 ? await fetchSubjectMcqPreview(subject.id) : [];
+
+  // Real FAQs for this subject, built from its live data — the visible
+  // FaqSection and the FAQPage JSON-LD below always say the same thing.
+  const subjectFaqs = stats.total > 0 ? [
+    {
+      question: `How many ${subject.name} MCQs are there on TestGenius?`,
+      answer: `There are ${stats.total.toLocaleString()} ${subject.name} MCQs on TestGenius${countsList(stats.easy, stats.medium, stats.hard) ? ` (${countsList(stats.easy, stats.medium, stats.hard)})` : ''}${parentCategoryName ? `, as part of ${parentCategoryName}` : ''}. You can practise all of them free on this page.`,
+    },
+    {
+      question: `Is ${subject.name} MCQ practice free?`,
+      answer: `Yes. ${subject.name} practice on TestGenius is completely free and guest practice needs no signup. Creating a free account unlocks unlimited questions, timed quizzes and certificates.`,
+    },
+    {
+      question: `Are the correct answers shown for ${subject.name} MCQs?`,
+      answer: `Yes. A sample of ${subject.name} questions with their correct answers is shown on this page, and in the practice session every answer is checked instantly as you attempt it.`,
+    },
+    {
+      question: `How should I prepare ${subject.name} for my test?`,
+      answer: `Work through the ${subject.name} questions in batches, read why each correct answer is right, and repeat the questions you got wrong until you can answer them confidently. Then take a timed quiz to check yourself under exam pressure.`,
+    },
+    {
+      question: `Can I get a certificate for ${subject.name}?`,
+      answer: `Yes — signed-in users can take a timed quiz in any subject and earn a certificate by passing it. Practice mode itself is untimed and does not issue certificates.`,
+    },
+  ] : [];
+
   const jsonLd = [
     {
       '@context': 'https://schema.org',
@@ -73,6 +105,9 @@ export default async function SubjectPage({ params }: Props) {
       about: { '@type': 'Thing', name: subject.name },
       provider: { '@type': 'Organization', name: 'TestGenius', url: 'https://testgenius.pk' },
     },
+    // Only emitted when the matching content is actually rendered below.
+    ...(quizLd(subject.name, subject.slug, mcqPreview) ? [quizLd(subject.name, subject.slug, mcqPreview)!] : []),
+    ...(faqLd(subjectFaqs) ? [faqLd(subjectFaqs)!] : []),
   ];
 
   return (
@@ -157,6 +192,14 @@ export default async function SubjectPage({ params }: Props) {
           — not the narrower max-w-4xl used by the Jobs/Articles sections
           below, so this section's edges line up exactly with the hero's
           instead of the page looking lopsided on large screens. */}
+      {/* The crawlable content core of this page: this subject's own MCQs
+          with answers, server-rendered (see SubjectMcqPreview). */}
+      {mcqPreview.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+          <SubjectMcqPreview subjectName={subject.name} subjectSlug={subject.slug} questions={mcqPreview} total={stats.total} />
+        </div>
+      )}
+
       {latestQuestions.length > 0 && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <SubjectLatestQuestions questions={latestQuestions} />
@@ -211,6 +254,8 @@ export default async function SubjectPage({ params }: Props) {
             </div>
           </section>
         )}
+
+        <FaqSection faqs={subjectFaqs} />
       </div>
     </>
   );

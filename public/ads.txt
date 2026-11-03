@@ -1,0 +1,13 @@
+# ads.txt for testgenius.pk (TestGenius Pakistan)
+#
+# This file exists so /ads.txt returns 200 instead of 404 (an AdSense
+# readiness requirement). It intentionally contains NO seller entries yet,
+# because TestGenius has not been approved for Google AdSense and has no
+# publisher ID to declare — an ads.txt with only comments is valid.
+#
+# ACTION FOR RYAN (once, after AdSense approval):
+#   1. Get your publisher ID from AdSense (format: pub-XXXXXXXXXXXXXXXX).
+#   2. Delete these comment lines and add exactly one line:
+#        google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+#      replacing pub-XXXXXXXXXXXXXXXX with your real publisher ID.
+#   3. Redeploy, then open https://testgenius.pk/ads.txt to confirm.

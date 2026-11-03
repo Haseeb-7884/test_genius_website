@@ -6,6 +6,8 @@ import { ArrowLeft } from 'lucide-react';
 import { fetchCategoryDetailData } from '../../../lib/data';
 import SearchSortBar from '../../../components/shared/SearchSortBar';
 import SubcategoriesGridTable from '../../../components/categories/SubcategoriesGridTable';
+import { FaqSection } from '../../../components/shared/AnswerBlocks';
+import { faqLd } from '../../../lib/structuredData';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -95,9 +97,42 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
 
   const topSubjects = [...subcategories].sort((a, b) => b.stats.total - a.stats.total).slice(0, 5);
 
+  // Real FAQs for this category, built from its live counts and subject
+  // list — the visible FaqSection and the FAQPage JSON-LD below always say
+  // the same thing, and both disappear while a subject search is active
+  // (same rule as the About section).
+  const categoryFaqs = subcategories.length > 0 ? [
+    {
+      question: `How many ${category.name} MCQs are on TestGenius?`,
+      answer: `TestGenius has ${totalMCQs.toLocaleString()} ${category.name} MCQs across ${visibleSubs.length} subject${visibleSubs.length === 1 ? '' : 's'}${topSubjects.length ? `, including ${topSubjects.map((s) => s.name).join(', ')}` : ''}. All of them are free to practise.`,
+    },
+    {
+      question: `Is ${category.name} MCQ practice free on TestGenius?`,
+      answer: `Yes — every ${category.name} subject on TestGenius is free to practise, and guest practice needs no signup. A free account unlocks unlimited questions, timed quizzes and certificates.`,
+    },
+    {
+      question: `Which ${category.name} subject should I start with?`,
+      answer: topSubjects.length
+        ? `Start with the subject you find hardest, or with one of the most practised ${category.name} subjects: ${topSubjects.map((s) => s.name).join(', ')}. Each subject page shows a sample of its questions with answers before you start.`
+        : `Pick any ${category.name} subject from the list above — each subject page shows a sample of its questions with answers before you start.`,
+    },
+    {
+      question: `Are correct answers and explanations available?`,
+      answer: `Yes. Subject pages show sample questions with their correct answers, and in a practice session every answer is checked instantly as you attempt it.`,
+    },
+    {
+      question: `How should I prepare for ${category.name} tests?`,
+      answer: `Practise one subject at a time in short daily batches, review every wrong answer, and repeat weak subjects until your scores improve. When you are ready, take a timed quiz to practise under exam pressure.`,
+    },
+  ] : [];
+  const categoryFaqLd = faqLd(categoryFaqs);
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {!search && categoryFaqLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(categoryFaqLd) }} />
+      )}
 
       <div className="relative bg-gradient-to-br from-gray-50 via-white to-purple-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#1a1040] py-14 px-4 overflow-hidden border-b border-gray-100 dark:border-gray-800">
         <div className="absolute top-0 right-10 w-64 h-64 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
@@ -145,6 +180,12 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
               </p>
             )}
           </section>
+        )}
+
+        {!search && categoryFaqs.length > 0 && (
+          <div className="max-w-3xl">
+            <FaqSection faqs={categoryFaqs} />
+          </div>
         )}
       </div>
     </>

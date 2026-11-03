@@ -16,7 +16,19 @@ interface Props {
 // send a second, different signal.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  // Give the practice page its own per-subject title instead of the
+  // site-wide default ("TestGenius — Free MCQ Learning Platform for
+  // Pakistan") that SEO audits kept flagging as generic. It stays noindex —
+  // the title is for the student's tab/history and for clean audit reports,
+  // not for search results.
+  const { subject } = await fetchSubjectDetailData(slug);
   return {
+    ...(subject
+      ? {
+          title: `${subject.name} Practice Test — Free MCQs with Answers`,
+          description: `Practise ${subject.name} MCQs free with instant answers on TestGenius. No signup needed.`,
+        }
+      : {}),
     robots: { index: false, follow: true },
     alternates: { canonical: `/subject/${slug}/practice` },
   };

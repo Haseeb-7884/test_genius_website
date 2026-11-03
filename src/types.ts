@@ -55,6 +55,22 @@ export interface JobListItem {
   comment_count?: number;
 }
 
+export interface PublicMcqOption {
+  id: string;
+  option_text: string;
+  is_correct: boolean;
+}
+
+// One MCQ as exposed publicly (with its answer) for the server-rendered
+// preview on subject pages — see fetchSubjectMcqPreview in lib/data.ts.
+export interface PublicMcq {
+  id: string;
+  question_text: string;
+  explanation: string | null;
+  difficulty: 'easy' | 'medium' | 'hard' | null;
+  options: PublicMcqOption[];
+}
+
 export interface QuestionListItem {
   id: string;
   question_text: string;

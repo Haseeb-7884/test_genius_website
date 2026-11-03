@@ -47,6 +47,44 @@ export function faqLd(faqs?: FaqItem[] | null) {
   };
 }
 
+// ── Subject MCQ preview ─────────────────────────────────────────────────────
+// The server-rendered MCQ sample on a subject page, described as a Quiz made
+// of Questions with their accepted answers (plus the explanation when one
+// exists) — the structured-data twin of components/subject/
+// SubjectMcqPreview.tsx. Only questions that are actually rendered on the
+// page are listed, and only with the answer the page itself shows.
+export interface QuizQuestionInput {
+  question_text: string;
+  explanation?: string | null;
+  options: { option_text: string; is_correct: boolean }[];
+}
+
+export function quizLd(subjectName: string, slug: string, questions: QuizQuestionInput[]) {
+  const clean = (questions || []).filter((q) => q.question_text?.trim() && q.options?.some((o) => o.is_correct));
+  if (clean.length === 0) return null;
+  return {
+    '@context': CTX,
+    '@type': 'Quiz',
+    name: `${subjectName} MCQs with Answers`,
+    url: `${SITE_URL}/subject/${slug}`,
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    provider: publisherLd(),
+    about: { '@type': 'Thing', name: subjectName },
+    hasPart: clean.map((q) => {
+      const correct = q.options.find((o) => o.is_correct);
+      return {
+        '@type': 'Question',
+        name: q.question_text.trim(),
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: q.explanation?.trim() ? `${correct?.option_text} — ${q.explanation.trim()}` : correct?.option_text,
+        },
+      };
+    }),
+  };
+}
+
 // ── Articles ────────────────────────────────────────────────────────────────
 export interface ArticleInput {
   slug: string; title: string; content?: string | null; excerpt?: string | null; meta_description?: string | null;
@@ -64,7 +102,11 @@ export function articleLd(b: ArticleInput, description: string, section?: string
     image: [b.cover_image_url || DEFAULT_IMAGE],
     datePublished: isoOrUndef(b.published_at || b.created_at),
     dateModified: isoOrUndef(b.updated_at || b.published_at || b.created_at),
-    author: { '@type': 'Organization', name: b.author_name && b.author_name !== 'Admin' ? b.author_name : 'TestGenius', url: SITE_URL },
+    // A real named author is a Person (E-E-A-T: identifiable authorship);
+    // only the generic house byline stays an Organization.
+    author: b.author_name && b.author_name !== 'Admin' && b.author_name !== 'TestGenius Team'
+      ? { '@type': 'Person', name: b.author_name }
+      : { '@type': 'Organization', name: 'TestGenius', url: SITE_URL },
     publisher: publisherLd(),
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     url,
