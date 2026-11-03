@@ -12,33 +12,37 @@ export const revalidate = 3600;
 // — not just the static top-level pages. This is what actually helps Google
 // discover and index individual content pages, not just list pages.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
   const baseUrl = 'https://testgenius.pk';
   const supabase = await createClient();
 
   const [categoriesResult, subcategoriesResult, blogsResult, jobsResult] = await Promise.all([
-    supabase.from('categories').select('slug, parent_id').is('parent_id', null),
+    supabase.from('categories').select('slug, parent_id, updated_at').is('parent_id', null),
     // /subject/[slug] pages — the actual per-subject MCQ pages, and the pages
     // with the most real, unique, indexable content on the whole site —
     // were missing from this sitemap entirely before this fix. Only
     // categories (parent_id IS NULL) were included, never the subcategories
     // underneath them.
-    supabase.from('categories').select('slug, parent_id').not('parent_id', 'is', null),
+    supabase.from('categories').select('slug, parent_id, updated_at').not('parent_id', 'is', null),
     supabase.from('blogs').select('slug, updated_at').eq('is_published', true),
     supabase.from('jobs').select('slug, updated_at').eq('is_published', true),
   ]);
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: baseUrl, changeFrequency: 'daily', priority: 1 },
-    { url: `${baseUrl}/categories`, changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${baseUrl}/blog`, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${baseUrl}/jobs`, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${baseUrl}/terms`, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/disclaimer`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/categories`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${baseUrl}/jobs`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/disclaimer`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/about`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${baseUrl}/contact`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
   ];
 
   const categoryPages: MetadataRoute.Sitemap = (categoriesResult.data || []).map((cat) => ({
     url: `${baseUrl}/categories/${cat.slug}`,
+    lastModified: (cat as { updated_at?: string }).updated_at || now,
     changeFrequency: 'weekly',
     priority: 0.7,
   }));
@@ -47,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // unique MCQ content and stats actually live, one per subject.
   const subjectPages: MetadataRoute.Sitemap = (subcategoriesResult.data || []).map((sub) => ({
     url: `${baseUrl}/subject/${sub.slug}`,
+    lastModified: (sub as { updated_at?: string }).updated_at || now,
     changeFrequency: 'weekly',
     priority: 0.8,
   }));

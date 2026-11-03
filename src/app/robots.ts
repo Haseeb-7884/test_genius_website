@@ -6,7 +6,10 @@ import type { MetadataRoute } from 'next';
 // wall anyway. Keeps crawl budget focused on the public pages that matter.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
+    rules: [
+      // AdSense / ad-quality crawlers must reach every public page.
+      { userAgent: ['Mediapartners-Google', 'AdsBot-Google'], allow: '/' },
+      {
       userAgent: '*',
       allow: '/',
       disallow: [
@@ -18,7 +21,8 @@ export default function robots(): MetadataRoute.Robots {
         '/auth/*',
         '/api/',
       ],
-    },
+      },
+    ],
     sitemap: 'https://testgenius.pk/sitemap.xml',
   };
 }
