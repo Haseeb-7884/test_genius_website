@@ -32,7 +32,7 @@ export default function PrivacyPage() {
             <Shield className="w-3.5 h-3.5" /> Legal
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">Privacy Policy</h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: July 19, 2026</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: November 3, 2026</p>
         </div>
       </div>
 
@@ -101,15 +101,31 @@ export default function PrivacyPage() {
           information, please contact us so we can remove it.
         </p>
 
-        <h2 className={h2}>8. Changes to This Policy</h2>
+        <h2 className={h2}>8. Advertising and Cookies (Google AdSense)</h2>
+        <p className={p}>
+          TestGenius may display advertisements served by Google AdSense and other third-party ad vendors.
+          Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this and
+          other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based
+          on your visit to TestGenius and/or other sites on the Internet.
+        </p>
+        <p className={p}>
+          You can opt out of personalised advertising by visiting{' '}
+          <a href="https://www.google.com/settings/ads" className={link} rel="noopener noreferrer" target="_blank">Google Ads Settings</a>, or
+          opt out of some third-party vendors' use of cookies by visiting{' '}
+          <a href="https://www.aboutads.info/choices/" className={link} rel="noopener noreferrer" target="_blank">aboutads.info</a>.
+          We also use Google Analytics to understand how the site is used; it sets cookies to collect anonymous
+          usage statistics.
+        </p>
+
+        <h2 className={h2}>9. Changes to This Policy</h2>
         <p className={p}>
           We may update this Privacy Policy from time to time. Material changes will be reflected by updating the
           "Last updated" date at the top of this page.
         </p>
 
-        <h2 className={h2}>9. Contact</h2>
+        <h2 className={h2}>10. Contact</h2>
         <p className={p}>
-          Questions about this Privacy Policy can be directed to us via the <Link href="/" className={link}>homepage</Link>.
+          Questions about this Privacy Policy can be sent via our <Link href="/contact" className={link}>contact page</Link>.
         </p>
       </div>
     </>

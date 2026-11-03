@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Mail } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 import { ldJson, breadcrumbLd, SITE_URL } from '../../lib/structuredData';
 import { SOCIAL_LINKS } from '../../lib/siteConfig';
 
@@ -34,6 +34,10 @@ export default function ContactPage() {
         <p className={p}>
           <Mail className="inline w-4 h-4 mr-1 text-[#7c3aed]" />
           <a href="mailto:support@testgenius.com" className={link}>support@testgenius.com</a>
+        </p>
+        <p className={p}>
+          <Phone className="inline w-4 h-4 mr-1 text-[#7c3aed]" />
+          WhatsApp / phone: <a href="https://wa.me/923004439221" className={link} rel="noopener noreferrer" target="_blank">+92 300 4439221</a>
         </p>
         <p className={p}>
           You can also reach us on <a href={SOCIAL_LINKS.facebook} className={link} rel="noopener noreferrer" target="_blank">Facebook</a> or{' '}

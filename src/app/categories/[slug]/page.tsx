@@ -1,3 +1,4 @@
+import { levelsClause } from '../../../lib/mcqText';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -49,10 +50,15 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
   if (!category) notFound();
 
   const totalMCQs = subcategories.reduce((sum, s) => sum + s.stats.total, 0);
+  const catEasy = subcategories.reduce((sum, s) => sum + s.stats.easy, 0);
+  const catMedium = subcategories.reduce((sum, s) => sum + s.stats.medium, 0);
+  const catHard = subcategories.reduce((sum, s) => sum + s.stats.hard, 0);
 
+  // Empty subjects are hidden from the public list until they have MCQs.
+  const visibleSubs = subcategories.filter((s) => s.stats.total > 0);
   let filtered = search
-    ? subcategories.filter((s) => s.name.toLowerCase().includes(search) || s.description?.toLowerCase().includes(search))
-    : subcategories;
+    ? visibleSubs.filter((s) => s.name.toLowerCase().includes(search) || s.description?.toLowerCase().includes(search))
+    : visibleSubs;
 
   filtered = [...filtered].sort((a, b) =>
     sort === 'mcqs' ? b.stats.total - a.stats.total : a.name.localeCompare(b.name)
@@ -124,8 +130,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             <h2 className="text-xl font-bold text-[#1e3a5f] dark:text-white mb-3">About {category.name} MCQs</h2>
             <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
               This section of TestGenius has {totalMCQs.toLocaleString()} {category.name} multiple-choice questions
-              across {subcategories.length} subject{subcategories.length === 1 ? '' : 's'}, each with easy, medium and
-              hard questions. Pick a subject, attempt a batch of questions, and see the correct answer straight away —
+              across {subcategories.length} subject{subcategories.length === 1 ? '' : 's'}, with {levelsClause(catEasy, catMedium, catHard)}. Pick a subject, attempt a batch of questions, and see the correct answer straight away —
               no account or signup needed.
             </p>
             {topSubjects.length > 0 && (

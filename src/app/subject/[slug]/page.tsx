@@ -1,3 +1,4 @@
+import { mixPhrase, levelsClause } from '../../../lib/mcqText';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Specific beats generic: real question counts in the snippet. A written
   // description is used when it's a proper sentence (70+ chars).
   const generated = stats.total > 0
-    ? `Practice ${stats.total.toLocaleString()} ${subject.name} MCQs (${stats.easy} easy, ${stats.medium} medium, ${stats.hard} hard) with instant answers. Free, no signup needed.`
+    ? `Practice ${stats.total.toLocaleString()} ${subject.name} MCQs (${[stats.easy && `${stats.easy} easy`, stats.medium && `${stats.medium} medium`, stats.hard && `${stats.hard} hard`].filter(Boolean).join(', ')}) with instant answers. Free, no signup needed.`
     : `Practice ${subject.name} MCQs and read expert articles on TestGenius.`;
   const description = (subject.description && subject.description.length >= 70 ? subject.description : generated).slice(0, 158);
 
@@ -133,7 +134,7 @@ export default async function SubjectPage({ params }: Props) {
                   <Brain className="w-4.5 h-4.5" /> Start Free Practice
                 </span>
                 <p className="text-xs text-white/80 leading-snug">
-                  Attempt {guestLimit} questions — a mix of easy, medium &amp; hard. No signup needed.
+                  Attempt {Math.min(guestLimit, stats.total)} questions{mixPhrase(stats.easy, stats.medium, stats.hard) ? ` — ${mixPhrase(stats.easy, stats.medium, stats.hard)}` : ''}. No signup needed.
                 </p>
               </Link>
               <PortalLink
@@ -169,7 +170,7 @@ export default async function SubjectPage({ params }: Props) {
           <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-2">About {subject.name} MCQs</h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
             Practice {stats.total.toLocaleString()} {subject.name} multiple-choice questions{parentCategoryName ? ` from ${parentCategoryName}` : ''},
-            including {stats.easy} easy, {stats.medium} medium and {stats.hard} hard questions. Attempt a batch, check
+            covering {levelsClause(stats.easy, stats.medium, stats.hard)}{[stats.easy && `${stats.easy} easy`, stats.medium && `${stats.medium} medium`, stats.hard && `${stats.hard} hard`].filter(Boolean).length > 0 ? ` (${[stats.easy && `${stats.easy} easy`, stats.medium && `${stats.medium} medium`, stats.hard && `${stats.hard} hard`].filter(Boolean).join(', ')})` : ''}. Attempt a batch, check
             each answer instantly and repeat as often as you like — free, with no signup.
             {parentCategorySlug && parentCategoryName && (
               <> Explore more subjects in <Link href={`/categories/${parentCategorySlug}`} className="text-[#7c3aed] hover:underline">{parentCategoryName}</Link>.</>

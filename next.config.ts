@@ -24,9 +24,12 @@ const nextConfig: NextConfig = {
     // site does NOT forward any path to the React portal.
     // Exception: typing testgenius.pk/login always opens the portal's login
     // page (a shortcut for staff; no link to it is shown anywhere on the site).
+    // Permanent (301) redirect for a mistyped blog slug ("criterta").
+    const slugFix = { source: '/blog/pm-youth-chromebook-scheme-criterta-2026', destination: '/blog/pm-youth-chromebook-scheme-criteria-2026', permanent: true };
     const loginShortcut = { source: '/login', destination: `${REACT_APP}/login`, permanent: false };
-    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [loginShortcut];
+    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [slugFix, loginShortcut];
     return [
+      slugFix,
       loginShortcut,
       { source: '/admin', destination: `${REACT_APP}/admin`, permanent: false },
       { source: '/admin/:path*', destination: `${REACT_APP}/admin/:path*`, permanent: false },
