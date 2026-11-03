@@ -1,0 +1,499 @@
+diff --git a/public/ads.txt b/public/ads.txt
+new file mode 100644
+index 0000000..8c9449f
+--- /dev/null
++++ b/public/ads.txt
+@@ -0,0 +1,13 @@
++# ads.txt for testgenius.pk (TestGenius Pakistan)
++#
++# This file exists so /ads.txt returns 200 instead of 404 (an AdSense
++# readiness requirement). It intentionally contains NO seller entries yet,
++# because TestGenius has not been approved for Google AdSense and has no
++# publisher ID to declare — an ads.txt with only comments is valid.
++#
++# ACTION FOR RYAN (once, after AdSense approval):
++#   1. Get your publisher ID from AdSense (format: pub-XXXXXXXXXXXXXXXX).
++#   2. Delete these comment lines and add exactly one line:
++#        google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
++#      replacing pub-XXXXXXXXXXXXXXXX with your real publisher ID.
++#   3. Redeploy, then open https://testgenius.pk/ads.txt to confirm.
+diff --git a/src/app/categories/[slug]/page.tsx b/src/app/categories/[slug]/page.tsx
+index ccaa6eb..408b578 100644
+--- a/src/app/categories/[slug]/page.tsx
++++ b/src/app/categories/[slug]/page.tsx
+@@ -6,6 +6,8 @@ import { ArrowLeft } from 'lucide-react';
+ import { fetchCategoryDetailData } from '../../../lib/data';
+ import SearchSortBar from '../../../components/shared/SearchSortBar';
+ import SubcategoriesGridTable from '../../../components/categories/SubcategoriesGridTable';
++import { FaqSection } from '../../../components/shared/AnswerBlocks';
++import { faqLd } from '../../../lib/structuredData';
+ 
+ interface Props {
+   params: Promise<{ slug: string }>;
+@@ -95,9 +97,42 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
+ 
+   const topSubjects = [...subcategories].sort((a, b) => b.stats.total - a.stats.total).slice(0, 5);
+ 
++  // Real FAQs for this category, built from its live counts and subject
++  // list — the visible FaqSection and the FAQPage JSON-LD below always say
++  // the same thing, and both disappear while a subject search is active
++  // (same rule as the About section).
++  const categoryFaqs = subcategories.length > 0 ? [
++    {
++      question: `How many ${category.name} MCQs are on TestGenius?`,
++      answer: `TestGenius has ${totalMCQs.toLocaleString()} ${category.name} MCQs across ${visibleSubs.length} subject${visibleSubs.length === 1 ? '' : 's'}${topSubjects.length ? `, including ${topSubjects.map((s) => s.name).join(', ')}` : ''}. All of them are free to practise.`,
++    },
++    {
++      question: `Is ${category.name} MCQ practice free on TestGenius?`,
++      answer: `Yes — every ${category.name} subject on TestGenius is free to practise, and guest practice needs no signup. A free account unlocks unlimited questions, timed quizzes and certificates.`,
++    },
++    {
++      question: `Which ${category.name} subject should I start with?`,
++      answer: topSubjects.length
++        ? `Start with the subject you find hardest, or with one of the most practised ${category.name} subjects: ${topSubjects.map((s) => s.name).join(', ')}. Each subject page shows a sample of its questions with answers before you start.`
++        : `Pick any ${category.name} subject from the list above — each subject page shows a sample of its questions with answers before you start.`,
++    },
++    {
++      question: `Are correct answers and explanations available?`,
++      answer: `Yes. Subject pages show sample questions with their correct answers, and in a practice session every answer is checked instantly as you attempt it.`,
++    },
++    {
++      question: `How should I prepare for ${category.name} tests?`,
++      answer: `Practise one subject at a time in short daily batches, review every wrong answer, and repeat weak subjects until your scores improve. When you are ready, take a timed quiz to practise under exam pressure.`,
++    },
++  ] : [];
++  const categoryFaqLd = faqLd(categoryFaqs);
++
+   return (
+     <>
+       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
++      {!search && categoryFaqLd && (
++        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(categoryFaqLd) }} />
++      )}
+ 
+       <div className="relative bg-gradient-to-br from-gray-50 via-white to-purple-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#1a1040] py-14 px-4 overflow-hidden border-b border-gray-100 dark:border-gray-800">
+         <div className="absolute top-0 right-10 w-64 h-64 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
+@@ -146,6 +181,12 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
+             )}
+           </section>
+         )}
++
++        {!search && categoryFaqs.length > 0 && (
++          <div className="max-w-3xl">
++            <FaqSection faqs={categoryFaqs} />
++          </div>
++        )}
+       </div>
+     </>
+   );
+diff --git a/src/app/subject/[slug]/page.tsx b/src/app/subject/[slug]/page.tsx
+index 9b862df..aecde92 100644
+--- a/src/app/subject/[slug]/page.tsx
++++ b/src/app/subject/[slug]/page.tsx
+@@ -3,10 +3,13 @@ import type { Metadata } from 'next';
+ import Link from 'next/link';
+ import { notFound } from 'next/navigation';
+ import { ArrowLeft, Award, Brain, Briefcase, FileText, MapPin, Calendar, Infinity as InfinityIcon } from 'lucide-react';
+-import { fetchSubjectDetailData, getServerUser, fetchGuestPracticeLimit } from '../../../lib/data';
++import { fetchSubjectDetailData, getServerUser, fetchGuestPracticeLimit, fetchSubjectMcqPreview } from '../../../lib/data';
+ import PortalLink from '../../../components/layout/PortalLink';
+ import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
+ import SubjectLatestQuestions from '../../../components/subject/SubjectLatestQuestions';
++import SubjectMcqPreview from '../../../components/subject/SubjectMcqPreview';
++import { FaqSection } from '../../../components/shared/AnswerBlocks';
++import { faqLd, quizLd } from '../../../lib/structuredData';
+ 
+ // Re-generate at most every 10 minutes so new MCQ counts, titles and related
+ // content show up without a redeploy (previously cached until the next deploy).
+@@ -51,6 +54,35 @@ export default async function SubjectPage({ params }: Props) {
+ 
+   const isLoggedIn = !!user;
+ 
++  // Crawlable sample of this subject's own MCQs (with answers) for the
++  // server-rendered preview below — see fetchSubjectMcqPreview in lib/data.
++  const mcqPreview = stats.total > 0 ? await fetchSubjectMcqPreview(subject.id) : [];
++
++  // Real FAQs for this subject, built from its live data — the visible
++  // FaqSection and the FAQPage JSON-LD below always say the same thing.
++  const subjectFaqs = stats.total > 0 ? [
++    {
++      question: `How many ${subject.name} MCQs are there on TestGenius?`,
++      answer: `There are ${stats.total.toLocaleString()} ${subject.name} MCQs on TestGenius${countsList(stats.easy, stats.medium, stats.hard) ? ` (${countsList(stats.easy, stats.medium, stats.hard)})` : ''}${parentCategoryName ? `, as part of ${parentCategoryName}` : ''}. You can practise all of them free on this page.`,
++    },
++    {
++      question: `Is ${subject.name} MCQ practice free?`,
++      answer: `Yes. ${subject.name} practice on TestGenius is completely free and guest practice needs no signup. Creating a free account unlocks unlimited questions, timed quizzes and certificates.`,
++    },
++    {
++      question: `Are the correct answers shown for ${subject.name} MCQs?`,
++      answer: `Yes. A sample of ${subject.name} questions with their correct answers is shown on this page, and in the practice session every answer is checked instantly as you attempt it.`,
++    },
++    {
++      question: `How should I prepare ${subject.name} for my test?`,
++      answer: `Work through the ${subject.name} questions in batches, read why each correct answer is right, and repeat the questions you got wrong until you can answer them confidently. Then take a timed quiz to check yourself under exam pressure.`,
++    },
++    {
++      question: `Can I get a certificate for ${subject.name}?`,
++      answer: `Yes — signed-in users can take a timed quiz in any subject and earn a certificate by passing it. Practice mode itself is untimed and does not issue certificates.`,
++    },
++  ] : [];
++
+   const jsonLd = [
+     {
+       '@context': 'https://schema.org',
+@@ -73,6 +105,9 @@ export default async function SubjectPage({ params }: Props) {
+       about: { '@type': 'Thing', name: subject.name },
+       provider: { '@type': 'Organization', name: 'TestGenius', url: 'https://testgenius.pk' },
+     },
++    // Only emitted when the matching content is actually rendered below.
++    ...(quizLd(subject.name, subject.slug, mcqPreview) ? [quizLd(subject.name, subject.slug, mcqPreview)!] : []),
++    ...(faqLd(subjectFaqs) ? [faqLd(subjectFaqs)!] : []),
+   ];
+ 
+   return (
+@@ -157,6 +192,14 @@ export default async function SubjectPage({ params }: Props) {
+           — not the narrower max-w-4xl used by the Jobs/Articles sections
+           below, so this section's edges line up exactly with the hero's
+           instead of the page looking lopsided on large screens. */}
++      {/* The crawlable content core of this page: this subject's own MCQs
++          with answers, server-rendered (see SubjectMcqPreview). */}
++      {mcqPreview.length > 0 && (
++        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
++          <SubjectMcqPreview subjectName={subject.name} subjectSlug={subject.slug} questions={mcqPreview} total={stats.total} />
++        </div>
++      )}
++
+       {latestQuestions.length > 0 && (
+         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+           <SubjectLatestQuestions questions={latestQuestions} />
+@@ -211,6 +254,8 @@ export default async function SubjectPage({ params }: Props) {
+             </div>
+           </section>
+         )}
++
++        <FaqSection faqs={subjectFaqs} />
+       </div>
+     </>
+   );
+diff --git a/src/app/subject/[slug]/practice/page.tsx b/src/app/subject/[slug]/practice/page.tsx
+index 1a0264a..d5d1683 100644
+--- a/src/app/subject/[slug]/practice/page.tsx
++++ b/src/app/subject/[slug]/practice/page.tsx
+@@ -16,7 +16,19 @@ interface Props {
+ // send a second, different signal.
+ export async function generateMetadata({ params }: Props): Promise<Metadata> {
+   const { slug } = await params;
++  // Give the practice page its own per-subject title instead of the
++  // site-wide default ("TestGenius — Free MCQ Learning Platform for
++  // Pakistan") that SEO audits kept flagging as generic. It stays noindex —
++  // the title is for the student's tab/history and for clean audit reports,
++  // not for search results.
++  const { subject } = await fetchSubjectDetailData(slug);
+   return {
++    ...(subject
++      ? {
++          title: `${subject.name} Practice Test — Free MCQs with Answers`,
++          description: `Practise ${subject.name} MCQs free with instant answers on TestGenius. No signup needed.`,
++        }
++      : {}),
+     robots: { index: false, follow: true },
+     alternates: { canonical: `/subject/${slug}/practice` },
+   };
+diff --git a/src/components/subject/SubjectMcqPreview.tsx b/src/components/subject/SubjectMcqPreview.tsx
+new file mode 100644
+index 0000000..067136d
+--- /dev/null
++++ b/src/components/subject/SubjectMcqPreview.tsx
+@@ -0,0 +1,106 @@
++import Link from 'next/link';
++import { ArrowRight, CheckCircle2 } from 'lucide-react';
++import type { PublicMcq } from '../../types';
++
++// ── Crawlable MCQ preview (server component — no client JS) ─────────────────
++// Renders a fixed sample of this subject's real MCQs, with all options, the
++// correct answer and the explanation, directly in the page HTML. This is the
++// content search engines index (exact-question searches are the long-tail
++// rankings this site was missing), and it doubles as a genuine preview for
++// students: they can read real questions before starting a practice session.
++// The answer sits inside a <details> element — collapsed for the reader, but
++// fully present in the server-rendered HTML for crawlers.
++
++const diffBadge: Record<string, string> = {
++  easy: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400',
++  medium: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
++  hard: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400',
++};
++
++const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
++
++export default function SubjectMcqPreview({
++  subjectName,
++  subjectSlug,
++  questions,
++  total,
++}: {
++  subjectName: string;
++  subjectSlug: string;
++  questions: PublicMcq[];
++  total: number;
++}) {
++  if (questions.length === 0) return null;
++
++  return (
++    <section aria-label={`${subjectName} MCQs with answers`}>
++      <div className="mb-6">
++        <h2 className="text-xl font-bold text-[#1e3a5f] dark:text-white mb-1">
++          {subjectName} MCQs with Answers
++        </h2>
++        <p className="text-sm text-gray-500 dark:text-gray-400">
++          {questions.length} of {total.toLocaleString()} {subjectName} questions, shown with their correct
++          answers — open an answer to check yourself, then practice the full set free.
++        </p>
++      </div>
++
++      <ol className="space-y-4">
++        {questions.map((q, i) => {
++          const correct = q.options.find((o) => o.is_correct);
++          return (
++            <li
++              key={q.id}
++              className="bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-4 sm:p-5"
++            >
++              <div className="flex items-start gap-3">
++                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] text-xs font-bold flex items-center justify-center">
++                  {i + 1}
++                </span>
++                <div className="min-w-0 flex-1">
++                  <p className="font-semibold text-[#1e3a5f] dark:text-white leading-snug mb-2.5">
++                    {q.question_text}
++                    {q.difficulty && (
++                      <span className={`ml-2 align-middle text-[11px] px-2 py-0.5 rounded-full font-semibold capitalize ${diffBadge[q.difficulty] || ''}`}>
++                        {q.difficulty}
++                      </span>
++                    )}
++                  </p>
++                  <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-3">
++                    {q.options.map((opt, j) => (
++                      <li key={opt.id} className="text-sm text-gray-600 dark:text-gray-300">
++                        <span className="font-semibold text-gray-400 dark:text-gray-500 mr-1.5">{LETTERS[j] || `${j + 1}.`}</span>
++                        {opt.option_text}
++                      </li>
++                    ))}
++                  </ul>
++                  <details className="group">
++                    <summary className="cursor-pointer text-sm font-medium text-[#7c3aed] list-none inline-flex items-center gap-1.5">
++                      <CheckCircle2 className="w-4 h-4" /> Show answer
++                    </summary>
++                    {correct && (
++                      <p className="mt-2 text-sm text-gray-700 dark:text-gray-200">
++                        <span className="font-semibold">Correct answer:</span> {correct.option_text}
++                      </p>
++                    )}
++                    {q.explanation && (
++                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{q.explanation}</p>
++                    )}
++                  </details>
++                </div>
++              </div>
++            </li>
++          );
++        })}
++      </ol>
++
++      <div className="mt-6 text-center">
++        <Link
++          href={`/subject/${subjectSlug}/practice`}
++          className="inline-flex items-center gap-1.5 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20 text-sm"
++        >
++          Practice all {total.toLocaleString()} {subjectName} MCQs — free <ArrowRight className="w-4 h-4" />
++        </Link>
++      </div>
++    </section>
++  );
++}
+diff --git a/src/lib/data.ts b/src/lib/data.ts
+index c330809..8770a1b 100644
+--- a/src/lib/data.ts
++++ b/src/lib/data.ts
+@@ -10,7 +10,7 @@ import { createClient as createAuthClient } from './supabase/server';
+ import type { User } from '@supabase/supabase-js';
+ import {
+   Category, CategoryWithChildren, SubcategoryWithStats, SubcategoryPoolStats, BlogListItem, JobListItem,
+-  QuestionListItem, HomePageData,
++  QuestionListItem, HomePageData, PublicMcq, PublicMcqOption,
+ } from '../types';
+ 
+ // Confirmed working directly in Supabase: get_subcategory_mcq_stats() returns
+@@ -714,6 +714,83 @@ async function fetchSubjectDetailDataUncached(subjectSlug: string): Promise<{
+   };
+ }
+ 
++// ── Crawlable MCQ preview for subject pages (SEO) ────────────────────────────
++// The subject landing page server-renders up to 20 real MCQs *of that
++// subject* — question, options, correct answer and explanation — in plain
++// HTML, so search engines can index the actual question bank instead of only
++// counts and a templated About paragraph (Phase 1.1 of the SEO plan; exact-
++// question searches are how competitors' question pages rank).
++//
++// Data source is the SAME anon-granted RPC the guest-practice flow already
++// uses (get_guest_practice_questions) — it is SECURITY DEFINER, narrowly
++// scoped to one subcategory, and already exposes options + correct answers
++// + explanations to anonymous visitors through /subject/[slug]/practice, so
++// rendering a fixed sample on the landing page exposes nothing new. No new
++// RPC, no RLS change, no service-role key. A fixed sample (not the full
++// bank) is deliberate: the interactive practice/quiz flow stays the product,
++// the landing page carries enough real content to rank.
++// Ask for 30 so dedupe/filter losses still leave a full page of 20.
++const SUBJECT_PREVIEW_LIMIT = 20;
++const SUBJECT_PREVIEW_FETCH = 30;
++
++interface GuestPracticeRow {
++  id: string;
++  question_text: string;
++  explanation?: string | null;
++  difficulty: 'easy' | 'medium' | 'hard' | null;
++  options: unknown;
++}
++
++async function fetchSubjectMcqPreviewUncached(subcategoryId: string): Promise<PublicMcq[]> {
++  const supabase = await createClient();
++  const { data, error } = await supabase.rpc('get_guest_practice_questions', {
++    p_subcategory_id: subcategoryId,
++    p_limit: SUBJECT_PREVIEW_FETCH,
++    p_difficulty: null,
++  });
++  if (error) {
++    console.error('[fetchSubjectMcqPreview] RPC failed:', error);
++    return [];
++  }
++
++  const seen = new Set<string>();
++  const out: PublicMcq[] = [];
++  for (const row of (data || []) as GuestPracticeRow[]) {
++    if (out.length >= SUBJECT_PREVIEW_LIMIT) break;
++    const options = (Array.isArray(row.options) ? row.options : []) as PublicMcqOption[];
++    // Only render questions that can be shown completely and honestly:
++    // at least 2 options and a marked correct answer.
++    if (!row.question_text || options.length < 2) continue;
++    if (!options.some((o) => o && o.is_correct && o.option_text)) continue;
++    const key = normalizeForDedup(row.question_text);
++    if (seen.has(key)) continue;
++    seen.add(key);
++    out.push({
++      id: row.id,
++      question_text: cleanQuestionText(row.question_text),
++      explanation: row.explanation?.trim() ? row.explanation.trim() : null,
++      difficulty: row.difficulty ?? null,
++      options: options.map((o) => ({ id: o.id, option_text: o.option_text, is_correct: !!o.is_correct })),
++    });
++  }
++  return out;
++}
++
++// Cached like the other subject data (10 minutes, matching the subject
++// page's own revalidate) — crawlers and most visitors get the cached HTML,
++// and the random RPC sample only re-rolls on revalidation.
++const _subjectMcqPreviewCached = unstable_cache(fetchSubjectMcqPreviewUncached, ['subject-mcq-preview'], { revalidate: 600, tags: ['catalog'] });
++
++export async function fetchSubjectMcqPreview(subcategoryId: string): Promise<PublicMcq[]> {
++  if (!subcategoryId) return [];
++  try {
++    return await _subjectMcqPreviewCached(subcategoryId);
++  } catch (err) {
++    console.error('[fetchSubjectMcqPreview] cached call failed, retrying live:', err);
++    return fetchSubjectMcqPreviewUncached(subcategoryId);
++  }
++}
++
+ // ── Server-side auth check ───────────────────────────────────────────────────
+ // Unlike the Navbar's lightweight client-side check, this runs in the Server
+ // Component itself and is reliable for deciding what content to render —
+diff --git a/src/lib/structuredData.ts b/src/lib/structuredData.ts
+index f645a88..97bcd51 100644
+--- a/src/lib/structuredData.ts
++++ b/src/lib/structuredData.ts
+@@ -47,6 +47,44 @@ export function faqLd(faqs?: FaqItem[] | null) {
+   };
+ }
+ 
++// ── Subject MCQ preview ─────────────────────────────────────────────────────
++// The server-rendered MCQ sample on a subject page, described as a Quiz made
++// of Questions with their accepted answers (plus the explanation when one
++// exists) — the structured-data twin of components/subject/
++// SubjectMcqPreview.tsx. Only questions that are actually rendered on the
++// page are listed, and only with the answer the page itself shows.
++export interface QuizQuestionInput {
++  question_text: string;
++  explanation?: string | null;
++  options: { option_text: string; is_correct: boolean }[];
++}
++
++export function quizLd(subjectName: string, slug: string, questions: QuizQuestionInput[]) {
++  const clean = (questions || []).filter((q) => q.question_text?.trim() && q.options?.some((o) => o.is_correct));
++  if (clean.length === 0) return null;
++  return {
++    '@context': CTX,
++    '@type': 'Quiz',
++    name: `${subjectName} MCQs with Answers`,
++    url: `${SITE_URL}/subject/${slug}`,
++    inLanguage: 'en',
++    isAccessibleForFree: true,
++    provider: publisherLd(),
++    about: { '@type': 'Thing', name: subjectName },
++    hasPart: clean.map((q) => {
++      const correct = q.options.find((o) => o.is_correct);
++      return {
++        '@type': 'Question',
++        name: q.question_text.trim(),
++        acceptedAnswer: {
++          '@type': 'Answer',
++          text: q.explanation?.trim() ? `${correct?.option_text} — ${q.explanation.trim()}` : correct?.option_text,
++        },
++      };
++    }),
++  };
++}
++
+ // ── Articles ────────────────────────────────────────────────────────────────
+ export interface ArticleInput {
+   slug: string; title: string; content?: string | null; excerpt?: string | null; meta_description?: string | null;
+@@ -64,7 +102,11 @@ export function articleLd(b: ArticleInput, description: string, section?: string
+     image: [b.cover_image_url || DEFAULT_IMAGE],
+     datePublished: isoOrUndef(b.published_at || b.created_at),
+     dateModified: isoOrUndef(b.updated_at || b.published_at || b.created_at),
+-    author: { '@type': 'Organization', name: b.author_name && b.author_name !== 'Admin' ? b.author_name : 'TestGenius', url: SITE_URL },
++    // A real named author is a Person (E-E-A-T: identifiable authorship);
++    // only the generic house byline stays an Organization.
++    author: b.author_name && b.author_name !== 'Admin' && b.author_name !== 'TestGenius Team'
++      ? { '@type': 'Person', name: b.author_name }
++      : { '@type': 'Organization', name: 'TestGenius', url: SITE_URL },
+     publisher: publisherLd(),
+     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+     url,
+diff --git a/src/types.ts b/src/types.ts
+index 9376181..006afb6 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -55,6 +55,22 @@ export interface JobListItem {
+   comment_count?: number;
+ }
+ 
++export interface PublicMcqOption {
++  id: string;
++  option_text: string;
++  is_correct: boolean;
++}
++
++// One MCQ as exposed publicly (with its answer) for the server-rendered
++// preview on subject pages — see fetchSubjectMcqPreview in lib/data.ts.
++export interface PublicMcq {
++  id: string;
++  question_text: string;
++  explanation: string | null;
++  difficulty: 'easy' | 'medium' | 'hard' | null;
++  options: PublicMcqOption[];
++}
++
+ export interface QuestionListItem {
+   id: string;
+   question_text: string;
