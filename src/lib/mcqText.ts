@@ -24,3 +24,12 @@ export function levelsClause(easy: number, medium: number, hard: number): string
   const list = difficultyList(easy, medium, hard);
   return list ? `${list} level questions` : 'questions';
 }
+
+// "10 easy, 5 medium" — counts for only the levels that exist.
+export function countsList(easy: number, medium: number, hard: number): string {
+  const parts: string[] = [];
+  if (easy > 0) parts.push(`${easy} easy`);
+  if (medium > 0) parts.push(`${medium} medium`);
+  if (hard > 0) parts.push(`${hard} hard`);
+  return parts.join(', ');
+}
