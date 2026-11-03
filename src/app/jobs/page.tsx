@@ -4,6 +4,7 @@ import SmartImage from '../../components/shared/SmartImage';
 import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar, MessageCircle } from 'lucide-react';
 import { fetchJobsListData, fetchContentCategoriesPublic, JobSort } from '../../lib/data';
 import { JobType } from '../../types';
+import DayPicker from '../../components/shared/DayPicker';
 import SearchSortBar from '../../components/shared/SearchSortBar';
 import CategoryChips from '../../components/shared/CategoryChips';
 
@@ -79,6 +80,7 @@ export default async function JobsListPage({ searchParams }: Props) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <DayPicker kind="jobs" />
         <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search jobs by title or company…" trackSearch="jobs" />
         <CategoryChips basePath="/jobs" categories={categories} active={category} search={search} sort={params.sort} />
 

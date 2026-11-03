@@ -2,6 +2,7 @@
 // ./supabase/public.ts for why this matters (it's what actually lets these
 // pages' `revalidate` exports take effect instead of being silently
 // overridden into full dynamic rendering on every request).
+import { dayBounds } from './dayRange';
 import { unstable_cache } from 'next/cache';
 import { createClient } from './supabase/public';
 // Only getServerUser() below needs the cookie-aware client — that's the one
@@ -456,6 +457,35 @@ async function fetchJobsListDataUncached(
   return { jobs, total: count || 0 };
 }
 
+// ── Posts of one day (Pakistan time) ─────────────────────────────────────────
+// Not stored anywhere: just the published posts whose publish time falls in
+// that day, newest first. Capped so one huge day can't make the page heavy.
+const DAY_LIMIT = 100;
+
+async function fetchJobsByDayUncached(day: string): Promise<JobListItem[]> {
+  const { start, end } = dayBounds(day);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('jobs')
+    .select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
+    .eq('is_published', true).gte('published_at', start).lt('published_at', end)
+    .order('published_at', { ascending: false }).limit(DAY_LIMIT);
+  if (error) console.error('[fetchJobsByDay] query failed:', error);
+  return (data || []) as JobListItem[];
+}
+
+async function fetchBlogsByDayUncached(day: string): Promise<BlogListItem[]> {
+  const { start, end } = dayBounds(day);
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('blogs')
+    .select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at')
+    .eq('is_published', true).gte('published_at', start).lt('published_at', end)
+    .order('published_at', { ascending: false }).limit(DAY_LIMIT);
+  if (error) console.error('[fetchBlogsByDay] query failed:', error);
+  return (data || []) as BlogListItem[];
+}
+
 // ── Cached wrappers ──────────────────────────────────────────────────────────
 // The list pages read ?page / ?search / ?category, so they render on every
 // click. Each render used to make 3–4 database round-trips in a row (category
@@ -826,3 +856,5 @@ export async function fetchSubjectDetailData(subjectSlug: string) {
   const r = await _subjectDetailCached(subjectSlug);
   return r.subject ? r : fetchSubjectDetailDataUncached(subjectSlug);
 }
+export const fetchJobsByDay = unstable_cache(fetchJobsByDayUncached, ['jobs-by-day'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
+export const fetchBlogsByDay = unstable_cache(fetchBlogsByDayUncached, ['blogs-by-day'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });

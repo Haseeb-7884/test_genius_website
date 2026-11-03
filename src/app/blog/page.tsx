@@ -3,6 +3,7 @@ import Link from 'next/link';
 import SmartImage from '../../components/shared/SmartImage';
 import { FileText, Calendar, Newspaper, MessageCircle } from 'lucide-react';
 import { fetchBlogsListData, fetchContentCategoriesPublic, BlogSort } from '../../lib/data';
+import DayPicker from '../../components/shared/DayPicker';
 import SearchSortBar from '../../components/shared/SearchSortBar';
 import CategoryChips from '../../components/shared/CategoryChips';
 
@@ -71,6 +72,7 @@ export default async function BlogListPage({ searchParams }: Props) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+        <DayPicker kind="blog" />
         <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search articles by title or topic…" trackSearch="blogs" />
         <CategoryChips basePath="/blog" categories={categories} active={category} search={search} sort={params.sort} />
 
