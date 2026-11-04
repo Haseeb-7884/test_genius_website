@@ -19,13 +19,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
 
   const [categoriesResult, subcategoriesResult, blogsResult, jobsResult, statsResult] = await Promise.all([
-    supabase.from('categories').select('slug, parent_id, updated_at').is('parent_id', null),
+    supabase.from('categories').select('slug, parent_id').is('parent_id', null),
     // /subject/[slug] pages — the actual per-subject MCQ pages, and the pages
     // with the most real, unique, indexable content on the whole site —
     // were missing from this sitemap entirely before this fix. Only
     // categories (parent_id IS NULL) were included, never the subcategories
     // underneath them.
-    supabase.from('categories').select('id, slug, parent_id, updated_at').not('parent_id', 'is', null),
+    supabase.from('categories').select('id, slug, parent_id').not('parent_id', 'is', null),
     supabase.from('blogs').select('slug, updated_at').eq('is_published', true),
     supabase.from('jobs').select('slug, updated_at').eq('is_published', true),
     supabase.rpc('get_subcategory_mcq_public_stats'),
@@ -48,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const categoryPages: MetadataRoute.Sitemap = (categoriesResult.data || []).map((cat) => ({
     url: `${baseUrl}/categories/${cat.slug}`,
-    lastModified: (cat as { updated_at?: string }).updated_at || now,
+    lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.7,
   }));
@@ -57,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // unique MCQ content and stats actually live, one per subject.
   const subjectPages: MetadataRoute.Sitemap = (subcategoriesResult.data || []).filter((sub) => nonEmpty.size === 0 || nonEmpty.has((sub as { id: string }).id)).map((sub) => ({
     url: `${baseUrl}/subject/${sub.slug}`,
-    lastModified: (sub as { updated_at?: string }).updated_at || now,
+    lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.8,
   }));

@@ -107,8 +107,8 @@ const Navbar: React.FC = () => {
           <div className="hidden md:flex items-center gap-0.5">
             {!user && (
               <>
-                <button onClick={() => scrollTo('about')} className={navLinkCls}>About</button>
-                <button onClick={() => scrollTo('contact')} className={navLinkCls}>Contact</button>
+                <Link href="/about" className={navLinkCls}>About</Link>
+                <Link href="/contact" className={navLinkCls}>Contact</Link>
               </>
             )}
             <Link href="/categories" className={navLinkCls}>Categories</Link>
@@ -180,8 +180,8 @@ const Navbar: React.FC = () => {
           <div className="px-4 py-3 space-y-1">
             {!user && (
               <>
-                <button onClick={() => scrollTo('about')} className="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">About</button>
-                <button onClick={() => scrollTo('contact')} className="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Contact</button>
+                <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">About</Link>
+                <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Contact</Link>
               </>
             )}
             <Link href="/categories" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Categories</Link>

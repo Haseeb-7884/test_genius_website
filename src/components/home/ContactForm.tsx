@@ -14,7 +14,7 @@ const CONTACT_WHATSAPP_NUMBER = '923004439221'; // wa.me — no leading +, no sp
 const WHATSAPP_HREF = `https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi TestGenius, I have a question about')}`;
 
 const contactPoints = [
-  { icon: Mail, title: 'Email Us', detail: 'support@testgenius.com', sub: 'We reply within 24 hours', href: 'mailto:support@testgenius.com' },
+  { icon: Mail, title: 'Email Us', detail: 'support@testgenius.pk', sub: 'We reply within 24 hours', href: 'mailto:support@testgenius.pk' },
   { icon: Phone, title: 'Call Us', detail: CONTACT_PHONE_DISPLAY, sub: 'Mon–Fri, 9am–6pm', href: `tel:${CONTACT_PHONE_TEL}` },
   { icon: MapPin, title: 'Location', detail: 'Available in Pakistan', sub: '100% online platform', href: null },
 ];

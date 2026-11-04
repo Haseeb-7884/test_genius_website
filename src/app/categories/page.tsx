@@ -4,6 +4,9 @@ import { fetchAllCategoriesData } from '../../lib/data';
 import SearchSortBar from '../../components/shared/SearchSortBar';
 import CategoriesGridTable from '../../components/categories/CategoriesGridTable';
 
+// Re-generate at most every 5 minutes so MCQ counts and FAQ text never go stale.
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: 'Browse All Categories',
   description: 'Explore every quiz category on TestGenius — organized by subject, with thousands of MCQs to practice across every topic.',

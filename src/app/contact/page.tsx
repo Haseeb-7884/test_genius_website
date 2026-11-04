@@ -33,7 +33,7 @@ export default function ContactPage() {
         </p>
         <p className={p}>
           <Mail className="inline w-4 h-4 mr-1 text-[#7c3aed]" />
-          <a href="mailto:support@testgenius.com" className={link}>support@testgenius.com</a>
+          <a href="mailto:support@testgenius.pk" className={link}>support@testgenius.pk</a>
         </p>
         <p className={p}>
           <Phone className="inline w-4 h-4 mr-1 text-[#7c3aed]" />

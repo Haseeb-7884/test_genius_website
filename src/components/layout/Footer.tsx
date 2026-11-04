@@ -82,7 +82,7 @@ const Footer: React.FC = () => {
           <div>
             <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h3>
             <ul className="space-y-3">
-              <li><a href="mailto:support@testgenius.com" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> support@testgenius.com</a></li>
+              <li><a href="mailto:support@testgenius.pk" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> support@testgenius.pk</a></li>
               <li><a href="tel:+923004439221" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> +92 300 4439221</a></li>
               <li><a href="https://wa.me/923004439221" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><MessageCircle className="w-4 h-4 text-purple-300 flex-shrink-0" /> WhatsApp Us</a></li>
               <li className="flex items-center gap-2 text-gray-400 text-sm"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available in Pakistan</li>

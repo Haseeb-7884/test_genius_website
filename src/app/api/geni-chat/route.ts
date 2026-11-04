@@ -19,7 +19,7 @@ import { matchIntent } from '../../../lib/geniIntents';
 // version — still the right behavior even with no LLM involved, since a
 // malformed request or a Supabase hiccup can still happen.
 const FALLBACK_REPLY =
-  "Sorry about that — I didn't quite catch that one. Could you try asking again? And if it keeps happening, our team's happy to help directly at support@testgenius.com.";
+  "Sorry about that — I didn't quite catch that one. Could you try asking again? And if it keeps happening, our team's happy to help directly at support@testgenius.pk.";
 
 const MAX_MESSAGE_LENGTH = 2000; // guards against one huge message
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes

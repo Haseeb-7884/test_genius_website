@@ -148,7 +148,7 @@ const ACCOUNTS_SIGNUP_NOW = [
 export const ACCOUNTS_SIGNUP = PORTAL_LINKS_ENABLED ? ACCOUNTS_SIGNUP_FULL : ACCOUNTS_SIGNUP_NOW;
 
 export const CONTENT_MANAGEMENT_BOUNDARY = [
-  "Categories, quizzes, blog posts, and job listings are all managed internally by the TestGenius team — there's no self-service way to add or edit them from here. If you'd like to suggest something, reach out at support@testgenius.com.",
+  "Categories, quizzes, blog posts, and job listings are all managed internally by the TestGenius team — there's no self-service way to add or edit them from here. If you'd like to suggest something, reach out at support@testgenius.pk.",
 ];
 
 // Kept deliberately confident, not apologetic — "I don't have access to
@@ -197,5 +197,5 @@ export const LATEST_PLACEHOLDER =
   "I can't pull out the single newest post by name just yet — that part's being upgraded. In the meantime, you can see the newest jobs at /jobs and the newest articles at /blog, both sorted with the newest first.";
 
 export const FALLBACK = [
-  "I'm not sure about that one specifically — I can help with MCQ categories, quizzes, blog articles, job listings, or general questions about TestGenius. You can also reach our team directly at support@testgenius.com.",
+  "I'm not sure about that one specifically — I can help with MCQ categories, quizzes, blog articles, job listings, or general questions about TestGenius. You can also reach our team directly at support@testgenius.pk.",
 ];

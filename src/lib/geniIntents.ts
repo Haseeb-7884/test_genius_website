@@ -239,7 +239,7 @@ function handlePageLocation(norm: string): string {
     }
   }
 
-  return "I couldn't pin down exactly what you're looking for — our legal pages are at /terms, /privacy, and /disclaimer, or you can reach out at support@testgenius.com.";
+  return "I couldn't pin down exactly what you're looking for — our legal pages are at /terms, /privacy, and /disclaimer, or you can reach out at support@testgenius.pk.";
 }
 
 async function handleBlogSearch(norm: string): Promise<string> {
