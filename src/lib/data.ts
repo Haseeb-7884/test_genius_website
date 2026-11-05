@@ -858,3 +858,28 @@ export async function fetchSubjectDetailData(subjectSlug: string) {
 }
 export const fetchJobsByDay = unstable_cache(fetchJobsByDayUncached, ['jobs-by-day'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
 export const fetchBlogsByDay = unstable_cache(fetchBlogsByDayUncached, ['blogs-by-day'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
+
+// ── Admin-written SEO meta + merged/renamed subject redirects ────────────────
+// Both are tolerant of the migration not being run yet (missing column/table
+// just means "nothing set"), so the site never breaks because of them.
+async function fetchCategoryMetaUncached(slug: string): Promise<{ meta_title: string | null; meta_description: string | null }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('categories').select('meta_title, meta_description').eq('slug', slug).maybeSingle();
+  if (error || !data) return { meta_title: null, meta_description: null };
+  const d = data as { meta_title?: string | null; meta_description?: string | null };
+  return { meta_title: d.meta_title?.trim() || null, meta_description: d.meta_description?.trim() || null };
+}
+export const fetchCategoryMeta = unstable_cache(fetchCategoryMetaUncached, ['category-meta'], { revalidate: DATA_CACHE_SECONDS, tags: ['catalog'] });
+
+// Where an old (merged, renamed or removed) subject/category slug now lives:
+// the path to send visitors and Google to (301), or null.
+export async function fetchSlugRedirect(slug: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('category_redirects').select('new_slug').eq('old_slug', slug).maybeSingle();
+  if (error || !data) return null;
+  const newSlug = (data as { new_slug: string }).new_slug;
+  if (!newSlug) return null;
+  const { data: target } = await supabase.from('categories').select('parent_id').eq('slug', newSlug).maybeSingle();
+  if (!target) return null;
+  return (target as { parent_id: string | null }).parent_id ? `/subject/${newSlug}` : `/categories/${newSlug}`;
+}

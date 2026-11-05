@@ -1,9 +1,9 @@
 import { levelsClause } from '../../../lib/mcqText';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { fetchCategoryDetailData } from '../../../lib/data';
+import { fetchCategoryDetailData, fetchCategoryMeta, fetchSlugRedirect } from '../../../lib/data';
 import SearchSortBar from '../../../components/shared/SearchSortBar';
 import SubcategoriesGridTable from '../../../components/categories/SubcategoriesGridTable';
 import { FaqSection } from '../../../components/shared/AnswerBlocks';
@@ -30,13 +30,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const generated =
     `Practice ${total > 0 ? `${total.toLocaleString()}+ ` : ''}${category.name} MCQs with instant answers` +
     (topNames.length ? ` — ${topNames.join(', ')} and more` : '') + '. Free, no signup needed.';
-  const description = (category.description && category.description.length >= 70 ? category.description : generated).slice(0, 158);
+  const meta = await fetchCategoryMeta(slug);
+  const description = (meta.meta_description || (category.description && category.description.length >= 70 ? category.description : generated)).slice(0, 158);
+  const title = meta.meta_title ? { absolute: meta.meta_title } : `${category.name} MCQs with Answers — Free Practice`;
 
   return {
-    title: `${category.name} MCQs with Answers — Free Practice`,
+    title,
     description,
     alternates: { canonical: `/categories/${category.slug}` },
-    openGraph: { title: `${category.name} MCQs with Answers | TestGenius`, description, url: `/categories/${category.slug}`, type: 'website' },
+    openGraph: { title: meta.meta_title || `${category.name} MCQs with Answers | TestGenius`, description, url: `/categories/${category.slug}`, type: 'website' },
   };
 }
 
@@ -52,7 +54,12 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
   const sort = sp.sort || 'name';
 
   const { category, subcategories } = await fetchCategoryDetailData(slug);
-  if (!category) notFound();
+  if (!category) {
+    // A removed/merged category: send visitors and Google to the kept page (301).
+    const target = await fetchSlugRedirect(slug);
+    if (target) permanentRedirect(target);
+    notFound();
+  }
 
   const totalMCQs = subcategories.reduce((sum, s) => sum + s.stats.total, 0);
   const catEasy = subcategories.reduce((sum, s) => sum + s.stats.easy, 0);

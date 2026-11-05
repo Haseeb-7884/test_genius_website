@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Award, Brain, Briefcase, FileText, MapPin, Calendar, Infinity as InfinityIcon } from 'lucide-react';
-import { fetchSubjectDetailData, getServerUser, fetchGuestPracticeLimit, fetchSubjectMcqPreview } from '../../../lib/data';
+import { permanentRedirect } from 'next/navigation';
+import { fetchSlugRedirect, fetchCategoryMeta, fetchSubjectDetailData, getServerUser, fetchGuestPracticeLimit, fetchSubjectMcqPreview } from '../../../lib/data';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import SubjectLatestQuestions from '../../../components/subject/SubjectLatestQuestions';
@@ -23,19 +24,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { subject, stats } = await fetchSubjectDetailData(slug);
   if (!subject) return { title: 'Subject Not Found' };
+  const meta = await fetchCategoryMeta(slug);
 
   // Specific beats generic: real question counts in the snippet. A written
   // description is used when it's a proper sentence (70+ chars).
   const generated = stats.total > 0
     ? `Practice ${stats.total.toLocaleString()} ${subject.name} MCQs (${countsList(stats.easy, stats.medium, stats.hard)}) with instant answers. Free, no signup needed.`
     : `Practice ${subject.name} MCQs and read expert articles on TestGenius.`;
-  const description = (subject.description && subject.description.length >= 70 ? subject.description : generated).slice(0, 158);
+  const description = (meta.meta_description || (subject.description && subject.description.length >= 70 ? subject.description : generated)).slice(0, 158);
 
   return {
-    title: `${subject.name} MCQs with Answers — Free Practice Online`,
+    title: meta.meta_title ? { absolute: meta.meta_title } : `${subject.name} MCQs with Answers — Free Practice Online`,
     description,
     alternates: { canonical: `/subject/${subject.slug}` },
-    openGraph: { title: `${subject.name} MCQs with Answers | TestGenius`, description, url: `/subject/${subject.slug}`, type: 'website' },
+    openGraph: { title: meta.meta_title || `${subject.name} MCQs with Answers | TestGenius`, description, url: `/subject/${subject.slug}`, type: 'website' },
     // Subjects with no questions are thin pages — keep them out of the index
     // until they have content (they still render normally for visitors).
     ...(stats.total === 0 ? { robots: { index: false, follow: true } } : {}),
@@ -50,7 +52,12 @@ export default async function SubjectPage({ params }: Props) {
     fetchGuestPracticeLimit(),
   ]);
 
-  if (!subject) notFound();
+  if (!subject) {
+    // A merged/renamed subject: send visitors and Google to the kept page (301).
+    const target = await fetchSlugRedirect(slug);
+    if (target) permanentRedirect(target);
+    notFound();
+  }
 
   const isLoggedIn = !!user;
 
