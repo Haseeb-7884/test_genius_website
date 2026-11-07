@@ -27,7 +27,9 @@ import GeniPromo from '../components/home/GeniPromo';
 import About from '../components/home/About';
 import OurProducts from '../components/home/OurProducts';
 import ContactSection from '../components/home/ContactForm';
-import CTA from '../components/home/CTA';
+// The old "Ready to test your knowledge?" banner is replaced by the newsletter section.
+// import CTA from '../components/home/CTA';
+import NewsletterSection from '../components/home/NewsletterSection';
 import FollowFacebook from '../components/home/FollowFacebook';
 
 // Page-specific SEO — this is what actually shows up in Google search
@@ -104,7 +106,7 @@ export default async function HomePage() {
       <OurProducts />
       <ContactSection />
       <FollowFacebook />
-      <CTA />
+      <NewsletterSection />
     </>
   );
 }

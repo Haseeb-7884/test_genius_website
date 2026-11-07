@@ -4,8 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Mail, Loader2, CheckCircle2 } from 'lucide-react';
 
-// Email sign-up box. variant "dark" is for the footer, "card" for article/job pages.
-export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' | 'card' }) {
+// Email sign-up box. "card" for article/job pages, "hero" for the big homepage section
+// (form only — the section supplies the heading), "dark" for dark backgrounds.
+export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' | 'card' | 'hero' }) {
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState(''); // honeypot — must stay empty
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
@@ -27,6 +28,34 @@ export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' 
       } else { setState('error'); setMsg(data.error || 'Something went wrong. Please try again.'); }
     } catch { setState('error'); setMsg('Network problem. Please try again.'); }
   };
+
+  if (variant === 'hero') {
+    return (
+      <div className="w-full max-w-xl mx-auto">
+        {state === 'done' ? (
+          <p className="flex items-center justify-center gap-2 text-base sm:text-lg font-medium text-white bg-white/15 rounded-2xl px-5 py-4">
+            <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-300" /> {msg}
+          </p>
+        ) : (
+          <form onSubmit={submit} className="flex flex-col sm:flex-row gap-3 bg-white/10 backdrop-blur rounded-2xl p-2 border border-white/20 shadow-xl shadow-black/10">
+            <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+            <input id="newsletter-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email address"
+              className="flex-1 min-w-0 px-5 py-3.5 rounded-xl text-base bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/70" />
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)}
+              style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
+            <button type="submit" disabled={state === 'loading'}
+              className="px-7 py-3.5 rounded-xl bg-[#1e3a5f] hover:bg-[#162b47] text-white font-semibold transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2 shadow-lg">
+              {state === 'loading' && <Loader2 className="w-4 h-4 animate-spin" />} Subscribe Free
+            </button>
+          </form>
+        )}
+        {state === 'error' && <p className="text-sm text-red-200 mt-3 text-center">{msg}</p>}
+        <p className="text-xs text-white/70 mt-3 text-center">
+          No spam. Unsubscribe anytime. By subscribing you agree to our <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        </p>
+      </div>
+    );
+  }
 
   const dark = variant === 'dark';
   return (
