@@ -10,6 +10,7 @@ import ContentTracker from '../../../components/shared/ContentTracker';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
+import NewsletterForm from '../../../components/shared/NewsletterForm';
 import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
 import { optimizeContentHtml } from '../../../lib/images';
 import { shareMetadata } from '../../../lib/shareImage';
@@ -123,6 +124,8 @@ export default async function BlogPostPage({ params }: Props) {
             />
 
             <FaqSection faqs={blog.faqs} />
+
+            <div className="my-8"><NewsletterForm /></div>
 
             {/* Comments — reserved section, keeps its own overflow guard so
                 guest-submitted text can never widen the grid track. Built

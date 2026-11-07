@@ -11,6 +11,7 @@ import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
 import ShareButtons from '../../../components/shared/ShareButtons';
+import NewsletterForm from '../../../components/shared/NewsletterForm';
 import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
 import { optimizeContentHtml } from '../../../lib/images';
 import { shareMetadata } from '../../../lib/shareImage';
@@ -159,6 +160,8 @@ export default async function JobDetailPage({ params }: Props) {
             </div>
 
             <div className="mb-6"><FaqSection faqs={job.faqs} /></div>
+
+            <div className="mb-6"><NewsletterForm /></div>
 
             {/* Comments — reserved section in its own card so it never
                 crowds the job details above. Overflow-guarded for

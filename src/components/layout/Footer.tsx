@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLenis } from 'lenis/react';
 import { GraduationCap, Mail, Phone, MapPin, MessageCircle, Tag, FileText, Briefcase, FileCheck2, Keyboard } from 'lucide-react';
 import PortalLink from './PortalLink';
+import NewsletterForm from '../shared/NewsletterForm';
 import { SOCIAL_LINKS } from '../../lib/siteConfig';
 
 const Footer: React.FC = () => {
@@ -105,6 +106,8 @@ const Footer: React.FC = () => {
             </ul>
           </div>
         </div>
+
+        <div className="max-w-xl mb-10"><NewsletterForm variant="dark" /></div>
 
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-3">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">

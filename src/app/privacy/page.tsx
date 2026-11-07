@@ -32,7 +32,7 @@ export default function PrivacyPage() {
             <Shield className="w-3.5 h-3.5" /> Legal
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">Privacy Policy</h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: November 3, 2026</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: November 6, 2026</p>
         </div>
       </div>
 
@@ -117,13 +117,21 @@ export default function PrivacyPage() {
           usage statistics.
         </p>
 
-        <h2 className={h2}>9. Changes to This Policy</h2>
+        <h2 className={h2}>9. Newsletter</h2>
+        <p className={p}>
+          If you subscribe to our newsletter, we use your email address only to send you new jobs, articles and
+          updates from TestGenius. Your address is stored with our email service provider (Brevo) and is never
+          sold. Every email contains an unsubscribe link, and you can also ask us to remove you at any time via
+          our <Link href="/contact" className={link}>contact page</Link>.
+        </p>
+
+        <h2 className={h2}>10. Changes to This Policy</h2>
         <p className={p}>
           We may update this Privacy Policy from time to time. Material changes will be reflected by updating the
           "Last updated" date at the top of this page.
         </p>
 
-        <h2 className={h2}>10. Contact</h2>
+        <h2 className={h2}>11. Contact</h2>
         <p className={p}>
           Questions about this Privacy Policy can be sent via our <Link href="/contact" className={link}>contact page</Link>.
         </p>
