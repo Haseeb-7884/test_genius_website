@@ -15,7 +15,7 @@ export default function WhyTestGenius({ totalMCQs }: { totalMCQs: number }) {
       : { icon: Briefcase, iconCls: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10', title: 'Jobs & Exam Guides', desc: 'Latest job openings and preparation articles for Pakistani exams, in one place.' },
     { icon: BookOpen, iconCls: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10', title: `${totalMCQs.toLocaleString()}+ Questions`, desc: 'Subject-wise MCQs with easy, medium and hard levels and instant answers.' },
     { icon: Smartphone, iconCls: 'text-gray-500 bg-gray-100 dark:bg-gray-500/10', title: 'Mobile-First', desc: 'Built for slower connections. Loads fast and stays usable on any device.' },
-    { icon: Bot, iconCls: 'text-[#7c3aed] bg-purple-50 dark:bg-purple-500/10', title: 'AI Study Assistant', desc: 'Geni answers your doubts in plain Urdu or English, 24/7.' },
+    { icon: Bot, iconCls: 'text-[#7c3aed] bg-purple-50 dark:bg-purple-500/10', title: 'Study Assistant', desc: 'Geni answers your doubts in plain Urdu or English, 24/7.' },
     { icon: Lock, iconCls: 'text-[#1e3a5f] bg-gray-100 dark:bg-white/5 dark:text-gray-300', title: '100% Free', desc: 'No subscription, no paywalls, no signup. Everything is free to use.' },
   ];
 

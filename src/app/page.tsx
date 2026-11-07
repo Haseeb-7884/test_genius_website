@@ -27,6 +27,7 @@ import GeniPromo from '../components/home/GeniPromo';
 import About from '../components/home/About';
 import OurProducts from '../components/home/OurProducts';
 import ContactSection from '../components/home/ContactForm';
+import { getSiteSettings } from '../lib/siteSettings';
 // The old "Ready to test your knowledge?" banner is replaced by the newsletter section.
 // import CTA from '../components/home/CTA';
 import NewsletterSection from '../components/home/NewsletterSection';
@@ -76,6 +77,7 @@ export const metadata: Metadata = {
 // (and every other crawler) sees fully-populated content immediately —
 // no waiting on client-side JavaScript to fetch and render it.
 export default async function HomePage() {
+  const st = await getSiteSettings();
   const data = await fetchHomePageData();
 
   return (
@@ -104,7 +106,7 @@ export default async function HomePage() {
           Add this back only with genuine user feedback. */}
       {/* <Testimonials /> */}
       <OurProducts />
-      <ContactSection />
+      <ContactSection email={st.contact_email} phone={st.contact_phone} whatsappNumber={st.whatsapp_number} />
       <FollowFacebook />
       <NewsletterSection />
     </>

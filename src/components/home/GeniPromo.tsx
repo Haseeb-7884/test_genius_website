@@ -1,6 +1,6 @@
 'use client';
 
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { playfair } from '../../lib/fonts';
 import Reveal from './Reveal';
 
@@ -19,11 +19,8 @@ export default function GeniPromo() {
 
       <div className="max-w-4xl mx-auto relative text-center">
         <Reveal>
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white/10 text-purple-200 rounded-full text-sm font-medium mb-5">
-            <Sparkles className="w-3.5 h-3.5" /> Powered by AI
-          </span>
           <h2 className={`${playfair.className} text-3xl md:text-4xl font-bold text-white mb-4`}>
-            Meet <span className="italic bg-gradient-to-r from-purple-300 to-blue-300 bg-clip-text text-transparent">Geni</span> — your study assistant
+            Meet <span className="italic bg-gradient-to-r from-purple-300 to-blue-300 bg-clip-text text-transparent">Geni</span> — your study helper
           </h2>
           <p className="text-gray-300 max-w-xl mx-auto mb-10 leading-relaxed">
             Available across every page, Geni answers questions about any topic on the platform — in plain Urdu or

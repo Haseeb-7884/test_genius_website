@@ -8,16 +8,7 @@ import Reveal from './Reveal';
 // used in Footer.tsx. Kept here too (not imported from there) since this is
 // a tiny, framework-free constant; if this ever needs to change in more
 // than these two places, it's worth promoting to a shared lib/constants.ts.
-const CONTACT_PHONE_DISPLAY = '+92 300 4439221';
-const CONTACT_PHONE_TEL = '+923004439221'; // tel: link — no spaces
-const CONTACT_WHATSAPP_NUMBER = '923004439221'; // wa.me — no leading +, no spaces
-const WHATSAPP_HREF = `https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi TestGenius, I have a question about')}`;
-
-const contactPoints = [
-  { icon: Mail, title: 'Email Us', detail: 'support@testgenius.pk', sub: 'We reply within 24 hours', href: 'mailto:support@testgenius.pk' },
-  { icon: Phone, title: 'Call Us', detail: CONTACT_PHONE_DISPLAY, sub: 'Mon–Fri, 9am–6pm', href: `tel:${CONTACT_PHONE_TEL}` },
-  { icon: MapPin, title: 'Location', detail: 'Available in Pakistan', sub: '100% online platform', href: null },
-];
+interface ContactProps { email: string; phone: string; whatsappNumber: string }
 
 // Real WhatsApp glyph (not lucide's generic MessageCircle) so this reads as
 // unmistakably WhatsApp at a glance, not just "some chat icon" — official
@@ -30,7 +21,13 @@ function WhatsAppLogo({ className }: { className?: string }) {
   );
 }
 
-export default function ContactSection() {
+export default function ContactSection({ email, phone, whatsappNumber }: ContactProps) {
+  const WHATSAPP_HREF = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi TestGenius, I have a question about')}`;
+  const contactPoints = [
+    { icon: Mail, title: 'Email Us', detail: email, sub: 'We reply within 24 hours', href: `mailto:${email}` },
+    { icon: Phone, title: 'Call Us', detail: phone, sub: 'Mon–Fri, 9am–6pm', href: `tel:${phone.replace(/[^\d+]/g, '')}` },
+    { icon: MapPin, title: 'Location', detail: 'Available in Pakistan', sub: '100% online platform', href: null as string | null },
+  ];
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [contactSent, setContactSent] = useState(false);
 
@@ -130,7 +127,7 @@ export default function ContactSection() {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-white">Chat with us on WhatsApp</h3>
-                <p className="text-emerald-50/90 text-sm">{CONTACT_PHONE_DISPLAY} — usually replies within minutes</p>
+                <p className="text-emerald-50/90 text-sm">{phone} — usually replies within minutes</p>
               </div>
             </div>
             <span className="flex-shrink-0 inline-flex items-center gap-2 px-6 py-3 bg-white text-[#1DA851] rounded-full font-semibold text-sm group-hover:scale-[1.03] transition-transform">

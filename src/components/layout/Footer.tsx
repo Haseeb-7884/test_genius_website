@@ -1,36 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useLenis } from 'lenis/react';
 import { GraduationCap, Mail, Phone, MapPin, MessageCircle, Tag, FileText, Briefcase, FileCheck2, Keyboard } from 'lucide-react';
 import PortalLink from './PortalLink';
-import { SOCIAL_LINKS } from '../../lib/siteConfig';
 
-const Footer: React.FC = () => {
-  const pathname = usePathname();
-  const router = useRouter();
-  // Same reasoning as Navbar's scrollTo — go through the Lenis instance
-  // (root:true on SmoothScroll makes it globally reachable via this hook)
-  // instead of native scrollIntoView, so the two smooth-scroll systems
-  // don't fight each other and produce janky/double-animated scrolling.
-  // Falls back to native scrollIntoView if Lenis isn't mounted (e.g.
-  // prefers-reduced-motion is on, so SmoothScroll renders nothing).
-  const lenis = useLenis();
+interface FooterProps {
+  contactEmail: string;
+  contactPhone: string;
+  whatsappNumber: string;
+  social: { facebook: string; instagram: string; linkedin: string; youtube: string };
+}
 
-  const scrollTo = (id: string) => {
-    const jump = () => {
-      if (lenis) lenis.scrollTo(`#${id}`, { offset: -80 });
-      else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-    };
-    if (pathname !== '/') {
-      router.push('/');
-      setTimeout(jump, 300);
-      return;
-    }
-    jump();
-  };
-
+const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNumber, social }) => {
   return (
     <footer className="bg-gradient-to-b from-[#1e3a5f] to-[#162d4a] dark:from-[#0a0f1e] dark:to-[#060b17] text-white pt-14 pb-6 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -47,14 +28,22 @@ const Footer: React.FC = () => {
               A free exam-preparation website for Pakistan. Practice MCQs, read preparation guides, and find the latest job openings — all in one place.
             </p>
             <div className="flex items-center gap-3 mt-4">
-              <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="TestGenius on Facebook"
+              {social.facebook && <a href={social.facebook} target="_blank" rel="noopener noreferrer" aria-label="TestGenius on Facebook"
                 className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#7c3aed] flex items-center justify-center transition">
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.5-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21h3z" /></svg>
-              </a>
-              <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="TestGenius on Instagram"
+              </a>}
+              {social.instagram && <a href={social.instagram} target="_blank" rel="noopener noreferrer" aria-label="TestGenius on Instagram"
                 className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#7c3aed] flex items-center justify-center transition">
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-white" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" className="fill-white" /></svg>
-              </a>
+              </a>}
+              {social.linkedin && <a href={social.linkedin} target="_blank" rel="noopener noreferrer" aria-label="TestGenius on LinkedIn"
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#7c3aed] flex items-center justify-center transition">
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white" aria-hidden="true"><path d="M6.94 8.5H3.56V20h3.38V8.5ZM5.25 3a1.96 1.96 0 1 0 0 3.92 1.96 1.96 0 0 0 0-3.92ZM20.44 13.4c0-3.1-1.65-4.9-4.3-4.9-1.4 0-2.35.77-2.74 1.5V8.5H10V20h3.4v-6.1c0-1.6.3-3.15 2.28-3.15 1.95 0 1.98 1.83 1.98 3.25V20h3.4l-.62-6.6Z" /></svg>
+              </a>}
+              {social.youtube && <a href={social.youtube} target="_blank" rel="noopener noreferrer" aria-label="TestGenius on YouTube"
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#7c3aed] flex items-center justify-center transition">
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.3 5 12 5 12 5s-6.3 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2C2 8.76 2 12 2 12s0 3.24.4 4.8a2.5 2.5 0 0 0 1.76 1.77C5.7 19 12 19 12 19s6.3 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77C22 15.24 22 12 22 12s0-3.24-.4-4.8ZM10 15V9l5.2 3L10 15Z" /></svg>
+              </a>}
             </div>
           </div>
 
@@ -71,8 +60,10 @@ const Footer: React.FC = () => {
             <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Quick Links</h3>
             <ul className="space-y-2.5">
               <li><Link href="/" className="text-gray-400 hover:text-white text-sm transition">Home</Link></li>
-              <li><button onClick={() => scrollTo('about')} className="text-gray-400 hover:text-white text-sm transition">About</button></li>
-              <li><button onClick={() => scrollTo('contact')} className="text-gray-400 hover:text-white text-sm transition">Contact</button></li>
+              <li><Link href="/about" className="text-gray-400 hover:text-white text-sm transition">About</Link></li>
+              <li><Link href="/contact" className="text-gray-400 hover:text-white text-sm transition">Contact</Link></li>
+              <li><Link href="/privacy" className="text-gray-400 hover:text-white text-sm transition">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="text-gray-400 hover:text-white text-sm transition">Terms &amp; Conditions</Link></li>
               {/* /login and /register live in the separate React app */}
               <li><PortalLink href="/login" className="text-gray-400 hover:text-white text-sm transition">Login</PortalLink></li>
               <li><PortalLink href="/register" className="text-gray-400 hover:text-white text-sm transition">Register Free</PortalLink></li>
@@ -82,9 +73,9 @@ const Footer: React.FC = () => {
           <div>
             <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h3>
             <ul className="space-y-3">
-              <li><a href="mailto:support@testgenius.pk" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> support@testgenius.pk</a></li>
-              <li><a href="tel:+923004439221" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> +92 300 4439221</a></li>
-              <li><a href="https://wa.me/923004439221" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><MessageCircle className="w-4 h-4 text-purple-300 flex-shrink-0" /> WhatsApp Us</a></li>
+              <li><a href={`mailto:${contactEmail}`} className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> {contactEmail}</a></li>
+              <li><a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`} className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> {contactPhone}</a></li>
+              <li><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><MessageCircle className="w-4 h-4 text-purple-300 flex-shrink-0" /> WhatsApp Us</a></li>
               <li className="flex items-center gap-2 text-gray-400 text-sm"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available in Pakistan</li>
             </ul>
           </div>

@@ -1,3 +1,5 @@
+import { getSiteSettings } from '../../lib/siteSettings';
+import { sanitizeHtml } from '../../lib/sanitizeHtml';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Shield } from 'lucide-react';
@@ -14,7 +16,11 @@ const p = 'text-gray-600 dark:text-gray-300 leading-relaxed mb-4';
 const ul = 'list-disc pl-6 space-y-2 mb-4 text-gray-600 dark:text-gray-300';
 const link = 'text-[#7c3aed] hover:underline font-medium';
 
-export default function PrivacyPage() {
+export const revalidate = 300;
+
+export default async function PrivacyPage() {
+  const st = await getSiteSettings();
+  const custom = st.legal_privacy_html;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -32,10 +38,13 @@ export default function PrivacyPage() {
             <Shield className="w-3.5 h-3.5" /> Legal
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">Privacy Policy</h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: November 6, 2026</p>
+          {!custom && <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: November 6, 2026</p>}
         </div>
       </div>
 
+      {custom ? (
+        <div className="max-w-7xl mx-auto px-4 py-12 tg-legal" dangerouslySetInnerHTML={{ __html: sanitizeHtml(custom) }} />
+      ) : (
       <div className="max-w-7xl mx-auto px-4 py-12">
         <p className={p}>
           This Privacy Policy explains what information TestGenius collects, how we use it, and the choices you
@@ -136,6 +145,7 @@ export default function PrivacyPage() {
           Questions about this Privacy Policy can be sent via our <Link href="/contact" className={link}>contact page</Link>.
         </p>
       </div>
+      )}
     </>
   );
 }

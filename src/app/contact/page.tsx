@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Mail, Phone } from 'lucide-react';
 import { ldJson, breadcrumbLd, SITE_URL } from '../../lib/structuredData';
-import { SOCIAL_LINKS } from '../../lib/siteConfig';
+import { getSiteSettings } from '../../lib/siteSettings';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
@@ -13,7 +13,10 @@ export const metadata: Metadata = {
 const p = 'text-gray-600 dark:text-gray-300 leading-relaxed mb-4';
 const link = 'text-[#7c3aed] hover:underline font-medium';
 
-export default function ContactPage() {
+export const revalidate = 300;
+
+export default async function ContactPage() {
+  const st = await getSiteSettings();
   const ld = [
     { '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact TestGenius', url: `${SITE_URL}/contact` },
     breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }]),
@@ -33,15 +36,22 @@ export default function ContactPage() {
         </p>
         <p className={p}>
           <Mail className="inline w-4 h-4 mr-1 text-[#7c3aed]" />
-          <a href="mailto:support@testgenius.pk" className={link}>support@testgenius.pk</a>
+          <a href={`mailto:${st.contact_email}`} className={link}>{st.contact_email}</a>
         </p>
         <p className={p}>
           <Phone className="inline w-4 h-4 mr-1 text-[#7c3aed]" />
-          WhatsApp / phone: <a href="https://wa.me/923004439221" className={link} rel="noopener noreferrer" target="_blank">+92 300 4439221</a>
+          WhatsApp / phone: <a href={`https://wa.me/${st.whatsapp_number}`} className={link} rel="noopener noreferrer" target="_blank">{st.contact_phone}</a>
         </p>
         <p className={p}>
-          You can also reach us on <a href={SOCIAL_LINKS.facebook} className={link} rel="noopener noreferrer" target="_blank">Facebook</a> or{' '}
-          <a href={SOCIAL_LINKS.instagram} className={link} rel="noopener noreferrer" target="_blank">Instagram</a>.
+          You can also reach us on{' '}
+          {[['Facebook', st.facebook_url], ['Instagram', st.instagram_url], ['LinkedIn', st.linkedin_url], ['YouTube', st.youtube_url]]
+            .filter(([, url]) => url)
+            .map(([name, url], i, arr) => (
+              <span key={name}>
+                <a href={url} className={link} rel="noopener noreferrer" target="_blank">{name}</a>
+                {i < arr.length - 2 ? ', ' : i === arr.length - 2 ? ' or ' : ''}
+              </span>
+            ))}.
         </p>
       </div>
     </>

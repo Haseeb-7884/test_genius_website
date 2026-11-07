@@ -1,3 +1,5 @@
+import { getSiteSettings } from '../../lib/siteSettings';
+import { sanitizeHtml } from '../../lib/sanitizeHtml';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
@@ -13,7 +15,11 @@ const h2 = 'text-xl font-bold text-[#1e3a5f] dark:text-white mt-8 mb-3';
 const p = 'text-gray-600 dark:text-gray-300 leading-relaxed mb-4';
 const link = 'text-[#7c3aed] hover:underline font-medium';
 
-export default function DisclaimerPage() {
+export const revalidate = 300;
+
+export default async function DisclaimerPage() {
+  const st = await getSiteSettings();
+  const custom = st.legal_disclaimer_html;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -31,10 +37,13 @@ export default function DisclaimerPage() {
             <AlertTriangle className="w-3.5 h-3.5" /> Legal
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">Disclaimer</h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: July 19, 2026</p>
+          {!custom && <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: July 19, 2026</p>}
         </div>
       </div>
 
+      {custom ? (
+        <div className="max-w-7xl mx-auto px-4 py-12 tg-legal" dangerouslySetInnerHTML={{ __html: sanitizeHtml(custom) }} />
+      ) : (
       <div className="max-w-7xl mx-auto px-4 py-12">
         <p className={p}>
           Please read this Disclaimer carefully before using TestGenius. It sets out important limitations on how
@@ -105,6 +114,7 @@ export default function DisclaimerPage() {
           Questions about this Disclaimer can be directed to us via the <Link href="/" className={link}>homepage</Link>.
         </p>
       </div>
+      )}
     </>
   );
 }

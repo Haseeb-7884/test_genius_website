@@ -135,7 +135,21 @@ export async function fetchGuestPracticeLimit(
   }
 }
 
-async function fetchMcqStats(supabase: Awaited<ReturnType<typeof createClient>>): Promise<McqStatRow[]> {
+// ── Subjects/categories the admin has hidden (is_hidden = true) ──────────────
+// Tolerant of the migration not being run yet (missing column => nothing hidden).
+async function hiddenCategoryIdsUncached(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('categories').select('id').eq('is_hidden', true);
+  if (error || !data) return [];
+  return (data as { id: string }[]).map((r) => r.id);
+}
+export const hiddenCategoryIds = unstable_cache(hiddenCategoryIdsUncached, ['hidden-category-ids'], { revalidate: 120, tags: ['catalog'] });
+async function hiddenSet(): Promise<Set<string>> { return new Set(await hiddenCategoryIds()); }
+// A row is hidden if it, or its parent category, is hidden.
+const notHidden = (hidden: Set<string>) => (c: { id: string; parent_id?: string | null }) =>
+  !hidden.has(c.id) && !(c.parent_id && hidden.has(c.parent_id));
+
+async function fetchMcqStatsRaw(supabase: Awaited<ReturnType<typeof createClient>>): Promise<McqStatRow[]> {
   const { data, error } = await supabase.rpc('get_subcategory_mcq_public_stats');
   if (!error) return (data || []) as McqStatRow[];
 
@@ -150,6 +164,12 @@ async function fetchMcqStats(supabase: Awaited<ReturnType<typeof createClient>>)
   const retry = await supabase.rpc('get_subcategory_mcq_public_stats');
   if (retry.error) { console.error('[fetchMcqStats] retry also failed:', retry.error); return []; }
   return (retry.data || []) as McqStatRow[];
+}
+
+async function fetchMcqStats(supabase: Awaited<ReturnType<typeof createClient>>): Promise<McqStatRow[]> {
+  const [rows, hidden] = await Promise.all([fetchMcqStatsRaw(supabase), hiddenSet()]);
+  if (hidden.size === 0) return rows;
+  return rows.filter((r) => !hidden.has(r.subcategory_id) && !hidden.has(r.category_id));
 }
 
 // Approved comment counts for one page of blog or job cards — a single
@@ -238,7 +258,8 @@ export async function fetchHomePageData(): Promise<HomePageData> {
   }
 
   // ── Build category tree (parents + children) ──────────────────────────────
-  const allCategories = categoriesResult.data || [];
+  const hiddenH = await hiddenSet();
+  const allCategories = (categoriesResult.data || []).filter(notHidden(hiddenH));
   const parents = allCategories.filter((c) => !c.parent_id);
   const categoryTree: CategoryWithChildren[] = parents.map((parent) => ({
     ...parent,
@@ -324,7 +345,8 @@ async function fetchAllCategoriesDataUncached(): Promise<{ categoryTree: Categor
 
   if (categoriesResult.error) console.error('[fetchAllCategoriesData] categories query failed:', categoriesResult.error);
 
-  const allCategories = (categoriesResult.data || []) as Category[];
+  const hiddenA = await hiddenSet();
+  const allCategories = ((categoriesResult.data || []) as Category[]).filter(notHidden(hiddenA));
   const parents = allCategories.filter((c) => !c.parent_id);
   const categoryTree: CategoryWithChildren[] = parents.map((parent) => ({
     ...parent,
@@ -508,8 +530,9 @@ async function fetchCategoryDetailDataUncached(categorySlug: string): Promise<{
   const categoryResult = await supabase.from('categories').select('id, name, description, slug, parent_id').eq('slug', categorySlug).maybeSingle();
   if (categoryResult.error) console.error('[fetchCategoryDetailData] category query failed:', categoryResult.error);
 
+  const hiddenD = await hiddenSet();
   const category = (categoryResult.data as Category) || null;
-  if (!category) return { category: null, subcategories: [] };
+  if (!category || hiddenD.has(category.id)) return { category: null, subcategories: [] };
 
   const [childrenResult, mcqStats] = await Promise.all([
     supabase.from('categories').select('id, name, description, slug, parent_id').eq('parent_id', category.id),
@@ -525,7 +548,7 @@ async function fetchCategoryDetailDataUncached(categorySlug: string): Promise<{
 
   return {
     category,
-    subcategories: (childrenResult.data || []).map((sub) => ({
+    subcategories: (childrenResult.data || []).filter((sub) => !hiddenD.has(sub.id)).map((sub) => ({
       ...(sub as Category),
       stats: statsMap[sub.id] || { total: 0, easy: 0, medium: 0, hard: 0 },
     })),
@@ -679,7 +702,9 @@ async function fetchSubjectDetailDataUncached(subjectSlug: string): Promise<{
   if (subResult.error) console.error('[fetchSubjectDetailData] subcategory query failed:', subResult.error);
   if (!subResult.error && !subResult.data) console.error(`[fetchSubjectDetailData] no category row found for slug: "${subjectSlug}" — check this slug actually exists in the categories table`);
 
-  const subject = (subResult.data as Category) || null;
+  const hiddenS = await hiddenSet();
+  const subjectRaw = (subResult.data as Category) || null;
+  const subject = subjectRaw && !hiddenS.has(subjectRaw.id) && !(subjectRaw.parent_id && hiddenS.has(subjectRaw.parent_id)) ? subjectRaw : null;
   if (!subject) {
     return { subject: null, parentCategoryName: null, parentCategorySlug: null, stats: { total: 0, easy: 0, medium: 0, hard: 0 }, relatedBlogs: [], relatedJobs: [], latestQuestions: [] };
   }

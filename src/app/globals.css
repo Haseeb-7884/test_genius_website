@@ -69,3 +69,14 @@ a[href]:active { opacity: 0.85; }
 .dark .tg-table-wrap th, .dark .tg-table-wrap td { border-bottom-color: rgba(255,255,255,0.08); }
 .dark .tg-table-wrap td:first-child { color: #e9e3ff; }
 .dark .tg-table-wrap tbody tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+
+/* Admin-written legal pages (Privacy / Terms / Disclaimer from Site Settings) */
+.tg-legal { color: #4b5563; line-height: 1.75; }
+.dark .tg-legal { color: #d1d5db; }
+.tg-legal h2 { font-size: 1.25rem; font-weight: 700; color: #1e3a5f; margin: 2rem 0 .75rem; }
+.dark .tg-legal h2 { color: #fff; }
+.tg-legal h3 { font-size: 1.1rem; font-weight: 700; margin: 1.5rem 0 .5rem; }
+.tg-legal p { margin-bottom: 1rem; }
+.tg-legal ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+.tg-legal ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
+.tg-legal a { color: #7c3aed; font-weight: 500; text-decoration: underline; }

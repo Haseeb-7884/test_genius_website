@@ -8,15 +8,18 @@ import GeniChatWidget from '../components/shared/GeniChatWidget';
 import NavProgress from '../components/layout/NavProgress';
 import PageViewTracker from '../components/shared/PageViewTracker';
 import GoogleAnalytics from '../components/shared/GoogleAnalytics';
-import { SOCIAL_LINKS } from '../lib/siteConfig';
+import AnnouncementBar from '../components/layout/AnnouncementBar';
+import { getSiteSettings } from '../lib/siteSettings';
 import './globals.css';
 
 // Site-wide default metadata — individual pages can override any of this
 // via their own generateMetadata export (the home page does, below).
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const st = await getSiteSettings();
+  return {
   title: {
-    default: 'TestGenius — Free MCQ Learning Platform for Pakistan',
-    template: '%s | TestGenius',
+    default: `${st.site_title} — ${st.site_tagline}`,
+    template: `%s | ${st.site_title}`,
   },
   description: 'Practice verified MCQs for NTS, CSS, and university admissions in Pakistan. Read expert exam guides and find your next career opportunity — free, no signup needed.',
   metadataBase: new URL('https://testgenius.pk'),
@@ -42,8 +45,11 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
 };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const st = await getSiteSettings();
+  const socialLinks = [st.facebook_url, st.instagram_url, st.linkedin_url, st.youtube_url].filter(Boolean);
   // Site-wide structured data — helps Google understand this is an
   // organization/website (not just generic content), which can influence
   // how the site appears in search results (sitelinks, knowledge panel).
@@ -52,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     '@graph': [
       {
         '@type': 'Organization',
-        name: 'TestGenius',
+        name: st.site_title,
         url: 'https://testgenius.pk',
         // Was pointing at /logo.png, which doesn't exist anywhere in
         // /public — a 404'ing logo reference actively hurts eligibility
@@ -60,11 +66,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         // a real file (180x180, well above Google's 112x112 minimum).
         logo: 'https://testgenius.pk/apple-icon.png',
         description: 'Free MCQ practice website for NTS, CSS, PPSC, FPSC and university admission tests in Pakistan, with exam-prep articles and the latest job openings.',
-        sameAs: Object.values(SOCIAL_LINKS),
+        sameAs: socialLinks,
         areaServed: { '@type': 'Country', name: 'Pakistan' },
         contactPoint: {
           '@type': 'ContactPoint',
-          telephone: '+92-300-4439221',
+          telephone: st.contact_phone.replace(/\s+/g, '-'),
           contactType: 'customer support',
           areaServed: 'PK',
           availableLanguage: ['English', 'Urdu'],
@@ -107,9 +113,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <NavProgress />
             <PageViewTracker />
             <GoogleAnalytics />
+            <AnnouncementBar text={st.announcement_text} link={st.announcement_link} />
             <Navbar />
             <main className="flex-1">{children}</main>
-            <Footer />
+            <Footer
+              contactEmail={st.contact_email}
+              contactPhone={st.contact_phone}
+              whatsappNumber={st.whatsapp_number}
+              social={{ facebook: st.facebook_url, instagram: st.instagram_url, linkedin: st.linkedin_url, youtube: st.youtube_url }}
+            />
             <GeniChatWidget />
           </ThemeProvider>
         </AuthSessionProvider>
