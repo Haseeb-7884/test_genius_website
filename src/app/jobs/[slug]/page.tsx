@@ -171,7 +171,7 @@ export default async function JobDetailPage({ params }: Props) {
             </section>
           </article>
 
-          <aside className="space-y-5 lg:sticky lg:top-24 self-start">
+          <aside className="space-y-5 lg:sticky lg:top-24 self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {PORTAL_LINKS_ENABLED && job.subcategory_id && subcategoryName && (
               <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />

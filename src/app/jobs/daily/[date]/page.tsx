@@ -53,7 +53,7 @@ export default async function JobsDayPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <div className="bg-gradient-to-br from-gray-50 via-white to-emerald-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#0a2e1f] py-12 px-4 border-b border-gray-100 dark:border-gray-800">
-        <div className="max-w-4xl mx-auto text-center">
+        <div className="max-w-7xl mx-auto text-center">
           <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 rounded-full text-sm font-medium mb-4">
             <Briefcase className="w-3.5 h-3.5" /> {isToday ? "Today's Jobs" : 'Jobs by Day'}
           </span>
@@ -62,7 +62,7 @@ export default async function JobsDayPage({ params }: Props) {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
         <DayPicker kind="jobs" active={day} />
         <DayNav kind="jobs" day={day} />
 
@@ -73,7 +73,7 @@ export default async function JobsDayPage({ params }: Props) {
             <Link href="/jobs" className="inline-block mt-4 text-[#7c3aed] font-medium hover:underline">See all jobs →</Link>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {jobs.map((job) => (
               <li key={job.id}>
                 <Link href={`/jobs/${job.slug}`} className="group flex items-center gap-3 bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-3 hover:shadow-lg hover:-translate-y-0.5 transition">

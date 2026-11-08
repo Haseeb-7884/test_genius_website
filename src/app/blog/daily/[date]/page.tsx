@@ -53,7 +53,7 @@ export default async function BlogDayPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <div className="bg-gradient-to-br from-gray-50 via-white to-purple-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#1a1040] py-12 px-4 border-b border-gray-100 dark:border-gray-800">
-        <div className="max-w-4xl mx-auto text-center">
+        <div className="max-w-7xl mx-auto text-center">
           <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-4">
             <FileText className="w-3.5 h-3.5" /> {isToday ? "Today's Articles" : 'Articles by Day'}
           </span>
@@ -62,7 +62,7 @@ export default async function BlogDayPage({ params }: Props) {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
         <DayPicker kind="blog" active={day} />
         <DayNav kind="blog" day={day} />
 
@@ -73,7 +73,7 @@ export default async function BlogDayPage({ params }: Props) {
             <Link href="/blog" className="inline-block mt-4 text-[#7c3aed] font-medium hover:underline">See all articles →</Link>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {posts.map((post) => (
               <li key={post.id}>
                 <Link href={`/blog/${post.slug}`} className="group flex items-center gap-3 bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-3 hover:shadow-lg hover:-translate-y-0.5 transition">

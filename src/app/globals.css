@@ -11,7 +11,13 @@
    scrolling to see. Doesn't affect any intentional horizontal scroll
    *within* a component (e.g. a table wrapped in its own overflow-x-auto).
 */
-html, body { max-width: 100vw; overflow-x: hidden; }
+html, body { max-width: 100vw; }
+html { overflow-x: hidden; }
+/* body must NOT be overflow:hidden — that makes it a scroll container and breaks
+   position:sticky (e.g. the sidebars on job/article pages). `clip` clips the same
+   way without creating a scroll container. */
+body { overflow-x: hidden; }
+@supports (overflow: clip) { body { overflow-x: clip; } }
 /* Add these to your existing globals.css — animations used across the
    home page sections (Hero's fade-up entrance, the floating background blobs) */
 
