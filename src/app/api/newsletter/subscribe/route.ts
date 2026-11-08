@@ -26,13 +26,29 @@ function limited(ip: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
-  let body: { email?: string; website?: string } = {};
+  let body: { email?: string; website?: string; credential?: string } = {};
   try { body = await req.json(); } catch { /* handled below */ }
 
   // Hidden "website" field: real people leave it empty, bots fill it in.
   if (body.website) return NextResponse.json({ ok: true });
 
-  const email = (body.email || '').trim().toLowerCase();
+  let email = (body.email || '').trim().toLowerCase();
+
+  // "Continue with Google": the browser sends a Google ID token; we verify it
+  // with Google and take the verified email from it (never trust a typed one).
+  if (body.credential) {
+    const gid = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    try {
+      const v = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(body.credential)}`);
+      const t = await v.json().catch(() => ({}));
+      if (!v.ok || !gid || t.aud !== gid || String(t.email_verified) !== 'true' || !t.email) {
+        return NextResponse.json({ ok: false, error: 'Google sign-in could not be verified. Please enter your email instead.' }, { status: 400 });
+      }
+      email = String(t.email).toLowerCase();
+    } catch {
+      return NextResponse.json({ ok: false, error: 'Google sign-in failed. Please enter your email instead.' }, { status: 502 });
+    }
+  }
   if (!EMAIL_RE.test(email) || email.length > 120) {
     return NextResponse.json({ ok: false, error: 'Please enter a valid email address.' }, { status: 400 });
   }

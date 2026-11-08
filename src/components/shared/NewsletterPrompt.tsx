@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { GraduationCap, X, Loader2, CheckCircle2, BellRing } from 'lucide-react';
 
@@ -19,6 +19,9 @@ export default function NewsletterPrompt() {
   const [website, setWebsite] = useState('');
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [msg, setMsg] = useState('');
+  const [gid, setGid] = useState<string | null>(null); // null = still loading
+  const [manual, setManual] = useState(false);
+  const gbtn = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (SKIP.some((p) => pathname?.startsWith(p))) return;
@@ -26,7 +29,7 @@ export default function NewsletterPrompt() {
       const v = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (v && (v.done || Date.now() < v.until)) return;
     } catch { /* ignore */ }
-    const t = setTimeout(() => setOpen(true), 6000);
+    const t = setTimeout(() => setOpen(true), 2000);
     return () => clearTimeout(t);
   }, [pathname]);
 
@@ -35,13 +38,12 @@ export default function NewsletterPrompt() {
   };
   const deny = () => { remember(false); setOpen(false); };
 
-  const accept = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const send = async (payload: { email?: string; credential?: string }) => {
     setState('loading'); setMsg('');
     try {
       const res = await fetch('/api/newsletter/subscribe', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, website }),
+        body: JSON.stringify({ ...payload, website }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -54,6 +56,36 @@ export default function NewsletterPrompt() {
       } else { setState('error'); setMsg(data.error || 'Something went wrong. Please try again.'); }
     } catch { setState('error'); setMsg('Network problem. Please try again.'); }
   };
+  const accept = (e: React.FormEvent) => { e.preventDefault(); send({ email }); };
+
+  // Ask the server for the Google client ID (empty = Google not configured → email box).
+  useEffect(() => {
+    if (!open || gid !== null) return;
+    fetch('/api/newsletter/config', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => { if (d.googleClientId) setGid(d.googleClientId); else { setGid(''); setManual(true); } })
+      .catch(() => { setGid(''); setManual(true); });
+  }, [open, gid]);
+
+  // Google one-tap button: shows "Continue as <name>" when the visitor is signed in to Google.
+  useEffect(() => {
+    if (!open || !gid || manual || state === 'done') return;
+    const w = window as any;
+    const init = () => {
+      if (!w.google?.accounts?.id || !gbtn.current) return;
+      w.google.accounts.id.initialize({ client_id: gid, callback: (r: { credential: string }) => send({ credential: r.credential }) });
+      w.google.accounts.id.renderButton(gbtn.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 300 });
+    };
+    // If Google's button hasn't drawn after 4s (blocked/unavailable), fall back to the email box.
+    const guard = setTimeout(() => { if (gbtn.current && !gbtn.current.childElementCount) setManual(true); }, 4000);
+    if (w.google?.accounts?.id) { init(); return () => clearTimeout(guard); }
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.defer = true;
+    sc.onload = init; sc.onerror = () => setManual(true);
+    document.head.appendChild(sc);
+    return () => clearTimeout(guard);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, gid, manual, state]);
 
   if (!open) return null;
   return (
@@ -74,7 +106,18 @@ export default function NewsletterPrompt() {
             <BellRing className="w-4 h-4 mt-0.5 text-[#7c3aed] flex-shrink-0" />
             Get important notifications immediately — new jobs and articles, straight to your inbox.
           </p>
-          <form onSubmit={accept} className="space-y-2">
+          {!manual && gid && (
+            <div className="space-y-2">
+              <div ref={gbtn} className="flex justify-center min-h-[44px]" />
+              {state === 'loading' && <p className="text-xs text-gray-500 text-center">Subscribing…</p>}
+              {state === 'error' && <p className="text-xs text-red-500 text-center">{msg}</p>}
+              <div className="flex items-center justify-between pt-1">
+                <button type="button" onClick={() => setManual(true)} className="text-xs text-[#7c3aed] underline">Use another email</button>
+                <button type="button" onClick={deny} className="px-4 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5">Deny</button>
+              </div>
+            </div>
+          )}
+          {manual && <form onSubmit={accept} className="space-y-2">
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email address" aria-label="Email address"
               className="w-full px-3 py-2 rounded-lg text-sm border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f172a] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/60" />
             <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)}
@@ -86,7 +129,7 @@ export default function NewsletterPrompt() {
               </button>
               <button type="button" onClick={deny} className="px-4 py-2 rounded-lg border border-gray-200 dark:border-white/10 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5">Deny</button>
             </div>
-          </form>
+          </form>}
         </>
       )}
     </div>
