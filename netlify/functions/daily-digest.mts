@@ -5,7 +5,7 @@
 //
 // Turned OFF until you set NEWSLETTER_AUTO_SEND=true in Netlify.
 // Netlify env vars needed: BREVO_API_KEY, BREVO_LIST_ID, BREVO_SENDER_EMAIL
-// (a sender verified in Brevo, e.g. support@testgenius.pk), NEXT_PUBLIC_SUPABASE_URL,
+// (a sender verified in Brevo, e.g. updates@testgenius.pk; optional BREVO_REPLY_TO, default support@testgenius.pk), NEXT_PUBLIC_SUPABASE_URL,
 // NEXT_PUBLIC_SUPABASE_ANON_KEY (already set for the site).
 import { createClient } from '@supabase/supabase-js';
 
@@ -72,7 +72,9 @@ export default async () => {
     body: JSON.stringify({
       name: `Daily digest ${day}`,
       subject: `${jobs.length ? `${jobs.length} new job${jobs.length === 1 ? '' : 's'}` : ''}${jobs.length && blogs.length ? ' & ' : ''}${blogs.length ? `${blogs.length} new article${blogs.length === 1 ? '' : 's'}` : ''} on TestGenius`,
-      sender: { name: 'TestGenius', email: senderEmail },
+      sender: { name: 'TestGenius Updates', email: senderEmail },
+      // Replies to the newsletter go to the support inbox.
+      replyTo: process.env.BREVO_REPLY_TO || 'support@testgenius.pk',
       htmlContent: html,
       recipients: { listIds: [listId] },
     }),

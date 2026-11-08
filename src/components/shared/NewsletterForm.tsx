@@ -23,7 +23,7 @@ export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' 
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         setState('done');
-        setMsg(data.confirm ? 'Almost done! Check your inbox and click the confirmation link.' : 'You are subscribed. Thank you!');
+        setMsg(data.already ? 'You are already subscribed. Thank you!' : data.confirm ? 'Almost done! Check your inbox and click the confirmation link.' : 'You are subscribed. Thank you!');
         setEmail('');
       } else { setState('error'); setMsg(data.error || 'Something went wrong. Please try again.'); }
     } catch { setState('error'); setMsg('Network problem. Please try again.'); }

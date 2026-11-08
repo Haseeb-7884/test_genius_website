@@ -53,6 +53,15 @@ export async function POST(req: NextRequest) {
   const headers = { 'api-key': apiKey, 'content-type': 'application/json', accept: 'application/json' };
 
   try {
+    // Already on our list? Tell the visitor instead of registering twice.
+    const chk = await fetch(`https://api.brevo.com/v3/contacts/${encodeURIComponent(email)}`, { headers });
+    if (chk.ok) {
+      const c = await chk.json().catch(() => ({}));
+      if (Array.isArray(c.listIds) && c.listIds.includes(listId) && !c.emailBlacklisted) {
+        return NextResponse.json({ ok: true, already: true });
+      }
+    }
+
     const res = templateId
       ? await fetch('https://api.brevo.com/v3/contacts/doubleOptinConfirmation', {
           method: 'POST', headers,
@@ -72,7 +81,7 @@ export async function POST(req: NextRequest) {
     }
     const text = await res.text();
     if (res.status === 400 && /already exist|duplicate/i.test(text)) {
-      return NextResponse.json({ ok: true, confirm: !!templateId });
+      return NextResponse.json({ ok: true, already: true });
     }
     console.error('[newsletter] Brevo error', res.status, text.slice(0, 300));
     return NextResponse.json({ ok: false, error: 'Could not subscribe right now. Please try again later.' }, { status: 502 });

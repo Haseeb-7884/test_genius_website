@@ -8,6 +8,7 @@ import GeniChatWidget from '../components/shared/GeniChatWidget';
 import NavProgress from '../components/layout/NavProgress';
 import PageViewTracker from '../components/shared/PageViewTracker';
 import GoogleAnalytics from '../components/shared/GoogleAnalytics';
+import NewsletterPrompt from '../components/shared/NewsletterPrompt';
 import AnnouncementBar from '../components/layout/AnnouncementBar';
 import { getSiteSettings } from '../lib/siteSettings';
 import './globals.css';
@@ -123,6 +124,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               social={{ facebook: st.facebook_url, instagram: st.instagram_url, linkedin: st.linkedin_url, youtube: st.youtube_url }}
             />
             <GeniChatWidget />
+            <NewsletterPrompt />
           </ThemeProvider>
         </AuthSessionProvider>
       </body>
