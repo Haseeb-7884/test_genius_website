@@ -70,7 +70,8 @@ export default function NewsletterPrompt() {
   // Google one-tap button: shows "Continue as <name>" when the visitor is signed in to Google.
   useEffect(() => {
     if (!open || !gid || manual || state === 'done') return;
-    const w = window as any;
+    type GId = { initialize: (o: { client_id: string; callback: (r: { credential: string }) => void }) => void; renderButton: (el: HTMLElement, o: Record<string, unknown>) => void };
+    const w = window as unknown as { google?: { accounts?: { id?: GId } } };
     const init = () => {
       if (!w.google?.accounts?.id || !gbtn.current) return;
       w.google.accounts.id.initialize({ client_id: gid, callback: (r: { credential: string }) => send({ credential: r.credential }) });
@@ -89,7 +90,7 @@ export default function NewsletterPrompt() {
 
   if (!open) return null;
   return (
-    <div role="dialog" aria-label="Newsletter" className="fixed z-[60] bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-96 rounded-2xl bg-white dark:bg-[#111d35] border border-gray-200 dark:border-white/10 shadow-2xl p-5">
+    <div role="dialog" aria-label="Newsletter" className="fixed z-[60] bottom-24 left-4 right-4 sm:left-auto sm:right-5 sm:w-96 rounded-2xl bg-white dark:bg-[#111d35] border border-gray-200 dark:border-white/10 shadow-2xl p-5">
       <button onClick={deny} aria-label="Close" className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"><X className="w-4 h-4" /></button>
       <div className="flex items-center gap-3 mb-3">
         <div className="w-10 h-10 bg-gradient-to-br from-purple-400 to-[#7c3aed] rounded-xl flex items-center justify-center shadow">
