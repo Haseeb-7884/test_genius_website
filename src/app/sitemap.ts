@@ -6,9 +6,35 @@ import { createClient } from '../lib/supabase/public';
 
 
 
-// Rebuilt at most once an hour, so categories/subjects/blogs/jobs the admin
-// adds appear in the sitemap automatically — no redeploy needed.
-export const revalidate = 3600;
+// Generated fresh on every request. It used to be built once at deploy time and
+// then served frozen (stale slugs, missing new subjects, identical lastmod on
+// every URL), which hurt indexing. Google fetches the sitemap rarely, so the
+// extra DB reads are negligible.
+export const dynamic = 'force-dynamic';
+
+type Row = { id: string; slug: string; parent_id: string | null; created_at?: string | null };
+type SB = Awaited<ReturnType<typeof createClient>>;
+
+// All rows of `categories` (parents or subjects) — paged so PostgREST's 1000-row cap
+// can never silently cut the list. Tolerant: if created_at is unavailable, retries without it.
+async function loadCategories(supabase: SB, parents: boolean): Promise<Row[]> {
+  const out: Row[] = [];
+  for (const cols of ['id, slug, parent_id, created_at', 'id, slug, parent_id']) {
+    out.length = 0;
+    let failed = false;
+    for (let from = 0; ; from += 1000) {
+      let q = supabase.from('categories').select(cols);
+      q = parents ? q.is('parent_id', null) : q.not('parent_id', 'is', null);
+      const { data, error } = await q.order('id').range(from, from + 999);
+      if (error) { failed = true; break; }
+      const rows = (data || []) as unknown as Row[];
+      out.push(...rows);
+      if (rows.length < 1000) break;
+    }
+    if (!failed) return out;
+  }
+  return [];
+}
 
 // Dynamically includes every published blog post, job posting, and category
 // — not just the static top-level pages. This is what actually helps Google
@@ -18,14 +44,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://testgenius.pk';
   const supabase = await createClient();
 
-  const [categoriesResult, subcategoriesResult, blogsResult, jobsResult, statsResult, hiddenResult] = await Promise.all([
-    supabase.from('categories').select('id, slug, parent_id').is('parent_id', null),
-    // /subject/[slug] pages — the actual per-subject MCQ pages, and the pages
-    // with the most real, unique, indexable content on the whole site —
-    // were missing from this sitemap entirely before this fix. Only
-    // categories (parent_id IS NULL) were included, never the subcategories
-    // underneath them.
-    supabase.from('categories').select('id, slug, parent_id').not('parent_id', 'is', null),
+  const [parentRows, subjectRows, blogsResult, jobsResult, statsResult, hiddenResult] = await Promise.all([
+    loadCategories(supabase, true),
+    loadCategories(supabase, false),
     supabase.from('blogs').select('slug, updated_at').eq('is_published', true),
     supabase.from('jobs').select('slug, updated_at').eq('is_published', true),
     supabase.rpc('get_subcategory_mcq_public_stats'),
@@ -34,7 +55,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const hiddenIds = new Set((((hiddenResult as { data?: { id: string }[] | null }).data) || []).map((r) => r.id));
   // Subjects with 0 MCQs are thin pages (noindex) — keep them out of the sitemap.
+  // If the stats call fails (or returns nothing) we do NOT filter, so a hiccup can never
+  // drop subjects from the sitemap.
+  const statsOk = !statsResult.error && (statsResult.data || []).length > 0;
   const nonEmpty = new Set(((statsResult.data || []) as { subcategory_id: string }[]).map((r) => r.subcategory_id));
+  const dateOf = (v?: string | null) => (v ? new Date(v) : undefined);
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: now, changeFrequency: 'daily', priority: 1 },
@@ -49,18 +74,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/contact`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
   ];
 
-  const categoryPages: MetadataRoute.Sitemap = (categoriesResult.data || []).filter((cat) => !hiddenIds.has((cat as { id: string }).id)).map((cat) => ({
+  const categoryPages: MetadataRoute.Sitemap = parentRows.filter((cat) => !hiddenIds.has(cat.id)).map((cat) => ({
     url: `${baseUrl}/categories/${cat.slug}`,
-    lastModified: now,
+    lastModified: dateOf(cat.created_at),
     changeFrequency: 'weekly',
     priority: 0.7,
   }));
 
   // Higher priority than category pages — these are where the real,
   // unique MCQ content and stats actually live, one per subject.
-  const subjectPages: MetadataRoute.Sitemap = (subcategoriesResult.data || []).filter((sub) => !hiddenIds.has((sub as { id: string }).id) && (nonEmpty.size === 0 || nonEmpty.has((sub as { id: string }).id))).map((sub) => ({
+  const subjectPages: MetadataRoute.Sitemap = subjectRows.filter((sub) => !hiddenIds.has(sub.id) && !(sub.parent_id && hiddenIds.has(sub.parent_id)) && (!statsOk || nonEmpty.has(sub.id))).map((sub) => ({
     url: `${baseUrl}/subject/${sub.slug}`,
-    lastModified: now,
+    lastModified: dateOf(sub.created_at),
     changeFrequency: 'weekly',
     priority: 0.8,
   }));

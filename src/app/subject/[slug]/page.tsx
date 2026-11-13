@@ -1,3 +1,5 @@
+import { sanitizeHtml } from '../../../lib/sanitizeHtml';
+import { shareMetadata } from '../../../lib/shareImage';
 import { mixPhrase, levelsClause, countsList } from '../../../lib/mcqText';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: meta.meta_title ? { absolute: meta.meta_title } : `${subject.name} MCQs with Answers — Free Practice Online`,
     description,
     alternates: { canonical: `/subject/${subject.slug}` },
-    openGraph: { title: meta.meta_title || `${subject.name} MCQs with Answers | TestGenius`, description, url: `/subject/${subject.slug}`, type: 'website' },
+    ...shareMetadata({ title: meta.meta_title || `${subject.name} MCQs with Answers | TestGenius`, description, path: `/subject/${subject.slug}` }),
     // Subjects with no questions are thin pages — keep them out of the index
     // until they have content (they still render normally for visitors).
     ...(stats.total === 0 ? { robots: { index: false, follow: true } } : {}),
@@ -134,7 +136,9 @@ export default async function SubjectPage({ params }: Props) {
             <ArrowLeft className="w-3.5 h-3.5" /> {parentCategoryName || 'Categories'}
           </Link>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">{subject.name}</h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">{subject.description || `Practice MCQs and read articles about ${subject.name}`}</p>
+          {subject.description && /<[a-z][\s\S]*>/i.test(subject.description)
+            ? <div className="text-gray-600 dark:text-gray-400 mb-6 [&_a]:text-[#7c3aed] [&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(subject.description) }} />
+            : <p className="text-gray-600 dark:text-gray-400 mb-6">{subject.description || `Practice MCQs and read articles about ${subject.name}`}</p>}
 
           <div className="flex items-center gap-2 flex-wrap mb-6">
             {stats.easy > 0 && <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">{stats.easy} Easy</span>}
@@ -230,9 +234,10 @@ export default async function SubjectPage({ params }: Props) {
       )}
 
       <div className="max-w-4xl mx-auto px-4 pb-12 space-y-10">
-        {isLoggedIn && relatedJobs.length > 0 && (
+        {relatedJobs.length > 0 && (
           <section>
-            <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><Briefcase className="w-5 h-5" /> Related Jobs</h2>
+            <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-1 flex items-center gap-2"><Briefcase className="w-5 h-5" /> Jobs that need {subject.name}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Live job posts linked to this subject.</p>
             <div className="grid sm:grid-cols-2 gap-4">
               {relatedJobs.map((job) => (
                 <Link key={job.id} href={`/jobs/${job.slug}`} className="group bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-4 hover:shadow-lg transition block">

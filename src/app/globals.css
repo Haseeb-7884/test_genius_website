@@ -86,3 +86,19 @@ a[href]:active { opacity: 0.85; }
 .tg-legal ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
 .tg-legal ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
 .tg-legal a { color: #7c3aed; font-weight: 500; text-decoration: underline; }
+
+/* WhatsApp channel button: gentle glow so it catches the eye */
+@keyframes waGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(37,211,102,.55), 0 8px 20px rgba(20,83,45,.3); } 50% { box-shadow: 0 0 0 10px rgba(37,211,102,0), 0 8px 20px rgba(20,83,45,.3); } }
+.wa-wrap { animation: waGlow 2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .wa-wrap { animation: none; } .wa-wrap .animate-ping { animation: none; } }
+
+/* Newsletter card slides in from the top-right */
+@keyframes nlSlide { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+.nl-slide { animation: nlSlide .45s ease-out both; }
+
+/* Links inside job / article text: clearly blue, underlined and clickable.
+   (The `prose` classes alone style nothing here because the Tailwind typography plugin is not installed.) */
+.prose a { color: #2563eb; text-decoration: underline; text-underline-offset: 2px; font-weight: 500; cursor: pointer; overflow-wrap: anywhere; }
+.prose a:hover { color: #1d4ed8; }
+.dark .prose a { color: #60a5fa; }
+.dark .prose a:hover { color: #93c5fd; }

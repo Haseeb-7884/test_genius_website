@@ -5,6 +5,8 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { fetchCategoryDetailData, fetchCategoryMeta, fetchSlugRedirect } from '../../../lib/data';
 import SearchSortBar from '../../../components/shared/SearchSortBar';
+import { shareMetadata } from '../../../lib/shareImage';
+import Pagination from '../../../components/shared/Pagination';
 import SubcategoriesGridTable from '../../../components/categories/SubcategoriesGridTable';
 import { FaqSection } from '../../../components/shared/AnswerBlocks';
 import { faqLd } from '../../../lib/structuredData';
@@ -14,7 +16,7 @@ export const revalidate = 300;
 
 interface Props {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ search?: string; sort?: string }>;
+  searchParams: Promise<{ search?: string; sort?: string; page?: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -38,7 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/categories/${category.slug}` },
-    openGraph: { title: meta.meta_title || `${category.name} MCQs with Answers | TestGenius`, description, url: `/categories/${category.slug}`, type: 'website' },
+    // og:image falls back to the branded site image so every share has a preview.
+    ...shareMetadata({ title: meta.meta_title || `${category.name} MCQs with Answers | TestGenius`, description, path: `/categories/${category.slug}` }),
   };
 }
 
@@ -75,6 +78,11 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
   filtered = [...filtered].sort((a, b) =>
     sort === 'mcqs' ? b.stats.total - a.stats.total : a.name.localeCompare(b.name)
   );
+
+  // Pagination (24 subjects per page, crawlable ?page=N links).
+  const PAGE_SIZE = 24;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(Math.max(0, parseInt(sp.page || '0', 10) || 0), totalPages - 1);
 
   const jsonLd = [
     {
@@ -163,7 +171,10 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             {search ? `No subjects match "${search}".` : 'No subjects available in this category yet.'}
           </p>
         ) : (
-          <SubcategoriesGridTable rows={filtered} />
+          <>
+            <SubcategoriesGridTable rows={filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE)} />
+            <Pagination basePath={`/categories/${slug}`} page={safePage} totalPages={totalPages} params={{ search: sp.search, sort: sp.sort }} />
+          </>
         )}
 
         {/* Real, crawlable text for this category (search engines rank pages

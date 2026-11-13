@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Layers } from 'lucide-react';
 import { fetchAllCategoriesData } from '../../lib/data';
 import SearchSortBar from '../../components/shared/SearchSortBar';
+import Pagination from '../../components/shared/Pagination';
 import CategoriesGridTable from '../../components/categories/CategoriesGridTable';
 
 // Re-generate at most every 5 minutes so MCQ counts and FAQ text never go stale.
@@ -26,13 +27,15 @@ const sortOptions = [
 ];
 
 interface Props {
-  searchParams: Promise<{ search?: string; sort?: string }>;
+  searchParams: Promise<{ search?: string; sort?: string; page?: string }>;
 }
 
 export default async function CategoriesPage({ searchParams }: Props) {
   const params = await searchParams;
   const search = (params.search || '').toLowerCase().trim();
   const sort = params.sort || 'name';
+  const PAGE_SIZE = 24;
+  const page = Math.max(0, parseInt(params.page || '0', 10) || 0);
 
   const { categoryTree, poolStats } = await fetchAllCategoriesData();
   const totalMCQs = poolStats.reduce((s, c) => s + c.totalQuestions, 0);
@@ -53,6 +56,10 @@ export default async function CategoriesPage({ searchParams }: Props) {
     count: mcqCountForCategory(cat.id),
     color: categoryColors[i % categoryColors.length],
   }));
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages - 1);
+  const pageRows = rows.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -91,7 +98,8 @@ export default async function CategoriesPage({ searchParams }: Props) {
         ) : (
           <>
             <p className="text-sm text-gray-400 mb-2">{totalMCQs.toLocaleString()} total MCQs across {rows.length} categories</p>
-            <CategoriesGridTable rows={rows} />
+            <CategoriesGridTable rows={pageRows} />
+            <Pagination basePath="/categories" page={safePage} totalPages={totalPages} params={{ search: params.search, sort: params.sort }} />
           </>
         )}
       </div>

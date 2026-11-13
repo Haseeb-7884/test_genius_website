@@ -1,3 +1,4 @@
+import StickySidebar from '../../../components/shared/StickySidebar';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SmartImage from '../../../components/shared/SmartImage';
@@ -7,8 +8,6 @@ import { fetchJobBySlugData } from '../../../lib/data';
 import { JobType } from '../../../types';
 import CommentsSection from '../../../components/shared/CommentsSection';
 import ContentTracker from '../../../components/shared/ContentTracker';
-import PortalLink from '../../../components/layout/PortalLink';
-import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
 import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
 import ShareButtons from '../../../components/shared/ShareButtons';
 import NewsletterForm from '../../../components/shared/NewsletterForm';
@@ -56,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function JobDetailPage({ params }: Props) {
   const { slug } = await params;
-  const { job, relatedJobs, relatedBlogs, subcategoryName, category } = await fetchJobBySlugData(slug);
+  const { job, relatedJobs, relatedBlogs, subject, category } = await fetchJobBySlugData(slug);
 
   if (!job) notFound();
 
@@ -123,6 +122,23 @@ export default async function JobDetailPage({ params }: Props) {
 
               <QuickAnswer text={job.quick_answer} />
 
+              {/* Data-driven link to the related practice subject (set in the admin: "Related practice subject"). */}
+              {subject && (
+                <Link
+                  href={`/subject/${subject.slug}`}
+                  className="group flex items-center gap-4 mb-6 rounded-2xl bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] p-4 sm:p-5 text-white hover:shadow-xl hover:shadow-purple-900/20 transition"
+                >
+                  <span className="flex-shrink-0 w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center"><Brain className="w-6 h-6" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-base sm:text-lg leading-snug">
+                      Practise {subject.total > 0 ? `${subject.total.toLocaleString()} free ` : 'free '}{subject.name} MCQs now
+                    </span>
+                    <span className="block text-sm text-purple-100">Prepare for this job with instant answers, no signup needed.</span>
+                  </span>
+                  <span className="flex-shrink-0 text-sm font-semibold bg-white text-[#1e3a5f] px-3 py-1.5 rounded-lg group-hover:bg-gray-100 transition">Start →</span>
+                </Link>
+              )}
+
               <div
                 className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full [&_img]:h-auto min-w-0 break-words"
                 dangerouslySetInnerHTML={{ __html: optimizeContentHtml(job.description, job.title) }}
@@ -171,15 +187,15 @@ export default async function JobDetailPage({ params }: Props) {
             </section>
           </article>
 
-          <aside className="space-y-5 lg:sticky lg:top-24 self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {PORTAL_LINKS_ENABLED && job.subcategory_id && subcategoryName && (
+          <StickySidebar className="space-y-5">
+            {subject && (
               <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
-                <h3 className="font-bold mb-1">Prepare with {subcategoryName} MCQs</h3>
+                <h3 className="font-bold mb-1">Prepare with {subject.name} MCQs</h3>
                 <p className="text-sm text-purple-100 mb-4">Sharpen your skills before you apply.</p>
-                <PortalLink href={`/quiz/${job.subcategory_id}`} className="inline-block w-full text-center py-2.5 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm hover:bg-gray-100 transition">
-                  Attempt MCQs
-                </PortalLink>
+                <Link href={`/subject/${subject.slug}`} className="inline-block w-full text-center py-2.5 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm hover:bg-gray-100 transition">
+                  Practise {subject.name} MCQs
+                </Link>
               </div>
             )}
 
@@ -210,7 +226,7 @@ export default async function JobDetailPage({ params }: Props) {
                 </div>
               </div>
             )}
-          </aside>
+          </StickySidebar>
         </div>
       </div>
     </>

@@ -13,7 +13,7 @@ interface ContactProps { email: string; phone: string; whatsappNumber: string }
 // Real WhatsApp glyph (not lucide's generic MessageCircle) so this reads as
 // unmistakably WhatsApp at a glance, not just "some chat icon" — official
 // brand mark, single-color so it can sit on the brand-green background below.
-function WhatsAppLogo({ className }: { className?: string }) {
+export function WhatsAppLogo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" fill="currentColor" className={className} aria-hidden="true">
       <path d="M16.004 3C9.374 3 3.998 8.373 3.998 15c0 2.357.675 4.556 1.838 6.42L3 29l7.76-2.787A12.93 12.93 0 0 0 16.004 27C22.634 27 28 21.627 28 15S22.634 3 16.004 3Zm0 23.4a10.36 10.36 0 0 1-5.288-1.447l-.379-.225-4.605 1.654 1.527-4.578-.246-.392A10.36 10.36 0 0 1 5.6 15c0-5.744 4.66-10.4 10.404-10.4C21.742 4.6 26.4 9.256 26.4 15S21.742 26.4 16.004 26.4Zm5.723-7.797c-.313-.157-1.853-.914-2.14-1.018-.287-.105-.497-.157-.706.157-.21.313-.812 1.018-.996 1.227-.183.21-.366.236-.679.079-.313-.157-1.322-.487-2.518-1.553-.931-.83-1.56-1.856-1.744-2.17-.183-.314-.02-.483.138-.64.141-.14.313-.366.47-.549.157-.183.209-.314.313-.523.105-.21.052-.392-.026-.549-.079-.157-.706-1.701-.967-2.33-.254-.612-.512-.529-.706-.539l-.601-.01c-.209 0-.549.078-.837.392-.287.313-1.096 1.07-1.096 2.61s1.122 3.028 1.278 3.237c.157.21 2.21 3.374 5.354 4.732.748.323 1.33.516 1.785.66.75.239 1.433.205 1.973.124.602-.09 1.853-.757 2.114-1.488.261-.732.261-1.358.183-1.488-.078-.131-.287-.21-.6-.366Z" />

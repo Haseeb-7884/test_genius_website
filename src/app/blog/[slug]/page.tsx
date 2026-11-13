@@ -1,3 +1,4 @@
+import StickySidebar from '../../../components/shared/StickySidebar';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SmartImage from '../../../components/shared/SmartImage';
@@ -136,7 +137,7 @@ export default async function BlogPostPage({ params }: Props) {
           </article>
 
           {/* Sidebar — related MCQs + jobs, matching the original React app's cross-linking */}
-          <aside className="space-y-5 lg:sticky lg:top-24 self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <StickySidebar className="space-y-5">
             {PORTAL_LINKS_ENABLED && blog.subcategory_id && subcategoryName && (
               <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
@@ -175,7 +176,7 @@ export default async function BlogPostPage({ params }: Props) {
                 </div>
               </div>
             )}
-          </aside>
+          </StickySidebar>
         </div>
       </div>
     </>

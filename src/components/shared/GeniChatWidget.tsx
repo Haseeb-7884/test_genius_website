@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Sparkles, X, Send, Loader2 } from 'lucide-react';
+import WhatsAppChannel from './WhatsAppChannel';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -169,6 +170,8 @@ export default function GeniChatWidget() {
           </div>
         </div>
       )}
+
+      <WhatsAppChannel />
 
       {/* Floating toggle button */}
       <button

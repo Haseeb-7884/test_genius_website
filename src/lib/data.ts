@@ -656,7 +656,7 @@ export async function fetchJobBySlugData(slug: string) {
     .maybeSingle();
 
   if (error) console.error('[fetchJobBySlugData] query failed:', error);
-  if (!job) return { job: null, relatedJobs: [], relatedBlogs: [], subcategoryName: null, category: null as ContentCategoryLite | null };
+  if (!job) return { job: null, relatedJobs: [], relatedBlogs: [], subcategoryName: null, subject: null as { name: string; slug: string; total: number } | null, category: null as ContentCategoryLite | null };
 
   const [relatedJobsResult, relatedBlogsResult, subcategoryResult, latestJobsResult, latestBlogsResult, categoryResult] = await Promise.all([
     job.content_category_id
@@ -668,7 +668,7 @@ export async function fetchJobBySlugData(slug: string) {
           .eq('content_category_id', job.content_category_id).eq('is_published', true).limit(SIDEBAR_COUNT)
       : Promise.resolve({ data: [] }),
     job.subcategory_id
-      ? supabase.from('categories').select('name').eq('id', job.subcategory_id).maybeSingle()
+      ? supabase.from('categories').select('name, slug').eq('id', job.subcategory_id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from('jobs').select(JOB_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
     supabase.from('blogs').select(BLOG_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
@@ -677,11 +677,21 @@ export async function fetchJobBySlugData(slug: string) {
       : Promise.resolve({ data: null }),
   ]);
 
+  // Live MCQ count for the linked practice subject (drives "Practise N free MCQs").
+  let subjectTotal = 0;
+  if (job.subcategory_id) {
+    const rows = await fetchMcqStatsRaw(supabase);
+    subjectTotal = rows.filter((r) => r.subcategory_id === job.subcategory_id).reduce((n, r) => n + (r.total || 0), 0);
+  }
+
   return {
     job: job as JobPost,
     relatedJobs: topUp((relatedJobsResult.data || []) as JobListItem[], (latestJobsResult.data || []) as JobListItem[], job.id),
     relatedBlogs: topUp((relatedBlogsResult.data || []) as BlogListItem[], (latestBlogsResult.data || []) as BlogListItem[], ''),
     subcategoryName: subcategoryResult.data?.name || null,
+    subject: subcategoryResult.data?.slug
+      ? { name: subcategoryResult.data.name as string, slug: subcategoryResult.data.slug as string, total: subjectTotal }
+      : null,
     category: (categoryResult.data || null) as ContentCategoryLite | null,
   };
 }

@@ -8,6 +8,7 @@ import GeniChatWidget from '../components/shared/GeniChatWidget';
 import NavProgress from '../components/layout/NavProgress';
 import PageViewTracker from '../components/shared/PageViewTracker';
 import GoogleAnalytics from '../components/shared/GoogleAnalytics';
+import { ADSENSE_PUB_ID } from '../lib/adsense';
 import NewsletterPrompt from '../components/shared/NewsletterPrompt';
 import AnnouncementBar from '../components/layout/AnnouncementBar';
 import { getSiteSettings } from '../lib/siteSettings';
@@ -94,14 +95,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* AdSense: only loads once the owner sets NEXT_PUBLIC_ADSENSE_PUB_ID (e.g. pub-1234567890123456) in Netlify. */}
-        {process.env.NEXT_PUBLIC_ADSENSE_PUB_ID && (
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${process.env.NEXT_PUBLIC_ADSENSE_PUB_ID}`}
-            crossOrigin="anonymous"
-          />
-        )}
+        {/* Google AdSense — loads on every page (publisher ID in lib/adsense.ts). */}
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADSENSE_PUB_ID}`}
+          crossOrigin="anonymous"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

@@ -23,14 +23,37 @@ export default function NewsletterPrompt() {
   const [manual, setManual] = useState(false);
   const gbtn = useRef<HTMLDivElement>(null);
 
+  const [gsiReady, setGsiReady] = useState(false);
+
+  // As soon as the page loads (not when the card opens): fetch the Google client ID and
+  // load Google's script in the background, so the account is already picked up when the
+  // card appears a few seconds later.
   useEffect(() => {
     if (SKIP.some((p) => pathname?.startsWith(p))) return;
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (v && (v.done || Date.now() < v.until)) return;
     } catch { /* ignore */ }
-    const t = setTimeout(() => setOpen(true), 2000);
-    return () => clearTimeout(t);
+
+    let cancelled = false;
+    fetch('/api/newsletter/config', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled) return;
+        if (!d.googleClientId) { setGid(''); setManual(true); return; }
+        setGid(d.googleClientId);
+        const w = window as unknown as { google?: { accounts?: { id?: unknown } } };
+        if (w.google?.accounts?.id) { setGsiReady(true); return; }
+        const sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.defer = true;
+        sc.onload = () => setGsiReady(true);
+        sc.onerror = () => setManual(true);
+        document.head.appendChild(sc);
+      })
+      .catch(() => { if (!cancelled) { setGid(''); setManual(true); } });
+
+    const t = setTimeout(() => setOpen(true), 3000);
+    return () => { cancelled = true; clearTimeout(t); };
   }, [pathname]);
 
   const remember = (done: boolean) => {
@@ -58,45 +81,29 @@ export default function NewsletterPrompt() {
   };
   const accept = (e: React.FormEvent) => { e.preventDefault(); send({ email }); };
 
-  // Ask the server for the Google client ID (empty = Google not configured → email box).
+  // Draw Google's "Continue as <name>" button (account is already picked up by Google).
   useEffect(() => {
-    if (!open || gid !== null) return;
-    fetch('/api/newsletter/config', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((d) => { if (d.googleClientId) setGid(d.googleClientId); else { setGid(''); setManual(true); } })
-      .catch(() => { setGid(''); setManual(true); });
-  }, [open, gid]);
-
-  // Google one-tap button: shows "Continue as <name>" when the visitor is signed in to Google.
-  useEffect(() => {
-    if (!open || !gid || manual || state === 'done') return;
+    if (!open || !gid || !gsiReady || manual || state === 'done') return;
     type GId = { initialize: (o: { client_id: string; callback: (r: { credential: string }) => void }) => void; renderButton: (el: HTMLElement, o: Record<string, unknown>) => void };
     const w = window as unknown as { google?: { accounts?: { id?: GId } } };
-    const init = () => {
-      if (!w.google?.accounts?.id || !gbtn.current) return;
-      w.google.accounts.id.initialize({ client_id: gid, callback: (r: { credential: string }) => send({ credential: r.credential }) });
-      w.google.accounts.id.renderButton(gbtn.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 300 });
-    };
-    // If Google's button hasn't drawn after 4s (blocked/unavailable), fall back to the email box.
+    if (!w.google?.accounts?.id || !gbtn.current) return;
+    w.google.accounts.id.initialize({ client_id: gid, callback: (r: { credential: string }) => send({ credential: r.credential }) });
+    w.google.accounts.id.renderButton(gbtn.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 280 });
+    // If the button still hasn't drawn after 4s (blocked/unavailable), fall back to the email box.
     const guard = setTimeout(() => { if (gbtn.current && !gbtn.current.childElementCount) setManual(true); }, 4000);
-    if (w.google?.accounts?.id) { init(); return () => clearTimeout(guard); }
-    const sc = document.createElement('script');
-    sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.defer = true;
-    sc.onload = init; sc.onerror = () => setManual(true);
-    document.head.appendChild(sc);
     return () => clearTimeout(guard);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, gid, manual, state]);
+  }, [open, gid, gsiReady, manual, state]);
 
   if (!open) return null;
   return (
-    <div role="dialog" aria-label="Newsletter" className="fixed z-[60] bottom-24 left-4 right-4 sm:left-auto sm:right-5 sm:w-96 rounded-2xl bg-white dark:bg-[#111d35] border border-gray-200 dark:border-white/10 shadow-2xl p-5">
+    <div role="dialog" aria-label="Newsletter" className="nl-slide fixed z-[60] top-[4.5rem] left-3 right-3 sm:left-auto sm:right-5 sm:w-80 rounded-2xl bg-white dark:bg-[#111d35] border border-gray-200 dark:border-white/10 shadow-xl p-4">
       <button onClick={deny} aria-label="Close" className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"><X className="w-4 h-4" /></button>
-      <div className="flex items-center gap-3 mb-3">
-        <div className="w-10 h-10 bg-gradient-to-br from-purple-400 to-[#7c3aed] rounded-xl flex items-center justify-center shadow">
-          <GraduationCap className="w-5 h-5 text-white" />
+      <div className="flex items-center gap-2.5 mb-2.5">
+        <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-[#7c3aed] rounded-xl flex items-center justify-center shadow">
+          <GraduationCap className="w-4 h-4 text-white" />
         </div>
-        <span className="text-lg font-bold text-[#1e3a5f] dark:text-white">TestGenius</span>
+        <span className="text-base font-bold text-[#1e3a5f] dark:text-white">TestGenius</span>
       </div>
 
       {state === 'done' ? (
@@ -105,7 +112,7 @@ export default function NewsletterPrompt() {
         <>
           <p className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200 mb-3">
             <BellRing className="w-4 h-4 mt-0.5 text-[#7c3aed] flex-shrink-0" />
-            Get important notifications immediately — new jobs and articles, straight to your inbox.
+            Get new jobs and articles in your inbox, as soon as they are posted.
           </p>
           {!manual && gid && (
             <div className="space-y-2">
