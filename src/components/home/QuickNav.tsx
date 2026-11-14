@@ -3,20 +3,19 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLenis } from 'lenis/react';
-import { BookOpen, FileText, Briefcase, Boxes, Info, Mail } from 'lucide-react';
+import { BookOpen, FileText, Briefcase, Info, Mail } from 'lucide-react';
 
 // A visitor landing on the homepage has no map of what's actually on this
 // site until they scroll through every section — this is that map, right
 // under the hero, before they've had to scroll at all. Mixes real page
 // links (Categories/Blog/Jobs — these are full pages, not homepage
 // sections) with same-page smooth-scroll for things that only live on the
-// homepage (Our Products, About, Contact). Same Lenis scrollTo pattern as
+// homepage (About, Contact). Same Lenis scrollTo pattern as
 // Navbar/Footer, so it doesn't fight the rest of the page's smooth scroll.
 const navItems = [
   { label: 'Practice MCQs', icon: BookOpen, href: '/categories' },
   { label: 'Blog', icon: FileText, href: '/blog' },
   { label: 'Jobs', icon: Briefcase, href: '/jobs' },
-  { label: 'Our Products', icon: Boxes, scrollId: 'our-products' },
   { label: 'About', icon: Info, scrollId: 'about' },
   { label: 'Contact', icon: Mail, scrollId: 'contact' },
 ];

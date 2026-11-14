@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { GraduationCap, Mail, Phone, MapPin, MessageCircle, Tag, FileText, Briefcase, FileCheck2, Keyboard } from 'lucide-react';
+import { GraduationCap, Mail, Phone, MapPin, MessageCircle, Tag, FileText, Briefcase } from 'lucide-react';
 import PortalLink from './PortalLink';
 
 interface FooterProps {
@@ -15,9 +15,9 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
   return (
     <footer className="bg-gradient-to-b from-[#1e3a5f] to-[#162d4a] dark:from-[#0a0f1e] dark:to-[#060b17] text-white pt-14 pb-6 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-8 mb-10">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-9 mb-10">
 
-          <div className="md:col-span-2">
+          <div className="col-span-2">
             <div className="flex items-center space-x-2 mb-4">
               <div className="w-9 h-9 bg-gradient-to-br from-purple-400 to-[#7c3aed] rounded-xl flex items-center justify-center shadow-lg shadow-purple-900/30">
                 <GraduationCap className="w-5 h-5 text-white" />
@@ -70,7 +70,7 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 md:col-span-1 min-w-0">
             <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Contact</h3>
             <ul className="space-y-3">
               <li><a href={`mailto:${contactEmail}`} className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> {contactEmail}</a></li>
@@ -79,28 +79,12 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
               <li className="flex items-center gap-2 text-gray-400 text-sm"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available in Pakistan</li>
             </ul>
           </div>
-
-          <div>
-            <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Our Products</h3>
-            <ul className="space-y-2.5">
-              <li>
-                <a href="https://resumeginiues.netlify.app/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition">
-                  <FileCheck2 className="w-3.5 h-3.5" /> ResumeGenius
-                </a>
-              </li>
-              <li>
-                <a href="https://typegenius.app/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition">
-                  <Keyboard className="w-3.5 h-3.5" /> TypeGenius
-                </a>
-              </li>
-            </ul>
-          </div>
         </div>
 
-        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-3">
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+          <div className="flex flex-col lg:flex-row items-center gap-2 lg:gap-4">
             <p className="text-gray-400 text-sm">© {new Date().getFullYear()} TestGenius. All rights reserved.</p>
-            <div className="flex items-center gap-3 text-xs text-gray-500">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-gray-500">
               <Link href="/terms" className="hover:text-purple-300 transition">Terms &amp; Conditions</Link>
               <span className="text-gray-700">·</span>
               <Link href="/privacy" className="hover:text-purple-300 transition">Privacy Policy</Link>
@@ -114,7 +98,7 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
               <Link href="/editorial-policy" className="hover:text-purple-300 transition">Editorial Policy</Link>
             </div>
           </div>
-          <div className="flex items-center gap-3 text-xs text-gray-500">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-gray-500">
             <span>Built for learners in Pakistan 🇵🇰</span>
             <span className="text-gray-700">·</span>
             <span>testgenius.pk version 1.0.0</span>

@@ -25,7 +25,6 @@ import LatestJobs from '../components/home/LatestJobs';
 import WhyTestGenius from '../components/home/WhyTestGenius';
 import GeniPromo from '../components/home/GeniPromo';
 import About from '../components/home/About';
-import OurProducts from '../components/home/OurProducts';
 import ContactSection from '../components/home/ContactForm';
 import { getSiteSettings } from '../lib/siteSettings';
 // The old "Ready to test your knowledge?" banner is replaced by the newsletter section.
@@ -105,7 +104,6 @@ export default async function HomePage() {
       {/* Testimonials removed: the quotes were sample text, not real reviews.
           Add this back only with genuine user feedback. */}
       {/* <Testimonials /> */}
-      <OurProducts />
       <ContactSection email={st.contact_email} phone={st.contact_phone} whatsappNumber={st.whatsapp_number} />
       <FollowFacebook />
       <NewsletterSection />
