@@ -30,15 +30,54 @@ export default function ContactSection({ email, phone, whatsappNumber }: Contact
   ];
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [contactSent, setContactSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const [hp, setHp] = useState(''); // honeypot: bots fill it, people never see it
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Messages go to the site's inbox through EmailJS (set the three NEXT_PUBLIC_EMAILJS_* values in Netlify).
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: wire this to a real submission endpoint (e.g. a Supabase table
-    // or an email service) — currently just a visual confirmation, matching
-    // the original React version's behavior.
-    setContactSent(true);
-    setContactForm({ name: '', email: '', message: '' });
-    setTimeout(() => setContactSent(false), 4000);
+    if (hp || sending) return;
+    const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+    const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+    const key = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+    if (!service || !template || !key) {
+      setSendError(`Sending is not available right now. Please email us at ${email}.`);
+      return;
+    }
+    setSending(true); setSendError('');
+    try {
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          service_id: service,
+          template_id: template,
+          user_id: key,
+          template_params: {
+            from_name: contactForm.name.trim(),
+            from_email: contactForm.email.trim(),
+            // Aliases so the stock "Contact Us" template variables also work.
+            name: contactForm.name.trim(),
+            email: contactForm.email.trim(),
+            time: new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi' }),
+            reply_to: contactForm.email.trim(),
+            message: contactForm.message.trim(),
+            // Where the message came from (shown in the email so you can see which page/device it was sent from).
+            page_url: typeof window !== 'undefined' ? window.location.href : '',
+            device: typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 160) : '',
+          },
+        }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      setContactSent(true);
+      setContactForm({ name: '', email: '', message: '' });
+      setTimeout(() => setContactSent(false), 6000);
+    } catch {
+      setSendError(`Your message could not be sent. Please try again, or email us at ${email}.`);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -101,8 +140,12 @@ export default function ContactSection({ email, phone, whatsappNumber }: Contact
                     className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7c3aed] bg-white dark:bg-gray-800 text-gray-900 dark:text-white resize-none"
                     placeholder="How can we help you?" />
                 </div>
-                <button type="submit" className="w-full py-3 bg-[#7c3aed] text-white rounded-lg hover:bg-[#6d28d9] transition font-medium flex items-center justify-center gap-2">
-                  Send Message <ArrowRight className="w-4 h-4" />
+                {/* Honeypot — hidden from people */}
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)}
+                  style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
+                {sendError && <p className="text-sm text-red-500">{sendError}</p>}
+                <button type="submit" disabled={sending} className="w-full py-3 bg-[#7c3aed] text-white rounded-lg hover:bg-[#6d28d9] transition font-medium flex items-center justify-center gap-2 disabled:opacity-60">
+                  {sending ? 'Sending…' : <>Send Message <ArrowRight className="w-4 h-4" /></>}
                 </button>
               </form>
             )}

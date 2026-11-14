@@ -135,8 +135,8 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
         : `Pick any ${category.name} subject from the list above — each subject page shows a sample of its questions with answers before you start.`,
     },
     {
-      question: `Are correct answers and explanations available?`,
-      answer: `Yes. Subject pages show sample questions with their correct answers, and in a practice session every answer is checked instantly as you attempt it.`,
+      question: `Are the correct answers shown?`,
+      answer: `Yes. Subject pages show sample questions with their correct answers, and in a practice session every answer is checked instantly as you attempt it. Where a question has an explanation, it is shown with the answer.`,
     },
     {
       question: `How should I prepare for ${category.name} tests?`,

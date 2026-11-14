@@ -1,6 +1,6 @@
 import { sanitizeHtml } from '../../../lib/sanitizeHtml';
 import { shareMetadata } from '../../../lib/shareImage';
-import { mixPhrase, levelsClause, countsList } from '../../../lib/mcqText';
+import { mixPhrase, levelsClause, countsList, subjectGuide } from '../../../lib/mcqText';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -69,6 +69,7 @@ export default async function SubjectPage({ params }: Props) {
 
   // Real FAQs for this subject, built from its live data — the visible
   // FaqSection and the FAQPage JSON-LD below always say the same thing.
+  const guide = subjectGuide({ name: subject.name, parent: parentCategoryName, total: stats.total, easy: stats.easy, medium: stats.medium, hard: stats.hard, sampleQuestions: mcqPreview.map((q) => q.question_text) });
   const subjectFaqs = stats.total > 0 ? [
     {
       question: `How many ${subject.name} MCQs are there on TestGenius?`,
@@ -84,7 +85,11 @@ export default async function SubjectPage({ params }: Props) {
     },
     {
       question: `How should I prepare ${subject.name} for my test?`,
-      answer: `Work through the ${subject.name} questions in batches, read why each correct answer is right, and repeat the questions you got wrong until you can answer them confidently. Then take a timed quiz to check yourself under exam pressure.`,
+      answer: `Work through the ${subject.name} questions in batches, review each correct answer after you attempt it, and repeat the questions you got wrong until you can answer them confidently. Then take a timed quiz to check yourself under exam pressure.`,
+    },
+    {
+      question: `What kind of questions are in ${subject.name}?`,
+      answer: guide.intro,
     },
     {
       question: `Can I get a certificate for ${subject.name}?`,
@@ -230,6 +235,22 @@ export default async function SubjectPage({ params }: Props) {
               <> Explore more subjects in <Link href={`/categories/${parentCategorySlug}`} className="text-[#7c3aed] hover:underline">{parentCategoryName}</Link>.</>
             )}
           </p>
+        </section>
+      )}
+
+      {stats.total > 0 && (
+        <section className="max-w-4xl mx-auto px-4 pb-10">
+          <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-2">How to study {subject.name}</h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-2">{guide.intro}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-2">{guide.plan}</p>
+          {guide.samples.length > 0 && (
+            <>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-3 mb-1">Examples of questions in this subject:</p>
+              <ul className="list-disc pl-6 text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                {guide.samples.map((q) => <li key={q}>{q}</li>)}
+              </ul>
+            </>
+          )}
         </section>
       )}
 

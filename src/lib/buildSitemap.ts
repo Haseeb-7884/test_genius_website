@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 // Public client, not the cookie-aware one — sitemap.xml is pure public data
 // with no visitor-specific content, and cookies() would force this to
 // regenerate on every crawl request instead of being cached.
-import { createClient } from '../lib/supabase/public';
+import { createClient } from './supabase/public';
 
 
 
@@ -10,16 +10,15 @@ import { createClient } from '../lib/supabase/public';
 // then served frozen (stale slugs, missing new subjects, identical lastmod on
 // every URL), which hurt indexing. Google fetches the sitemap rarely, so the
 // extra DB reads are negligible.
-export const dynamic = 'force-dynamic';
 
-type Row = { id: string; slug: string; parent_id: string | null; created_at?: string | null };
+type Row = { id: string; slug: string; parent_id: string | null; created_at?: string | null; updated_at?: string | null };
 type SB = Awaited<ReturnType<typeof createClient>>;
 
 // All rows of `categories` (parents or subjects) — paged so PostgREST's 1000-row cap
 // can never silently cut the list. Tolerant: if created_at is unavailable, retries without it.
 async function loadCategories(supabase: SB, parents: boolean): Promise<Row[]> {
   const out: Row[] = [];
-  for (const cols of ['id, slug, parent_id, created_at', 'id, slug, parent_id']) {
+  for (const cols of ['id, slug, parent_id, created_at, updated_at', 'id, slug, parent_id, created_at', 'id, slug, parent_id']) {
     out.length = 0;
     let failed = false;
     for (let from = 0; ; from += 1000) {
@@ -39,7 +38,7 @@ async function loadCategories(supabase: SB, parents: boolean): Promise<Row[]> {
 // Dynamically includes every published blog post, job posting, and category
 // — not just the static top-level pages. This is what actually helps Google
 // discover and index individual content pages, not just list pages.
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const baseUrl = 'https://testgenius.pk';
   const supabase = await createClient();
@@ -76,7 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const categoryPages: MetadataRoute.Sitemap = parentRows.filter((cat) => !hiddenIds.has(cat.id)).map((cat) => ({
     url: `${baseUrl}/categories/${cat.slug}`,
-    lastModified: dateOf(cat.created_at),
+    lastModified: dateOf(cat.updated_at || cat.created_at),
     changeFrequency: 'weekly',
     priority: 0.7,
   }));
@@ -85,7 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // unique MCQ content and stats actually live, one per subject.
   const subjectPages: MetadataRoute.Sitemap = subjectRows.filter((sub) => !hiddenIds.has(sub.id) && !(sub.parent_id && hiddenIds.has(sub.parent_id)) && (!statsOk || nonEmpty.has(sub.id))).map((sub) => ({
     url: `${baseUrl}/subject/${sub.slug}`,
-    lastModified: dateOf(sub.created_at),
+    lastModified: dateOf(sub.updated_at || sub.created_at),
     changeFrequency: 'weekly',
     priority: 0.8,
   }));

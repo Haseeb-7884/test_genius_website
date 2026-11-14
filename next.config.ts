@@ -42,10 +42,13 @@ const nextConfig: NextConfig = {
     const slugFix = { source: '/blog/pm-youth-chromebook-scheme-criterta-2026', destination: '/blog/pm-youth-chromebook-scheme-criteria-2026', permanent: true };
     // /privacy-policy is the URL AdSense/Google look for — one page, one address (301 to /privacy).
     const privacyAlias = { source: '/privacy-policy', destination: '/privacy', permanent: true };
+    // Deleted article that Google still had indexed -> permanent redirect to the live article on the same topic.
+    const honhaarFix = { source: '/blog/cm-punjab-honhaar-scholarship-2026', destination: '/blog/cm-punjab-honhaar-scholarship-eligibility-2026', permanent: true };
     const loginShortcut = { source: '/login', destination: `${REACT_APP}/login`, permanent: false };
-    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [slugFix, privacyAlias, loginShortcut];
+    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [slugFix, honhaarFix, privacyAlias, loginShortcut];
     return [
       slugFix,
+      honhaarFix,
       privacyAlias,
       loginShortcut,
       { source: '/admin', destination: `${REACT_APP}/admin`, permanent: false },
