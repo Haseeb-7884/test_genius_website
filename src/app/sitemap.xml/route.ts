@@ -3,7 +3,7 @@ import { buildSitemap } from '../../lib/buildSitemap';
 // https://testgenius.pk/sitemap.xml — a plain route (not Next's cached sitemap file) so the
 // content can never get frozen at deploy time again.
 //  - Built from the live database on each request.
-//  - Netlify's CDN may keep a copy for at most 5 minutes, then refreshes it.
+//  - Netlify's CDN may keep a copy for at most 30 minutes (keeps database reads low), then refreshes it.
 //  - The <!-- generated ... --> comment and the x-sitemap-generated header show exactly when
 //    the file was built, so freshness can be checked in seconds.
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,7 @@ export async function GET() {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
       'Cache-Control': 'public, max-age=0, must-revalidate',
-      'Netlify-CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=300',
+      'Netlify-CDN-Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=1800',
       'x-sitemap-generated': generated,
       'x-sitemap-urls': String(entries.length),
     },

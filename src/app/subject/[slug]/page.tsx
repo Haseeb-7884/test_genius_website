@@ -1,3 +1,4 @@
+import ShareButtons from '../../../components/shared/ShareButtons';
 import { sanitizeHtml } from '../../../lib/sanitizeHtml';
 import { shareMetadata } from '../../../lib/shareImage';
 import { mixPhrase, levelsClause, countsList, subjectGuide } from '../../../lib/mcqText';
@@ -144,6 +145,8 @@ export default async function SubjectPage({ params }: Props) {
           {subject.description && /<[a-z][\s\S]*>/i.test(subject.description)
             ? <div className="text-gray-600 dark:text-gray-400 mb-6 [&_a]:text-[#7c3aed] [&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(subject.description) }} />
             : <p className="text-gray-600 dark:text-gray-400 mb-6">{subject.description || `Practice MCQs and read articles about ${subject.name}`}</p>}
+
+          <div className="mb-5"><ShareButtons url={`https://testgenius.pk/subject/${subject.slug}`} title={`${subject.name} MCQs with Answers — TestGenius`} /></div>
 
           <div className="flex items-center gap-2 flex-wrap mb-6">
             {stats.easy > 0 && <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">{stats.easy} Easy</span>}

@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { fetchCategoryDetailData, fetchCategoryMeta, fetchSlugRedirect } from '../../../lib/data';
 import SearchSortBar from '../../../components/shared/SearchSortBar';
 import { shareMetadata } from '../../../lib/shareImage';
+import ShareButtons from '../../../components/shared/ShareButtons';
 import Pagination from '../../../components/shared/Pagination';
 import SubcategoriesGridTable from '../../../components/categories/SubcategoriesGridTable';
 import { FaqSection } from '../../../components/shared/AnswerBlocks';
@@ -160,6 +161,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
           </Link>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">{category.name}</h1>
           <p className="text-gray-600 dark:text-gray-400">{category.description || `${subcategories.length} subjects, ${totalMCQs.toLocaleString()} MCQs`}</p>
+          <div className="mt-5"><ShareButtons url={`https://testgenius.pk/categories/${category.slug}`} title={`${category.name} MCQs with Answers — TestGenius`} /></div>
         </div>
       </div>
 
