@@ -56,7 +56,11 @@ export async function middleware(request: NextRequest) {
 
   // Required — this actually refreshes the session; without calling it,
   // the cookie handling above never triggers.
-  await supabase.auth.getUser();
+  // Anonymous visitors and bots (most traffic) have no login cookie, so there is
+  // nothing to refresh — skip the work entirely for them.
+  if (request.cookies.getAll().some((c) => c.name.startsWith('sb-'))) {
+    await supabase.auth.getUser();
+  }
 
   return supabaseResponse;
 }

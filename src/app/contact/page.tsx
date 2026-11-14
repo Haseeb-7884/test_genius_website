@@ -19,7 +19,7 @@ const reasons = [
   { icon: LifeBuoy, title: 'General support', text: 'Trouble using the site or anything else? We are happy to help.' },
 ];
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export default async function ContactPage() {
   const st = await getSiteSettings();

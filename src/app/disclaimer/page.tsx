@@ -15,7 +15,7 @@ const h2 = 'text-xl font-bold text-[#1e3a5f] dark:text-white mt-8 mb-3';
 const p = 'text-gray-600 dark:text-gray-300 leading-relaxed mb-4';
 const link = 'text-[#7c3aed] hover:underline font-medium';
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export default async function DisclaimerPage() {
   const st = await getSiteSettings();

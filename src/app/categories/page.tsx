@@ -6,7 +6,7 @@ import Pagination from '../../components/shared/Pagination';
 import CategoriesGridTable from '../../components/categories/CategoriesGridTable';
 
 // Re-generate at most every 5 minutes so MCQ counts and FAQ text never go stale.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Browse All Categories',

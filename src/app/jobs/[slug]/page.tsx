@@ -19,7 +19,7 @@ import { jobPostingLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structur
 // Same reasoning as blog/[slug] — no cookies()/searchParams here, so this
 // caches cleanly per-slug for 5 minutes instead of querying Supabase fresh
 // on every visitor.
-export const revalidate = 300;
+export const revalidate = 1800;
 
 interface Props {
   params: Promise<{ slug: string }>;

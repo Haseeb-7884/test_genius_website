@@ -7,6 +7,8 @@ import type { MetadataRoute } from 'next';
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
+      // SEO-tool bots add load and cost but bring no visitors.
+      { userAgent: ['AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'Bytespider', 'BLEXBot', 'DataForSeoBot'], disallow: '/' },
       // AdSense / ad-quality crawlers must reach every public page.
       { userAgent: ['Mediapartners-Google', 'AdsBot-Google'], allow: '/' },
       {

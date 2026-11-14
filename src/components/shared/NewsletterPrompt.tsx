@@ -12,6 +12,9 @@ import { GraduationCap, X, Loader2, CheckCircle2, BellRing } from 'lucide-react'
 const KEY = 'tg_nl_prompt';
 const SKIP = ['/privacy', '/terms', '/disclaimer', '/newsletter', '/contact'];
 
+// One config request per tab — not one per page navigation.
+let cfgPromise: Promise<{ googleClientId?: string }> | null = null;
+
 export default function NewsletterPrompt() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -36,8 +39,8 @@ export default function NewsletterPrompt() {
     } catch { /* ignore */ }
 
     let cancelled = false;
-    fetch('/api/newsletter/config', { cache: 'no-store' })
-      .then((r) => r.json())
+    (cfgPromise ||= fetch('/api/newsletter/config').then((r) => r.json()))
+      .then((d) => d)
       .then((d) => {
         if (cancelled) return;
         if (!d.googleClientId) { setGid(''); setManual(true); return; }

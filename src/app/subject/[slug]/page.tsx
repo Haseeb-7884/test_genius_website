@@ -17,7 +17,7 @@ import { faqLd, quizLd } from '../../../lib/structuredData';
 
 // Re-generate at most every 10 minutes so new MCQ counts, titles and related
 // content show up without a redeploy (previously cached until the next deploy).
-export const revalidate = 600;
+export const revalidate = 21600;
 
 interface Props {
   params: Promise<{ slug: string }>;

@@ -13,7 +13,7 @@ import { FaqSection } from '../../../components/shared/AnswerBlocks';
 import { faqLd } from '../../../lib/structuredData';
 
 // Re-generate at most every 5 minutes so MCQ counts and FAQ text never go stale.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ slug: string }>;

@@ -16,7 +16,7 @@ const p = 'text-gray-600 dark:text-gray-300 leading-relaxed mb-4';
 const ul = 'list-disc pl-6 space-y-2 mb-4 text-gray-600 dark:text-gray-300';
 const link = 'text-[#7c3aed] hover:underline font-medium';
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export default async function PrivacyPage() {
   const st = await getSiteSettings();
