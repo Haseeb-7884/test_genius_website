@@ -22,6 +22,8 @@ export default function robots(): MetadataRoute.Robots {
         '/quiz/*', '/results/*',
         '/auth/*',
         '/api/',
+        // Search / sort variants are endless duplicate pages — each one runs a server function.
+        '/*?search=', '/*&search=', '/*?sort=', '/*&sort=',
       ],
       },
     ],

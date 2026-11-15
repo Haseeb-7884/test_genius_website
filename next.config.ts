@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
       ],
+    }, {
+      // These two list pages read ?search/?sort/?page, so Next renders them per request.
+      // Let Netlify's CDN reuse each URL's HTML for 10 minutes so bots and repeat
+      // visitors don't each run a server function (saves compute credits).
+      source: '/categories/:path*',
+      headers: [{ key: 'Netlify-CDN-Cache-Control', value: 'public, s-maxage=600, stale-while-revalidate=3600' }],
+    }, {
+      source: '/categories',
+      headers: [{ key: 'Netlify-CDN-Cache-Control', value: 'public, s-maxage=600, stale-while-revalidate=3600' }],
     }];
   },
 

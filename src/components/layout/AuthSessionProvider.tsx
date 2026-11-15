@@ -1,15 +1,9 @@
-'use client';
-
-import { SessionProvider } from 'next-auth/react';
 import { ReactNode } from 'react';
 
-// Thin client wrapper — next-auth/react's SessionProvider (and the
-// useSession()/signIn()/signOut() hooks built on it) only work inside a
-// Client Component tree, but RootLayout itself stays a Server Component.
-// Same pattern as ThemeProvider right next to it. Wrapping the whole app
-// here is harmless even before any page actually uses a session — with no
-// NextAuth session cookie present, useSession() just reports
-// unauthenticated, exactly like today.
+// Intentionally a pass-through. next-auth's SessionProvider called /api/auth/session
+// (a server function) on EVERY page load and tab focus for EVERY visitor, which used
+// Netlify credits and nothing on the site reads that session (the navbar is delinked;
+// the only next-auth use is signIn() on /auth/google-start, which works without it).
 export default function AuthSessionProvider({ children }: { children: ReactNode }) {
-  return <SessionProvider>{children}</SessionProvider>;
+  return <>{children}</>;
 }
