@@ -46,7 +46,7 @@ export default function QuickNav() {
           const cls =
             'group flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#1e293b] border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-600 dark:text-gray-300 hover:border-purple-300 dark:hover:border-purple-600 hover:text-[#7c3aed] hover:shadow-md hover:shadow-purple-900/5 hover:-translate-y-0.5 transition-all';
           return item.href ? (
-            <Link key={item.label} href={item.href} className={cls}>
+            <Link prefetch={false} key={item.label} href={item.href} className={cls}>
               <Icon className="w-3.5 h-3.5 text-[#7c3aed] group-hover:scale-110 transition-transform" />
               {item.label}
             </Link>

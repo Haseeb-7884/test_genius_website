@@ -28,7 +28,7 @@ export default function SubjectLatestQuestions({ questions }: { questions: Quest
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {shown.map((q, i) => (
-          <Link
+          <Link prefetch={false}
             key={q.id}
             href={`/subject/${q.subcategorySlug}`}
             className={`group bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-4 hover:shadow-lg hover:shadow-purple-900/5 transition-all hover:-translate-y-1 block min-w-0 ${i >= 5 ? 'hidden sm:block' : ''}`}

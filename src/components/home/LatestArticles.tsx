@@ -19,7 +19,7 @@ export default function LatestArticles({ blogs }: { blogs: BlogListItem[] }) {
             <h2 className={`${playfair.className} text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white`}>Study tips &amp; exam guides</h2>
           </div>
           {blogs.length > 0 && (
-            <Link href="/blog" className="hidden sm:flex items-center gap-1 text-[#7c3aed] font-medium hover:gap-1.5 transition-all">
+            <Link prefetch={false} href="/blog" className="hidden sm:flex items-center gap-1 text-[#7c3aed] font-medium hover:gap-1.5 transition-all">
               View all articles <ArrowRight className="w-4 h-4" />
             </Link>
           )}
@@ -36,7 +36,7 @@ export default function LatestArticles({ blogs }: { blogs: BlogListItem[] }) {
               {blogs.map((blog, i) => {
                 const color = categoryColors[i % categoryColors.length];
                 return (
-                  <Link key={blog.id} href={`/blog/${blog.slug}`}
+                  <Link prefetch={false} key={blog.id} href={`/blog/${blog.slug}`}
                     className="animate-fade-up cursor-pointer group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-xl hover:shadow-purple-900/5 transition-all hover:-translate-y-1.5 block"
                     style={{ animationDelay: `${i * 80}ms` }}>
                     {blog.cover_image_url ? (
@@ -63,7 +63,7 @@ export default function LatestArticles({ blogs }: { blogs: BlogListItem[] }) {
               })}
             </div>
             <div className="text-center mt-8 sm:hidden">
-              <Link href="/blog" className="inline-flex items-center gap-1 text-[#7c3aed] font-medium">
+              <Link prefetch={false} href="/blog" className="inline-flex items-center gap-1 text-[#7c3aed] font-medium">
                 View all articles <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

@@ -23,12 +23,12 @@ export default function Pagination({ basePath, page, totalPages, params = {} }: 
   const idle = 'border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800';
   return (
     <nav aria-label="Pagination" className="flex flex-wrap justify-center items-center gap-2 mt-10">
-      {page > 0 && <Link href={href(page - 1)} rel="prev" className={`${base} ${idle} gap-1`}><ChevronLeft className="w-4 h-4" /> Prev</Link>}
+      {page > 0 && <Link prefetch={false} href={href(page - 1)} rel="prev" className={`${base} ${idle} gap-1`}><ChevronLeft className="w-4 h-4" /> Prev</Link>}
       {nums.map((n, i) => n === '…'
         ? <span key={`d${i}`} className="px-1 text-gray-400">…</span>
-        : <Link key={n} href={href(n)} aria-current={n === page ? 'page' : undefined}
+        : <Link prefetch={false} key={n} href={href(n)} aria-current={n === page ? 'page' : undefined}
             className={`${base} ${n === page ? 'bg-[#7c3aed] text-white shadow-lg shadow-purple-900/20' : idle}`}>{n + 1}</Link>)}
-      {page < totalPages - 1 && <Link href={href(page + 1)} rel="next" className={`${base} ${idle} gap-1`}>Next <ChevronRight className="w-4 h-4" /></Link>}
+      {page < totalPages - 1 && <Link prefetch={false} href={href(page + 1)} rel="next" className={`${base} ${idle} gap-1`}>Next <ChevronRight className="w-4 h-4" /></Link>}
     </nav>
   );
 }

@@ -135,7 +135,7 @@ export default async function SubjectPage({ params }: Props) {
             px-4 sm:px-6 lg:px-8) — the hero content now lines up edge to edge
             with the nav bar above it instead of looking narrower. */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <Link
+          <Link prefetch={false}
             href={subject.parent_id && parentCategorySlug ? `/categories/${parentCategorySlug}` : '/categories'}
             className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-4 transition"
           >
@@ -169,7 +169,7 @@ export default async function SubjectPage({ params }: Props) {
               <PortalLink href={`/quiz/${subject.id}`} className="inline-flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20">
                 <Award className="w-5 h-5" /> Take Timed Quiz &amp; Earn Certificate
               </PortalLink>
-              <Link href={`/subject/${subject.slug}/practice`} className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-xl font-semibold hover:bg-[#1e3a5f] hover:text-white dark:hover:bg-purple-400 dark:hover:text-white transition text-sm">
+              <Link prefetch={false} href={`/subject/${subject.slug}/practice`} className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#1e3a5f] dark:border-purple-400 text-[#1e3a5f] dark:text-purple-400 rounded-xl font-semibold hover:bg-[#1e3a5f] hover:text-white dark:hover:bg-purple-400 dark:hover:text-white transition text-sm">
                 <Brain className="w-4.5 h-4.5" /> Start Free Practice
               </Link>
             </div>
@@ -180,7 +180,7 @@ export default async function SubjectPage({ params }: Props) {
             // unambiguous which explanation belongs to which button (rather
             // than one shared caption line under both).
             <div className={`grid gap-4 max-w-xl ${PORTAL_LINKS_ENABLED ? 'sm:grid-cols-2' : ''}`}>
-              <Link
+              <Link prefetch={false}
                 href={`/subject/${subject.slug}/practice`}
                 className="group flex flex-col gap-1.5 p-5 rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] text-white shadow-lg shadow-purple-900/20 hover:scale-[1.02] active:scale-[0.98] transition"
               >
@@ -235,7 +235,7 @@ export default async function SubjectPage({ params }: Props) {
             covering {levelsClause(stats.easy, stats.medium, stats.hard)}{countsList(stats.easy, stats.medium, stats.hard) ? ` (${countsList(stats.easy, stats.medium, stats.hard)})` : ''}. Attempt a batch, check
             each answer instantly and repeat as often as you like — free, with no signup.
             {parentCategorySlug && parentCategoryName && (
-              <> Explore more subjects in <Link href={`/categories/${parentCategorySlug}`} className="text-[#7c3aed] hover:underline">{parentCategoryName}</Link>.</>
+              <> Explore more subjects in <Link prefetch={false} href={`/categories/${parentCategorySlug}`} className="text-[#7c3aed] hover:underline">{parentCategoryName}</Link>.</>
             )}
           </p>
         </section>
@@ -264,7 +264,7 @@ export default async function SubjectPage({ params }: Props) {
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Live job posts linked to this subject.</p>
             <div className="grid sm:grid-cols-2 gap-4">
               {relatedJobs.map((job) => (
-                <Link key={job.id} href={`/jobs/${job.slug}`} className="group bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-4 hover:shadow-lg transition block">
+                <Link prefetch={false} key={job.id} href={`/jobs/${job.slug}`} className="group bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-4 hover:shadow-lg transition block">
                   <p className="font-medium text-sm text-gray-800 dark:text-gray-200 group-hover:text-[#7c3aed] transition line-clamp-1">{job.title}</p>
                   <p className="text-xs text-gray-400 flex items-center gap-1 mt-1">{job.company}{job.location && <><span>·</span><MapPin className="w-3 h-3" />{job.location}</>}</p>
                 </Link>
@@ -279,7 +279,7 @@ export default async function SubjectPage({ params }: Props) {
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Read expert content on {subject.name}</p>
             <div className="grid sm:grid-cols-2 gap-4">
               {relatedBlogs.map((blog) => (
-                <Link key={blog.id} href={`/blog/${blog.slug}`} className="group bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg transition block">
+                <Link prefetch={false} key={blog.id} href={`/blog/${blog.slug}`} className="group bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg transition block">
                   <div className="p-4">
                     <p className="font-medium text-sm text-gray-800 dark:text-gray-200 group-hover:text-[#7c3aed] transition mb-1.5 line-clamp-1">{blog.title}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-2">{blog.excerpt}</p>

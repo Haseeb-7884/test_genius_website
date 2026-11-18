@@ -31,7 +31,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
           >
             <RefreshCw className="w-4 h-4" /> Try Again
           </button>
-          <Link
+          <Link prefetch={false}
             href="/"
             className="flex items-center gap-2 px-5 py-2.5 border-2 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-xl font-medium text-sm hover:bg-gray-50 dark:hover:bg-white/5 transition"
           >

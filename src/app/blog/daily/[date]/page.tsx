@@ -70,13 +70,13 @@ export default async function BlogDayPage({ params }: Props) {
           <div className="text-center py-14">
             <FileText className="w-14 h-14 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
             <p className="text-gray-500 dark:text-gray-400">No articles were published on {label}.</p>
-            <Link href="/blog" className="inline-block mt-4 text-[#7c3aed] font-medium hover:underline">See all articles →</Link>
+            <Link prefetch={false} href="/blog" className="inline-block mt-4 text-[#7c3aed] font-medium hover:underline">See all articles →</Link>
           </div>
         ) : (
           <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {posts.map((post) => (
               <li key={post.id}>
-                <Link href={`/blog/${post.slug}`} className="group flex items-center gap-3 bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-3 hover:shadow-lg hover:-translate-y-0.5 transition">
+                <Link prefetch={false} href={`/blog/${post.slug}`} className="group flex items-center gap-3 bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-3 hover:shadow-lg hover:-translate-y-0.5 transition">
                   {post.cover_image_url ? (
                     <div className="relative w-20 h-14 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100 dark:bg-black/20">
                       <SmartImage src={post.cover_image_url} alt={post.title} fill className="object-cover" sizes="80px" />

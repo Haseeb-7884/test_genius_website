@@ -101,7 +101,7 @@ export default async function PrivacyPage() {
           <li>Request a copy of the personal data we hold about you</li>
           <li>Request that your account and associated data be deleted</li>
         </ul>
-        <p className={p}>To make a data request, please reach out via the <Link href="/" className={link}>homepage</Link>.</p>
+        <p className={p}>To make a data request, please reach out via the <Link prefetch={false} href="/" className={link}>homepage</Link>.</p>
 
         <h2 className={h2}>7. Children's Privacy</h2>
         <p className={p}>
@@ -131,7 +131,7 @@ export default async function PrivacyPage() {
           If you subscribe to our newsletter, we use your email address only to send you new jobs, articles and
           updates from TestGenius. Your address is stored with our email service provider (Brevo) and is never
           sold. Every email contains an unsubscribe link, and you can also ask us to remove you at any time via
-          our <Link href="/contact" className={link}>contact page</Link>.
+          our <Link prefetch={false} href="/contact" className={link}>contact page</Link>.
         </p>
 
         <h2 className={h2}>10. Changes to This Policy</h2>
@@ -142,7 +142,7 @@ export default async function PrivacyPage() {
 
         <h2 className={h2}>11. Contact</h2>
         <p className={p}>
-          Questions about this Privacy Policy can be sent via our <Link href="/contact" className={link}>contact page</Link>.
+          Questions about this Privacy Policy can be sent via our <Link prefetch={false} href="/contact" className={link}>contact page</Link>.
         </p>
       </div>
       )}

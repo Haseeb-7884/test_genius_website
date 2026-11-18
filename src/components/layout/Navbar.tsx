@@ -97,7 +97,7 @@ const Navbar: React.FC = () => {
     <nav className="bg-[#1e3a5f]/95 dark:bg-[#0a0f1e]/95 backdrop-blur-md text-white shadow-lg sticky top-0 z-50 border-b border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <Link href="/" className="flex items-center space-x-2 flex-shrink-0">
+          <Link prefetch={false} href="/" className="flex items-center space-x-2 flex-shrink-0">
             <div className="w-9 h-9 bg-gradient-to-br from-purple-400 to-[#7c3aed] rounded-xl flex items-center justify-center shadow-lg shadow-purple-900/30">
               <GraduationCap className="w-5 h-5 text-white" />
             </div>
@@ -107,13 +107,13 @@ const Navbar: React.FC = () => {
           <div className="hidden md:flex items-center gap-0.5">
             {!user && (
               <>
-                <Link href="/about" className={navLinkCls}>About</Link>
-                <Link href="/contact" className={navLinkCls}>Contact</Link>
+                <Link prefetch={false} href="/about" className={navLinkCls}>About</Link>
+                <Link prefetch={false} href="/contact" className={navLinkCls}>Contact</Link>
               </>
             )}
-            <Link href="/categories" className={navLinkCls}>Categories</Link>
-            <Link href="/blog" className={navLinkCls}>Blog</Link>
-            <Link href="/jobs" className={navLinkCls}>Jobs</Link>
+            <Link prefetch={false} href="/categories" className={navLinkCls}>Categories</Link>
+            <Link prefetch={false} href="/blog" className={navLinkCls}>Blog</Link>
+            <Link prefetch={false} href="/jobs" className={navLinkCls}>Jobs</Link>
 
             <div className="relative" ref={legalRef}>
               <button onClick={() => setLegalOpen((o) => !o)} className={`flex items-center gap-1 ${navLinkCls}`}>
@@ -122,7 +122,7 @@ const Navbar: React.FC = () => {
               {legalOpen && (
                 <div className="absolute top-full left-0 mt-2 w-52 bg-white dark:bg-[#111d35] rounded-xl shadow-xl border border-gray-100 dark:border-white/10 py-1.5 overflow-hidden z-50">
                   {legalLinks.map((item) => (
-                    <Link
+                    <Link prefetch={false}
                       key={item.href}
                       href={item.href}
                       onClick={() => setLegalOpen(false)}
@@ -180,17 +180,17 @@ const Navbar: React.FC = () => {
           <div className="px-4 py-3 space-y-1">
             {!user && (
               <>
-                <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">About</Link>
-                <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Contact</Link>
+                <Link prefetch={false} href="/about" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">About</Link>
+                <Link prefetch={false} href="/contact" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Contact</Link>
               </>
             )}
-            <Link href="/categories" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Categories</Link>
-            <Link href="/blog" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Blog</Link>
-            <Link href="/jobs" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Jobs</Link>
+            <Link prefetch={false} href="/categories" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Categories</Link>
+            <Link prefetch={false} href="/blog" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Blog</Link>
+            <Link prefetch={false} href="/jobs" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">Jobs</Link>
 
             <p className="px-3 pt-2 text-xs text-gray-400 uppercase tracking-wide">Legal</p>
             {legalLinks.map((item) => (
-              <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">
+              <Link prefetch={false} key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">
                 <item.icon className="w-4 h-4" /> {item.name}
               </Link>
             ))}

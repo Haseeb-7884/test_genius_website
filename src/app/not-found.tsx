@@ -18,13 +18,13 @@ export default function NotFound() {
           The page you're looking for doesn't exist, or may have moved.
         </p>
         <div className="flex items-center justify-center gap-3 flex-wrap">
-          <Link
+          <Link prefetch={false}
             href="/"
             className="flex items-center gap-2 px-5 py-2.5 bg-[#7c3aed] text-white rounded-xl font-medium text-sm hover:bg-[#6d28d9] transition"
           >
             <Home className="w-4 h-4" /> Go to Homepage
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/categories"
             className="flex items-center gap-2 px-5 py-2.5 border-2 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-xl font-medium text-sm hover:bg-gray-50 dark:hover:bg-white/5 transition"
           >

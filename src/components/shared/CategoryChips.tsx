@@ -25,9 +25,9 @@ export default function CategoryChips({ basePath, categories, active, search, so
       : 'bg-white dark:bg-[#1e293b] border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-[#7c3aed] hover:text-[#7c3aed]'}`;
   return (
     <div className="flex gap-2 overflow-x-auto pb-2 mb-6 -mt-2" aria-label="Categories">
-      <Link href={href('')} className={chip(!active)}>All</Link>
+      <Link prefetch={false} href={href('')} className={chip(!active)}>All</Link>
       {categories.map((c) => (
-        <Link key={c.id} href={href(c.slug)} className={chip(active === c.slug)}>{c.name}</Link>
+        <Link prefetch={false} key={c.id} href={href(c.slug)} className={chip(active === c.slug)}>{c.name}</Link>
       ))}
     </div>
   );

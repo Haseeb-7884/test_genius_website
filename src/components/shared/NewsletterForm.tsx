@@ -51,7 +51,7 @@ export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' 
         )}
         {state === 'error' && <p className="text-sm text-red-200 mt-3 text-center">{msg}</p>}
         <p className="text-xs text-white/70 mt-3 text-center">
-          No spam. Unsubscribe anytime. By subscribing you agree to our <Link href="/privacy" className="underline">Privacy Policy</Link>.
+          No spam. Unsubscribe anytime. By subscribing you agree to our <Link prefetch={false} href="/privacy" className="underline">Privacy Policy</Link>.
         </p>
       </div>
     );
@@ -82,7 +82,7 @@ export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' 
       )}
       {state === 'error' && <p className="text-xs text-red-400 mt-2">{msg}</p>}
       <p className={`text-[11px] mt-2 ${dark ? 'text-gray-500' : 'text-gray-400'}`}>
-        By subscribing you agree to our <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        By subscribing you agree to our <Link prefetch={false} href="/privacy" className="underline">Privacy Policy</Link>.
       </p>
     </div>
   );

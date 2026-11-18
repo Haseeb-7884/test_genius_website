@@ -33,7 +33,7 @@ export default function LatestJobs({ jobs }: { jobs: JobListItem[] }) {
             <h2 className={`${playfair.className} text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white`}>Government &amp; competitive posts</h2>
           </div>
           {jobs.length > 0 && (
-            <Link href="/jobs" className="hidden sm:flex items-center gap-1 text-[#7c3aed] font-medium hover:gap-1.5 transition-all">
+            <Link prefetch={false} href="/jobs" className="hidden sm:flex items-center gap-1 text-[#7c3aed] font-medium hover:gap-1.5 transition-all">
               All job listings <ArrowRight className="w-4 h-4" />
             </Link>
           )}
@@ -50,7 +50,7 @@ export default function LatestJobs({ jobs }: { jobs: JobListItem[] }) {
               {jobs.map((job, i) => {
                 const color = categoryColors[i % categoryColors.length];
                 return (
-                  <Link key={job.id} href={`/jobs/${job.slug}`}
+                  <Link prefetch={false} key={job.id} href={`/jobs/${job.slug}`}
                     className="cursor-pointer group bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 block">
                     <div className={`h-2 bg-gradient-to-r ${color}`} />
                     <div className="p-5">
@@ -96,7 +96,7 @@ export default function LatestJobs({ jobs }: { jobs: JobListItem[] }) {
               })}
             </div>
             <div className="text-center mt-8 sm:hidden">
-              <Link href="/jobs" className="inline-flex items-center gap-1 text-[#7c3aed] font-medium">
+              <Link prefetch={false} href="/jobs" className="inline-flex items-center gap-1 text-[#7c3aed] font-medium">
                 All job listings <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

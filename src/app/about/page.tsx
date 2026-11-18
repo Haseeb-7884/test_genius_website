@@ -52,8 +52,8 @@ export default function AboutPage() {
             built for students and job seekers across Pakistan.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-8">
-            <Link href="/categories" className="px-6 py-3 rounded-xl bg-white text-[#1e3a5f] font-semibold hover:bg-gray-100 transition">Start practicing</Link>
-            <Link href="/contact" className="px-6 py-3 rounded-xl border border-white/40 text-white font-semibold hover:bg-white/10 transition">Contact us</Link>
+            <Link prefetch={false} href="/categories" className="px-6 py-3 rounded-xl bg-white text-[#1e3a5f] font-semibold hover:bg-gray-100 transition">Start practicing</Link>
+            <Link prefetch={false} href="/contact" className="px-6 py-3 rounded-xl border border-white/40 text-white font-semibold hover:bg-white/10 transition">Contact us</Link>
           </div>
         </div>
       </div>
@@ -76,7 +76,7 @@ export default function AboutPage() {
           <h2 className="text-2xl md:text-3xl font-bold text-center text-[#1e3a5f] dark:text-white mb-10">What you will find here</h2>
           <div className="grid md:grid-cols-3 gap-6">
             {offers.map((o) => (
-              <Link key={o.title} href={o.href} className="group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 hover:shadow-xl hover:-translate-y-1 transition">
+              <Link prefetch={false} key={o.title} href={o.href} className="group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 hover:shadow-xl hover:-translate-y-1 transition">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${o.grad} flex items-center justify-center mb-4 shadow-lg`}>
                   <o.icon className="w-6 h-6 text-white" />
                 </div>
@@ -123,9 +123,9 @@ export default function AboutPage() {
           </ol>
           <p className="text-sm text-gray-500 dark:text-gray-400 text-center mt-8 max-w-2xl mx-auto">
             Job listings link to the original announcement where available. Please confirm details with the
-            employer before applying. See our <Link href="/editorial-policy" className="text-[#7c3aed] hover:underline">Editorial Policy</Link>,{' '}
-            <Link href="/privacy" className="text-[#7c3aed] hover:underline">Privacy Policy</Link> and{' '}
-            <Link href="/disclaimer" className="text-[#7c3aed] hover:underline">Disclaimer</Link>.
+            employer before applying. See our <Link prefetch={false} href="/editorial-policy" className="text-[#7c3aed] hover:underline">Editorial Policy</Link>,{' '}
+            <Link prefetch={false} href="/privacy" className="text-[#7c3aed] hover:underline">Privacy Policy</Link> and{' '}
+            <Link prefetch={false} href="/disclaimer" className="text-[#7c3aed] hover:underline">Disclaimer</Link>.
           </p>
         </div>
       </section>
@@ -135,7 +135,7 @@ export default function AboutPage() {
         <div className="rounded-3xl bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] text-white text-center px-6 py-10">
           <h2 className="text-2xl font-bold mb-2">Found a mistake or have a suggestion?</h2>
           <p className="text-purple-100 mb-6">Tell us and we will review and fix it.</p>
-          <Link href="/contact" className="inline-block px-7 py-3 rounded-xl bg-white text-[#1e3a5f] font-semibold hover:bg-gray-100 transition">Get in touch</Link>
+          <Link prefetch={false} href="/contact" className="inline-block px-7 py-3 rounded-xl bg-white text-[#1e3a5f] font-semibold hover:bg-gray-100 transition">Get in touch</Link>
         </div>
       </section>
     </>

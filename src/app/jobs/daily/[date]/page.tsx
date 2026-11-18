@@ -70,13 +70,13 @@ export default async function JobsDayPage({ params }: Props) {
           <div className="text-center py-14">
             <Briefcase className="w-14 h-14 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
             <p className="text-gray-500 dark:text-gray-400">No jobs were posted on {label}.</p>
-            <Link href="/jobs" className="inline-block mt-4 text-[#7c3aed] font-medium hover:underline">See all jobs →</Link>
+            <Link prefetch={false} href="/jobs" className="inline-block mt-4 text-[#7c3aed] font-medium hover:underline">See all jobs →</Link>
           </div>
         ) : (
           <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {jobs.map((job) => (
               <li key={job.id}>
-                <Link href={`/jobs/${job.slug}`} className="group flex items-center gap-3 bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-3 hover:shadow-lg hover:-translate-y-0.5 transition">
+                <Link prefetch={false} href={`/jobs/${job.slug}`} className="group flex items-center gap-3 bg-white dark:bg-[#1e293b] rounded-xl border border-gray-100 dark:border-gray-700 p-3 hover:shadow-lg hover:-translate-y-0.5 transition">
                   {job.company_logo_url ? (
                     <div className="relative w-12 h-12 flex-shrink-0 bg-gray-50 dark:bg-black/20 rounded-lg">
                       <SmartImage src={job.company_logo_url} alt={job.company} fill className="object-contain p-1.5" sizes="48px" />

@@ -97,7 +97,7 @@ export default async function JobsListPage({ searchParams }: Props) {
               {jobs.map((job, i) => {
                 const color = categoryColors[i % categoryColors.length];
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={job.id}
                     href={`/jobs/${job.slug}`}
                     className="animate-fade-up cursor-pointer group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-xl hover:shadow-emerald-900/5 transition-all hover:-translate-y-1.5 block"
@@ -146,7 +146,7 @@ export default async function JobsListPage({ searchParams }: Props) {
             {totalPages > 1 && (
               <div className="flex justify-center gap-2 mt-10">
                 {Array.from({ length: totalPages }, (_, i) => (
-                  <Link
+                  <Link prefetch={false}
                     key={i}
                     href={`/jobs?page=${i}${search ? `&search=${encodeURIComponent(search)}` : ''}${category ? `&category=${encodeURIComponent(category)}` : ''}${sort !== 'newest' ? `&sort=${sort}` : ''}`}
                     className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition ${

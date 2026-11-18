@@ -73,8 +73,8 @@ export default async function ContactPage() {
           </p>
         )}
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Before writing, you may find your answer in our <Link href="/about" className="text-[#7c3aed] hover:underline">About page</Link> or{' '}
-          <Link href="/editorial-policy" className="text-[#7c3aed] hover:underline">Editorial Policy</Link>.
+          Before writing, you may find your answer in our <Link prefetch={false} href="/about" className="text-[#7c3aed] hover:underline">About page</Link> or{' '}
+          <Link prefetch={false} href="/editorial-policy" className="text-[#7c3aed] hover:underline">Editorial Policy</Link>.
         </p>
       </section>
     </>

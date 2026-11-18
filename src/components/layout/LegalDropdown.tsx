@@ -37,7 +37,7 @@ export default function LegalDropdown() {
       {open && (
         <div className="absolute top-full left-0 mt-2 w-52 bg-white dark:bg-[#111d35] rounded-xl shadow-xl border border-gray-100 dark:border-white/10 py-1.5 overflow-hidden z-50">
           {legalLinks.map((item) => (
-            <Link
+            <Link prefetch={false}
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}

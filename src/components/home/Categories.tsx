@@ -35,7 +35,7 @@ export default function Categories({ categoryTree, poolStats }: { categoryTree: 
                 const color = categoryColors[i % categoryColors.length];
                 const count = mcqCountForCategory(cat.id);
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={cat.id}
                     href={`/categories/${cat.slug}`}
                     className="group cursor-pointer p-5 bg-white dark:bg-[#1e293b] rounded-xl shadow-sm hover:shadow-md border border-gray-100 dark:border-gray-700 transition-all hover:-translate-y-1 block"
@@ -55,7 +55,7 @@ export default function Categories({ categoryTree, poolStats }: { categoryTree: 
             </div>
             {hasMoreCategories && (
               <div className="text-center mt-8">
-                <Link href="/categories" className="inline-block px-6 py-3 border-2 border-[#7c3aed] text-[#7c3aed] rounded-lg hover:bg-[#7c3aed] hover:text-white transition font-medium">
+                <Link prefetch={false} href="/categories" className="inline-block px-6 py-3 border-2 border-[#7c3aed] text-[#7c3aed] rounded-lg hover:bg-[#7c3aed] hover:text-white transition font-medium">
                   View All {categoryTree.length} Categories →
                 </Link>
               </div>

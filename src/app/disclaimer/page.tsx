@@ -111,7 +111,7 @@ export default async function DisclaimerPage() {
 
         <h2 className={h2}>9. Contact</h2>
         <p className={p}>
-          Questions about this Disclaimer can be directed to us via the <Link href="/" className={link}>homepage</Link>.
+          Questions about this Disclaimer can be directed to us via the <Link prefetch={false} href="/" className={link}>homepage</Link>.
         </p>
       </div>
       )}

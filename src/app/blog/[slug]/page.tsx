@@ -66,7 +66,7 @@ export default async function BlogPostPage({ params }: Props) {
       <ContentTracker kind="blog" id={blog.id} categoryId={blog.content_category_id} />
 
       <div className="max-w-6xl mx-auto px-4 py-6 sm:py-10">
-        <Link href="/blog" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
+        <Link prefetch={false} href="/blog" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> All Articles
         </Link>
 
@@ -81,7 +81,7 @@ export default async function BlogPostPage({ params }: Props) {
             )}
 
             <div className="flex items-center gap-2 flex-wrap mb-3">
-              {category && <Link href={`/blog?category=${category.slug}`} className="text-[11px] px-2.5 py-1 rounded-full bg-[#1e3a5f] text-white font-semibold hover:bg-[#7c3aed] transition">{category.name}</Link>}
+              {category && <Link prefetch={false} href={`/blog?category=${category.slug}`} className="text-[11px] px-2.5 py-1 rounded-full bg-[#1e3a5f] text-white font-semibold hover:bg-[#7c3aed] transition">{category.name}</Link>}
               {(blog.tags || []).map((tag, idx) => (
                 <span key={tag} className={`${idx >= 4 ? 'hidden sm:inline-block ' : ''}text-[10px] sm:text-[11px] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] font-semibold max-w-full truncate`}>{tag}</span>
               ))}
@@ -154,7 +154,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><Briefcase className="w-4 h-4" /> Latest Jobs</h3>
                 <div className="space-y-3">
                   {relatedJobs.map((job) => (
-                    <Link key={job.id} href={`/jobs/${job.slug}`} className="block group">
+                    <Link prefetch={false} key={job.id} href={`/jobs/${job.slug}`} className="block group">
                       <p className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-[#7c3aed] transition line-clamp-1">{job.title}</p>
                       <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">{job.company}{job.location && <><span>·</span><MapPin className="w-3 h-3" />{job.location}</>}</p>
                     </Link>
@@ -168,7 +168,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><FileText className="w-4 h-4" /> More Articles</h3>
                 <div className="space-y-3">
                   {relatedBlogs.map((b) => (
-                    <Link key={b.id} href={`/blog/${b.slug}`} className="block group">
+                    <Link prefetch={false} key={b.id} href={`/blog/${b.slug}`} className="block group">
                       <p className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-[#7c3aed] transition line-clamp-2">{b.title}</p>
                       <p className="text-xs text-gray-400 mt-0.5">{b.read_time_minutes} min read</p>
                     </Link>

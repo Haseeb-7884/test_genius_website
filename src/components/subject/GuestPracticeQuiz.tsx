@@ -23,7 +23,7 @@ export default function GuestPracticeQuiz({ subjectSlug, subjectName, limit = 20
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-5 max-w-sm mx-auto">
         Answer {limit} {subjectName} questions and see instantly if you got them right. Nothing to create, nothing saved.
       </p>
-      <Link
+      <Link prefetch={false}
         href={`/subject/${subjectSlug}/practice`}
         className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] text-white rounded-full hover:scale-[1.03] active:scale-[0.98] transition-all font-semibold shadow-lg shadow-purple-300/50 dark:shadow-purple-900/30"
       >

@@ -156,7 +156,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
       <div className="relative bg-gradient-to-br from-gray-50 via-white to-purple-50 dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#1a1040] py-14 px-4 overflow-hidden border-b border-gray-100 dark:border-gray-800">
         <div className="absolute top-0 right-10 w-64 h-64 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl animate-blob-1 pointer-events-none" />
         <div className="max-w-7xl mx-auto relative">
-          <Link href="/categories" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-4 transition">
+          <Link prefetch={false} href="/categories" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-4 transition">
             <ArrowLeft className="w-3.5 h-3.5" /> All Categories
           </Link>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">{category.name}</h1>
@@ -196,7 +196,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
                 Popular in {category.name}:{' '}
                 {topSubjects.map((s, i) => (
                   <span key={s.slug}>
-                    <Link href={`/subject/${s.slug}`} className="text-[#7c3aed] hover:underline">{s.name} MCQs</Link>
+                    <Link prefetch={false} href={`/subject/${s.slug}`} className="text-[#7c3aed] hover:underline">{s.name} MCQs</Link>
                     {i < topSubjects.length - 1 ? ', ' : '.'}
                   </span>
                 ))}

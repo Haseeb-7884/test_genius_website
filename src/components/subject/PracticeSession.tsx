@@ -86,7 +86,7 @@ function SubjectsSidebar({ categoryTree }: { categoryTree: CategoryWithChildren[
             <ul>
               {cat.children.map((sub) => (
                 <li key={sub.id}>
-                  <Link
+                  <Link prefetch={false}
                     href={`/subject/${sub.slug}`}
                     className="block text-sm text-gray-600 dark:text-gray-300 hover:text-[#7c3aed] py-1 truncate"
                   >
@@ -180,7 +180,7 @@ export default function PracticeSession({
           sitting slightly off from them. */}
       <div className="sticky top-0 z-10 bg-white dark:bg-[#1e293b] border-b border-gray-100 dark:border-gray-800 py-3">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-3">
-          <Link href={backHref} className="p-1.5 -ml-1.5 rounded-lg text-gray-400 hover:text-[#7c3aed] hover:bg-gray-100 dark:hover:bg-white/5 transition flex-shrink-0">
+          <Link prefetch={false} href={backHref} className="p-1.5 -ml-1.5 rounded-lg text-gray-400 hover:text-[#7c3aed] hover:bg-gray-100 dark:hover:bg-white/5 transition flex-shrink-0">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div className="min-w-0 flex-1">
@@ -281,7 +281,7 @@ export default function PracticeSession({
               >
                 <RotateCcw className="w-4 h-4" /> Practice Again
               </button>
-              <Link href={backHref} className="block text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition pt-1">
+              <Link prefetch={false} href={backHref} className="block text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition pt-1">
                 Back to {subjectName}
               </Link>
             </div>
@@ -347,8 +347,8 @@ export default function PracticeSession({
                     const showCorrect = answered && opt.is_correct;
                     const showWrong = answered && isSelected && !opt.is_correct;
                     return (
+                      <div key={opt.id}>
                       <button
-                        key={opt.id}
                         onClick={() => pickOption(opt.id, opt.is_correct)}
                         disabled={answered}
                         className={`w-full text-left px-4 py-3.5 rounded-2xl text-sm border-2 transition flex items-center justify-between gap-2 ${
@@ -363,15 +363,21 @@ export default function PracticeSession({
                         {showCorrect && <CheckCircle2 className="w-5 h-5 flex-shrink-0" />}
                         {showWrong && <XCircle className="w-5 h-5 flex-shrink-0" />}
                       </button>
+                      {/* Hidden until the visitor answers; then shown right under the option they chose. */}
+                      {answered && isSelected && current.explanation && (
+                        <p className={`mt-2 ml-1 text-sm leading-relaxed rounded-xl border p-3 ${
+                          opt.is_correct
+                            ? 'bg-emerald-50/60 dark:bg-emerald-500/5 border-emerald-200 dark:border-emerald-500/30 text-gray-700 dark:text-gray-200'
+                            : 'bg-red-50/60 dark:bg-red-500/5 border-red-200 dark:border-red-500/30 text-gray-700 dark:text-gray-200'
+                        }`}>
+                          <span className="font-semibold">Explanation:</span> {current.explanation}
+                        </p>
+                      )}
+                      </div>
                     );
                   })}
                 </div>
 
-                {answered && current.explanation && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl p-3">
-                    {current.explanation}
-                  </p>
-                )}
               </div>
 
               {/* Comments directly below the question — same column, same

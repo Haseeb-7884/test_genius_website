@@ -69,7 +69,13 @@ export default function ContactSection({ email, phone, whatsappNumber }: Contact
           },
         }),
       });
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) {
+        // EmailJS says exactly what is wrong (bad key, template, disconnected Gmail...) — keep it for debugging.
+        const reason = await res.text();
+        console.error('[contact form] EmailJS', res.status, reason);
+        setSendError(`Your message could not be sent (error ${res.status}). Please try again, or email us at ${email}.`);
+        return;
+      }
       setContactSent(true);
       setContactForm({ name: '', email: '', message: '' });
       setTimeout(() => setContactSent(false), 6000);

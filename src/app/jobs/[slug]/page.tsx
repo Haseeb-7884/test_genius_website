@@ -77,7 +77,7 @@ export default async function JobDetailPage({ params }: Props) {
       <ContentTracker kind="job" id={job.id} categoryId={job.content_category_id} />
 
       <div className="max-w-6xl mx-auto px-4 py-6 sm:py-10">
-        <Link href="/jobs" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
+        <Link prefetch={false} href="/jobs" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> All Jobs
         </Link>
 
@@ -112,7 +112,7 @@ export default async function JobDetailPage({ params }: Props) {
 
               <div className="flex items-center gap-3 flex-wrap mb-6">
                 <span className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize ${jobTypeBadge[job.job_type]}`}>{job.job_type.replace('-', ' ')}</span>
-                {category && <Link href={`/jobs?category=${category.slug}`} className="text-xs px-2.5 py-1 rounded-full font-semibold bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] hover:underline">{category.name}</Link>}
+                {category && <Link prefetch={false} href={`/jobs?category=${category.slug}`} className="text-xs px-2.5 py-1 rounded-full font-semibold bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] hover:underline">{category.name}</Link>}
                 {job.location && <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>}
                 {job.salary_range && <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><DollarSign className="w-3.5 h-3.5" /> {job.salary_range}</span>}
                 <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
@@ -124,7 +124,7 @@ export default async function JobDetailPage({ params }: Props) {
 
               {/* Data-driven link to the related practice subject (set in the admin: "Related practice subject"). */}
               {subject && (
-                <Link
+                <Link prefetch={false}
                   href={`/subject/${subject.slug}`}
                   className="group flex items-center gap-4 mb-6 rounded-2xl bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] p-4 sm:p-5 text-white hover:shadow-xl hover:shadow-purple-900/20 transition"
                 >
@@ -193,7 +193,7 @@ export default async function JobDetailPage({ params }: Props) {
                 <Brain className="w-6 h-6 mb-2" />
                 <h3 className="font-bold mb-1">Prepare with {subject.name} MCQs</h3>
                 <p className="text-sm text-purple-100 mb-4">Sharpen your skills before you apply.</p>
-                <Link href={`/subject/${subject.slug}`} className="inline-block w-full text-center py-2.5 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm hover:bg-gray-100 transition">
+                <Link prefetch={false} href={`/subject/${subject.slug}`} className="inline-block w-full text-center py-2.5 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm hover:bg-gray-100 transition">
                   Practise {subject.name} MCQs
                 </Link>
               </div>
@@ -204,7 +204,7 @@ export default async function JobDetailPage({ params }: Props) {
                 <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><FileText className="w-4 h-4" /> Latest Articles</h3>
                 <div className="space-y-3">
                   {relatedBlogs.map((b) => (
-                    <Link key={b.id} href={`/blog/${b.slug}`} className="block group">
+                    <Link prefetch={false} key={b.id} href={`/blog/${b.slug}`} className="block group">
                       <p className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-[#7c3aed] transition line-clamp-2">{b.title}</p>
                       <p className="text-xs text-gray-400 mt-0.5">{b.read_time_minutes} min read</p>
                     </Link>
@@ -218,7 +218,7 @@ export default async function JobDetailPage({ params }: Props) {
                 <h3 className="font-bold text-sm text-[#1e3a5f] dark:text-white mb-4 flex items-center gap-2"><Building2 className="w-4 h-4" /> More Jobs</h3>
                 <div className="space-y-3">
                   {relatedJobs.map((j) => (
-                    <Link key={j.id} href={`/jobs/${j.slug}`} className="block group">
+                    <Link prefetch={false} key={j.id} href={`/jobs/${j.slug}`} className="block group">
                       <p className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-[#7c3aed] transition line-clamp-1">{j.title}</p>
                       <p className="text-xs text-gray-400 mt-0.5">{j.company}</p>
                     </Link>

@@ -143,6 +143,23 @@ export function salaryLd(range?: string | null) {
   return { '@type': 'MonetaryAmount', currency: 'PKR', value };
 }
 
+// City / province named in the job's location -> the province/territory for schema addressRegion.
+// Only filled when the location clearly names one — never guessed.
+const REGION_PATTERNS: [RegExp, string][] = [
+  [/islamabad/i, 'Islamabad Capital Territory'],
+  [/punjab|lahore|faisalabad|multan|gujranwala|sialkot|bahawalpur|sargodha|rawalpindi|sahiwal|gujrat|jhelum/i, 'Punjab'],
+  [/sindh|karachi|hyderabad|sukkur|larkana|nawabshah|mirpurkhas/i, 'Sindh'],
+  [/khyber|kpk|k\.p\.k|peshawar|mardan|abbottabad|swat|kohat|bannu|dera ismail/i, 'Khyber Pakhtunkhwa'],
+  [/balochistan|quetta|gwadar|turbat|khuzdar/i, 'Balochistan'],
+  [/azad|ajk|muzaffarabad|mirpur/i, 'Azad Jammu and Kashmir'],
+  [/gilgit|baltistan|skardu/i, 'Gilgit-Baltistan'],
+];
+export function regionOf(location?: string | null): string | undefined {
+  if (!location) return undefined;
+  for (const [re, region] of REGION_PATTERNS) if (re.test(location)) return region;
+  return undefined;
+}
+
 export function jobPostingLd(j: JobInput, description: string) {
   const url = `${SITE_URL}/jobs/${j.slug}`;
   const remote = j.job_type === 'remote';
@@ -158,7 +175,7 @@ export function jobPostingLd(j: JobInput, description: string) {
     hiringOrganization: compact({ '@type': 'Organization', name: j.company, logo: j.company_logo_url || undefined }),
     jobLocation: {
       '@type': 'Place',
-      address: compact({ '@type': 'PostalAddress', addressLocality: j.location || undefined, addressCountry: 'PK' }),
+      address: compact({ '@type': 'PostalAddress', addressLocality: j.location || undefined, addressRegion: regionOf(j.location), addressCountry: 'PK' }),
     },
     jobLocationType: remote ? 'TELECOMMUTE' : undefined,
     applicantLocationRequirements: remote ? { '@type': 'Country', name: 'Pakistan' } : undefined,

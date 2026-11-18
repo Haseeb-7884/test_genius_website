@@ -50,20 +50,20 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
           <div>
             <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Explore</h3>
             <ul className="space-y-2.5">
-              <li><Link href="/categories" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Tag className="w-3.5 h-3.5" /> Categories</Link></li>
-              <li><Link href="/blog" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><FileText className="w-3.5 h-3.5" /> Blog</Link></li>
-              <li><Link href="/jobs" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Briefcase className="w-3.5 h-3.5" /> Jobs</Link></li>
+              <li><Link prefetch={false} href="/categories" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Tag className="w-3.5 h-3.5" /> Categories</Link></li>
+              <li><Link prefetch={false} href="/blog" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><FileText className="w-3.5 h-3.5" /> Blog</Link></li>
+              <li><Link prefetch={false} href="/jobs" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><Briefcase className="w-3.5 h-3.5" /> Jobs</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Quick Links</h3>
             <ul className="space-y-2.5">
-              <li><Link href="/" className="text-gray-400 hover:text-white text-sm transition">Home</Link></li>
-              <li><Link href="/about" className="text-gray-400 hover:text-white text-sm transition">About</Link></li>
-              <li><Link href="/contact" className="text-gray-400 hover:text-white text-sm transition">Contact</Link></li>
-              <li><Link href="/privacy" className="text-gray-400 hover:text-white text-sm transition">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="text-gray-400 hover:text-white text-sm transition">Terms &amp; Conditions</Link></li>
+              <li><Link prefetch={false} href="/" className="text-gray-400 hover:text-white text-sm transition">Home</Link></li>
+              <li><Link prefetch={false} href="/about" className="text-gray-400 hover:text-white text-sm transition">About</Link></li>
+              <li><Link prefetch={false} href="/contact" className="text-gray-400 hover:text-white text-sm transition">Contact</Link></li>
+              <li><Link prefetch={false} href="/privacy" className="text-gray-400 hover:text-white text-sm transition">Privacy Policy</Link></li>
+              <li><Link prefetch={false} href="/terms" className="text-gray-400 hover:text-white text-sm transition">Terms &amp; Conditions</Link></li>
               {/* /login and /register live in the separate React app */}
               <li><PortalLink href="/login" className="text-gray-400 hover:text-white text-sm transition">Login</PortalLink></li>
               <li><PortalLink href="/register" className="text-gray-400 hover:text-white text-sm transition">Register Free</PortalLink></li>
@@ -85,17 +85,17 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
           <div className="flex flex-col lg:flex-row items-center gap-2 lg:gap-4">
             <p className="text-gray-400 text-sm">© {new Date().getFullYear()} TestGenius. All rights reserved.</p>
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-gray-500">
-              <Link href="/terms" className="hover:text-purple-300 transition">Terms &amp; Conditions</Link>
+              <Link prefetch={false} href="/terms" className="hover:text-purple-300 transition">Terms &amp; Conditions</Link>
               <span className="text-gray-700">·</span>
-              <Link href="/privacy" className="hover:text-purple-300 transition">Privacy Policy</Link>
+              <Link prefetch={false} href="/privacy" className="hover:text-purple-300 transition">Privacy Policy</Link>
               <span className="text-gray-700">·</span>
-              <Link href="/disclaimer" className="hover:text-purple-300 transition">Disclaimer</Link>
+              <Link prefetch={false} href="/disclaimer" className="hover:text-purple-300 transition">Disclaimer</Link>
               <span className="text-gray-700">·</span>
-              <Link href="/about" className="hover:text-purple-300 transition">About</Link>
+              <Link prefetch={false} href="/about" className="hover:text-purple-300 transition">About</Link>
               <span className="text-gray-700">·</span>
-              <Link href="/contact" className="hover:text-purple-300 transition">Contact</Link>
+              <Link prefetch={false} href="/contact" className="hover:text-purple-300 transition">Contact</Link>
               <span className="text-gray-700">·</span>
-              <Link href="/editorial-policy" className="hover:text-purple-300 transition">Editorial Policy</Link>
+              <Link prefetch={false} href="/editorial-policy" className="hover:text-purple-300 transition">Editorial Policy</Link>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-gray-500">

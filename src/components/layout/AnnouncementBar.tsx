@@ -15,5 +15,5 @@ export default function AnnouncementBar({ text, link }: { text: string; link: st
   const external = /^https?:\/\//i.test(link);
   return external
     ? <a href={link} target="_blank" rel="noopener noreferrer" className={`${cls} hover:opacity-95`}>{inner}</a>
-    : <Link href={link} className={`${cls} hover:opacity-95`}>{inner}</Link>;
+    : <Link prefetch={false} href={link} className={`${cls} hover:opacity-95`}>{inner}</Link>;
 }

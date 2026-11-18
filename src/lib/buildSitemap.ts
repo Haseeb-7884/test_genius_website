@@ -39,7 +39,6 @@ async function loadCategories(supabase: SB, parents: boolean): Promise<Row[]> {
 // — not just the static top-level pages. This is what actually helps Google
 // discover and index individual content pages, not just list pages.
 export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const baseUrl = 'https://testgenius.pk';
   const supabase = await createClient();
 
@@ -52,6 +51,8 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     // Hidden by the admin (tolerant: before the migration this just returns an error => none hidden).
     supabase.from('categories').select('id').eq('is_hidden', true),
   ]);
+  // Legal pages are edited in the admin panel (Site Settings) — use its newest edit time (tolerant if unavailable).
+  const settingsRes = await supabase.from('site_settings').select('updated_at').order('updated_at', { ascending: false }).limit(1);
   const hiddenIds = new Set((((hiddenResult as { data?: { id: string }[] | null }).data) || []).map((r) => r.id));
   // Subjects with 0 MCQs are thin pages (noindex) — keep them out of the sitemap.
   // If the stats call fails (or returns nothing) we do NOT filter, so a hiccup can never
@@ -60,17 +61,36 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   const nonEmpty = new Set(((statsResult.data || []) as { subcategory_id: string }[]).map((r) => r.subcategory_id));
   const dateOf = (v?: string | null) => (v ? new Date(v) : undefined);
 
+  // Real "last modified" dates for the static pages (no more one shared timestamp).
+  const maxDate = (vals: (string | null | undefined)[], fallback: Date): Date => {
+    let best = 0;
+    for (const v of vals) { const t = v ? new Date(v).getTime() : 0; if (t > best) best = t; }
+    return best ? new Date(best) : fallback;
+  };
+  // Pages whose text lives in code: bump these when the page text changes.
+  const ABOUT_UPDATED = new Date('2026-11-14');
+  const CONTACT_UPDATED = new Date('2026-11-14');
+  const EDITORIAL_UPDATED = new Date('2026-11-17');
+  const blogRows = ((blogsResult as { data?: { updated_at?: string | null }[] | null }).data) || [];
+  const jobRows = ((jobsResult as { data?: { updated_at?: string | null }[] | null }).data) || [];
+  const blogsNewest = maxDate(blogRows.map((b) => b.updated_at), ABOUT_UPDATED);
+  const jobsNewest = maxDate(jobRows.map((j) => j.updated_at), ABOUT_UPDATED);
+  const categoriesNewest = maxDate([...parentRows, ...subjectRows].map((c) => c.updated_at || c.created_at), ABOUT_UPDATED);
+  const homeNewest = maxDate([blogsNewest.toISOString(), jobsNewest.toISOString(), categoriesNewest.toISOString()], ABOUT_UPDATED);
+  const settingsData = (settingsRes as { data?: { updated_at?: string | null }[] | null }).data;
+  const legalUpdated = maxDate([settingsData?.[0]?.updated_at], ABOUT_UPDATED);
+
   const staticPages: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: now, changeFrequency: 'daily', priority: 1 },
-    { url: `${baseUrl}/categories`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${baseUrl}/jobs`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/disclaimer`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/about`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
-    { url: `${baseUrl}/editorial-policy`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
-    { url: `${baseUrl}/contact`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
+    { url: baseUrl, lastModified: homeNewest, changeFrequency: 'daily', priority: 1 },
+    { url: `${baseUrl}/categories`, lastModified: categoriesNewest, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/blog`, lastModified: blogsNewest, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${baseUrl}/jobs`, lastModified: jobsNewest, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${baseUrl}/terms`, lastModified: legalUpdated, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/privacy`, lastModified: legalUpdated, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/disclaimer`, lastModified: legalUpdated, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/about`, lastModified: ABOUT_UPDATED, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${baseUrl}/editorial-policy`, lastModified: EDITORIAL_UPDATED, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${baseUrl}/contact`, lastModified: CONTACT_UPDATED, changeFrequency: 'yearly', priority: 0.4 },
   ];
 
   const categoryPages: MetadataRoute.Sitemap = parentRows.filter((cat) => !hiddenIds.has(cat.id)).map((cat) => ({

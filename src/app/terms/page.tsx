@@ -100,7 +100,7 @@ export default async function TermsPage() {
         </p>
         <p className={p}>
           Content submitted by approved contributors is reviewed before publication, but TestGenius does not
-          guarantee the completeness or ongoing accuracy of every item. See our <Link href="/disclaimer" className={link}>Disclaimer</Link> for
+          guarantee the completeness or ongoing accuracy of every item. See our <Link prefetch={false} href="/disclaimer" className={link}>Disclaimer</Link> for
           more on this.
         </p>
 
@@ -115,7 +115,7 @@ export default async function TermsPage() {
         <p className={p}>
           Job listings displayed on TestGenius are submitted by third parties or aggregated from external sources.
           TestGenius is not the employer for any listed position and does not vet, endorse, or guarantee the
-          accuracy of any listing. Please see our <Link href="/disclaimer" className={link}>Disclaimer</Link> for full details.
+          accuracy of any listing. Please see our <Link prefetch={false} href="/disclaimer" className={link}>Disclaimer</Link> for full details.
         </p>
 
         <h2 className={h2}>8. Termination</h2>
@@ -139,7 +139,7 @@ export default async function TermsPage() {
 
         <h2 className={h2}>11. Contact</h2>
         <p className={p}>
-          Questions about these terms can be directed to us via the <Link href="/" className={link}>homepage</Link>.
+          Questions about these terms can be directed to us via the <Link prefetch={false} href="/" className={link}>homepage</Link>.
         </p>
       </div>
       )}

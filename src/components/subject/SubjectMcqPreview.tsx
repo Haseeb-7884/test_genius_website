@@ -83,7 +83,7 @@ export default function SubjectMcqPreview({
                       </p>
                     )}
                     {q.explanation && (
-                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{q.explanation}</p>
+                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 leading-relaxed"><span className="font-semibold text-gray-600 dark:text-gray-300">Explanation:</span> {q.explanation}</p>
                     )}
                   </details>
                 </div>
@@ -94,7 +94,7 @@ export default function SubjectMcqPreview({
       </ol>
 
       <div className="mt-6 text-center">
-        <Link
+        <Link prefetch={false}
           href={`/subject/${subjectSlug}/practice`}
           className="inline-flex items-center gap-1.5 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20 text-sm"
         >
