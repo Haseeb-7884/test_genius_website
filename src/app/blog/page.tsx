@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { filteredRobots } from '../../lib/filterRobots';
 import Link from 'next/link';
 import SmartImage from '../../components/shared/SmartImage';
 import { FileText, Calendar, Newspaper, MessageCircle } from 'lucide-react';
@@ -7,7 +8,7 @@ import DayPicker from '../../components/shared/DayPicker';
 import SearchSortBar from '../../components/shared/SearchSortBar';
 import CategoryChips from '../../components/shared/CategoryChips';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Blog — Expert Articles & Guides',
   description: 'Read expert guides, tips, and articles to help you learn faster and prepare smarter for your next quiz or certification.',
   alternates: { canonical: '/blog' },
@@ -145,4 +146,10 @@ export default async function BlogListPage({ searchParams }: Props) {
       </div>
     </>
   );
+}
+
+// Filtered/searched versions of this list are noindex (see lib/filterRobots.ts).
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const robots = filteredRobots(await searchParams);
+  return robots ? { ...baseMetadata, robots } : baseMetadata;
 }

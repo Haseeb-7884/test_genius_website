@@ -1,5 +1,6 @@
 import { levelsClause } from '../../../lib/mcqText';
 import type { Metadata } from 'next';
+import { filteredRobots } from '../../../lib/filterRobots';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -20,8 +21,9 @@ interface Props {
   searchParams: Promise<{ search?: string; sort?: string; page?: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const filtered = filteredRobots(await searchParams);
   const { category, subcategories } = await fetchCategoryDetailData(slug);
   if (!category) return { title: 'Category Not Found' };
 
@@ -41,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/categories/${category.slug}` },
+    ...(filtered ? { robots: filtered } : {}),
     // og:image falls back to the branded site image so every share has a preview.
     ...shareMetadata({ title: meta.meta_title || `${category.name} MCQs with Answers | TestGenius`, description, path: `/categories/${category.slug}` }),
   };

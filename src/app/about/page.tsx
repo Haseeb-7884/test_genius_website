@@ -64,7 +64,7 @@ export default function AboutPage() {
           <h2 className="text-2xl md:text-3xl font-bold text-[#1e3a5f] dark:text-white mb-4">Our mission</h2>
           <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-base md:text-lg">
             Competitive exams decide careers, yet good preparation material is often scattered, outdated or
-            expensive. We bring practice questions, clear guides and verified job announcements into one place,
+            expensive. We bring practice questions, clear guides and summarized official job announcements into one place,
             free to read and easy to use, so every candidate gets a fair start.
           </p>
         </Reveal>

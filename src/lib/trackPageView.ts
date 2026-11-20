@@ -1,4 +1,5 @@
 import { createClient } from './supabase/client';
+import { looksLikeBot, seenRecently } from './isBot';
 
 // One id per browser tab session (sessionStorage, not a persistent cookie)
 // — enough to distinguish "5 page views from 1 visitor" from "5 page views
@@ -33,6 +34,8 @@ function getSessionId(): string {
  */
 export function trackPageView(path: string): void {
   if (typeof window === 'undefined') return;
+  // Skip bots, and the same page reloaded/revisited within 30 minutes in this tab (saves database and request-log volume).
+  if (looksLikeBot() || seenRecently(`pv_${path}`)) return;
   const supabase = createClient();
   supabase
     .from('page_views')

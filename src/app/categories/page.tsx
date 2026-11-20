@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { filteredRobots } from '../../lib/filterRobots';
 import { Layers } from 'lucide-react';
 import { fetchAllCategoriesData } from '../../lib/data';
 import SearchSortBar from '../../components/shared/SearchSortBar';
@@ -8,7 +9,7 @@ import CategoriesGridTable from '../../components/categories/CategoriesGridTable
 // Re-generate at most every 5 minutes so MCQ counts and FAQ text never go stale.
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Browse All Categories',
   description: 'Explore every quiz category on TestGenius — organized by subject, with thousands of MCQs to practice across every topic.',
   alternates: { canonical: '/categories' },
@@ -105,4 +106,10 @@ export default async function CategoriesPage({ searchParams }: Props) {
       </div>
     </>
   );
+}
+
+// Filtered/searched versions of this list are noindex (see lib/filterRobots.ts).
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const robots = filteredRobots(await searchParams);
+  return robots ? { ...baseMetadata, robots } : baseMetadata;
 }

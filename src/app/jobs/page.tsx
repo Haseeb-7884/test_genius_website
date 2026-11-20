@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { filteredRobots } from '../../lib/filterRobots';
 import Link from 'next/link';
 import SmartImage from '../../components/shared/SmartImage';
 import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar, MessageCircle } from 'lucide-react';
@@ -8,7 +9,7 @@ import DayPicker from '../../components/shared/DayPicker';
 import SearchSortBar from '../../components/shared/SearchSortBar';
 import CategoryChips from '../../components/shared/CategoryChips';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Jobs — Career Opportunities',
   description: 'Explore open job positions across every subject TestGenius covers. Find your next career opportunity today.',
   alternates: { canonical: '/jobs' },
@@ -163,4 +164,10 @@ export default async function JobsListPage({ searchParams }: Props) {
       </div>
     </>
   );
+}
+
+// Filtered/searched versions of this list are noindex (see lib/filterRobots.ts).
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const robots = filteredRobots(await searchParams);
+  return robots ? { ...baseMetadata, robots } : baseMetadata;
 }

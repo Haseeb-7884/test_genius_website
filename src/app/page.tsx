@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { fetchHomePageData } from '../lib/data';
+
+// One data fetch per render, shared by the page and its metadata (so the meta description always
+// carries the same live MCQ count as the homepage Hero).
+const getHomeData = cache(fetchHomePageData);
 
 // This page fetched 7 separate Supabase queries fresh on EVERY visitor
 // request with no caching at all — that's what an SEO/performance audit
@@ -46,13 +51,17 @@ import FollowFacebook from '../components/home/FollowFacebook';
 // admissions for a Pakistani audience — instead of the previous generic
 // "master any subject" phrasing, which didn't reflect what's on the page
 // or what people are actually searching for.
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { totalMCQs } = await getHomeData();
+  // Live count, rounded down the same way the Hero shows it; falls back to wording without a number.
+  const lead = totalMCQs > 0 ? `Practice ${totalMCQs.toLocaleString('en-US')}+ free MCQs` : 'Free MCQ practice';
+  return {
   title: { absolute: 'TestGenius — Free NTS, CSS & University Admission MCQ Practice' },
-  // Kept to 146 characters — Google truncates meta descriptions around
+  // About 150 characters — Google truncates meta descriptions around
   // 155-160 characters (varies by pixel width), and the previous version
   // (159 chars) was right at the edge of getting cut off mid-sentence in
   // search results.
-  description: 'Free MCQ practice for NTS, CSS, PPSC and university admissions in Pakistan, plus exam-prep articles and the latest job openings. No signup needed.',
+  description: `${lead} for NTS, CSS, PPSC and university admissions in Pakistan, plus exam-prep articles and the latest job openings. No signup needed.`,
   alternates: { canonical: '/' },
   openGraph: {
     title: "TestGenius — Pakistan's Free MCQ Practice Platform",
@@ -69,7 +78,8 @@ export const metadata: Metadata = {
     description: 'Practice verified MCQs for NTS, CSS, and university admissions — free forever.',
     images: ['/og-image.png'],
   },
-};
+  };
+}
 
 // This IS the whole point of the migration: this page's data is fetched
 // on the server, BEFORE any HTML reaches the browser. Google's crawler
@@ -77,7 +87,7 @@ export const metadata: Metadata = {
 // no waiting on client-side JavaScript to fetch and render it.
 export default async function HomePage() {
   const st = await getSiteSettings();
-  const data = await fetchHomePageData();
+  const data = await getHomeData();
 
   return (
     <>
