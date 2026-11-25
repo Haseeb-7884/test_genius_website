@@ -1,13 +1,16 @@
-import Script from 'next/script';
+'use client';
 
-// Google Analytics 4. The ID can be overridden with NEXT_PUBLIC_GA_MEASUREMENT_ID
-// on the host; it falls back to the TestGenius property. Loaded after the page
-// is interactive so it doesn't slow down first paint. GA4's enhanced
-// measurement tracks client-side page navigation automatically.
+import { useSyncExternalStore } from 'react';
+import Script from 'next/script';
+import { hasConsent, subscribeConsent } from '../../lib/consent';
+
+// Google Analytics 4 — loads ONLY after the visitor accepts cookies.
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-3W3D64N8DP';
 
 export default function GoogleAnalytics() {
-  if (!GA_ID) return null;
+  const ok = useSyncExternalStore(subscribeConsent, hasConsent, () => false);
+
+  if (!GA_ID || !ok) return null;
   return (
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />

@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 // Public client, not the cookie-aware one — sitemap.xml is pure public data
 // with no visitor-specific content, and cookies() would force this to
 // regenerate on every crawl request instead of being cached.
+import { notExpiredFilter } from './jobExpiry';
 import { createClient } from './supabase/public';
 
 
@@ -46,7 +47,7 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     loadCategories(supabase, true),
     loadCategories(supabase, false),
     supabase.from('blogs').select('slug, updated_at').eq('is_published', true),
-    supabase.from('jobs').select('slug, updated_at').eq('is_published', true),
+    supabase.from('jobs').select('slug, updated_at').eq('is_published', true).or(notExpiredFilter()),
     supabase.rpc('get_subcategory_mcq_public_stats'),
     // Hidden by the admin (tolerant: before the migration this just returns an error => none hidden).
     supabase.from('categories').select('id').eq('is_hidden', true),

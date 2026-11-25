@@ -6,6 +6,7 @@
 // only the caller changed. No external AI provider is involved anywhere in
 // this file; the only network dependency is Supabase, which the rest of
 // this app already depends on regardless.
+import { notExpiredFilter } from './jobExpiry';
 import { createClient } from './supabase/public';
 import { fetchAllCategoriesData, sanitizeSearchTerm } from './data';
 
@@ -97,6 +98,7 @@ export async function searchJobs(query: string): Promise<JobResult[]> {
     .from('jobs')
     .select('title, slug, company, location, job_type, salary_range')
     .eq('is_published', true)
+    .or(notExpiredFilter())
     .or(`title.ilike.%${safe}%,company.ilike.%${safe}%`)
     .limit(5);
   if (error) { console.error('[Geni searchJobs] query failed:', error); return []; }

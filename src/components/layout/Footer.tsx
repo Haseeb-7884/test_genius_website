@@ -1,8 +1,11 @@
 'use client';
 
+import { openConsentSettings } from '../../lib/consent';
+
 import Link from 'next/link';
 import { GraduationCap, Mail, Phone, MapPin, MessageCircle, Tag, FileText, Briefcase } from 'lucide-react';
 import PortalLink from './PortalLink';
+import SiteSearch from '../search/SiteSearch';
 
 interface FooterProps {
   contactEmail: string;
@@ -45,6 +48,7 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.3 5 12 5 12 5s-6.3 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2C2 8.76 2 12 2 12s0 3.24.4 4.8a2.5 2.5 0 0 0 1.76 1.77C5.7 19 12 19 12 19s6.3 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77C22 15.24 22 12 22 12s0-3.24-.4-4.8ZM10 15V9l5.2 3L10 15Z" /></svg>
               </a>}
             </div>
+            <SiteSearch variant="nav" up className="mt-5 max-w-xs" />
           </div>
 
           <div>
@@ -96,6 +100,8 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
               <Link prefetch={false} href="/contact" className="hover:text-purple-300 transition">Contact</Link>
               <span className="text-gray-700">·</span>
               <Link prefetch={false} href="/editorial-policy" className="hover:text-purple-300 transition">Editorial Policy</Link>
+              <span className="text-gray-700">·</span>
+              <button type="button" onClick={openConsentSettings} className="hover:text-purple-300 transition">Cookie Settings</button>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-gray-500">

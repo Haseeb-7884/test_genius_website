@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { trackPageView } from '../../lib/trackPageView';
+import { CONSENT_EVENT } from '../../lib/consent';
 
 /**
  * Mounted once in the root layout — logs a page_views row on first load and
@@ -15,6 +16,10 @@ export default function PageViewTracker() {
 
   useEffect(() => {
     trackPageView(pathname);
+    // If the visitor accepts cookies on this page, count this page too.
+    const on = () => trackPageView(pathname);
+    window.addEventListener(CONSENT_EVENT, on);
+    return () => window.removeEventListener(CONSENT_EVENT, on);
   }, [pathname]);
 
   return null;

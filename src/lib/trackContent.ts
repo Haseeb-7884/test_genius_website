@@ -1,5 +1,6 @@
 import { createClient } from './supabase/client';
 import { looksLikeBot } from './isBot';
+import { hasConsent } from './consent';
 
 // Anonymous activity log for jobs and articles (no login needed). Powers the
 // admin "Content Trends" page: which categories / keywords are rising.
@@ -32,7 +33,7 @@ export function trackContentEvent(e: {
   keyword?: string | null;
   channel?: string | null;
 }): void {
-  if (typeof window === 'undefined' || looksLikeBot()) return;
+  if (typeof window === 'undefined' || !hasConsent() || looksLikeBot()) return;
   try {
     createClient()
       .from('content_events')

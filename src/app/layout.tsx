@@ -7,6 +7,7 @@ import Footer from '../components/layout/Footer';
 import GeniChatWidget from '../components/shared/GeniChatWidget';
 import NavProgress from '../components/layout/NavProgress';
 import PageViewTracker from '../components/shared/PageViewTracker';
+import CookieConsent from '../components/shared/CookieConsent';
 import GoogleAnalytics from '../components/shared/GoogleAnalytics';
 import { ADSENSE_PUB_ID } from '../lib/adsense';
 import NewsletterPrompt from '../components/shared/NewsletterPrompt';
@@ -87,7 +88,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         inLanguage: 'en',
         potentialAction: {
           '@type': 'SearchAction',
-          target: 'https://testgenius.pk/categories?search={search_term_string}',
+          target: 'https://testgenius.pk/search?q={search_term_string}',
           'query-input': 'required name=search_term_string',
         },
       },
@@ -97,6 +98,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Ads stay non-personalised until the visitor accepts cookies. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{window.adsbygoogle=window.adsbygoogle||[];if(localStorage.getItem('tg_consent')!=='granted'){window.adsbygoogle.requestNonPersonalizedAds=1}}catch(e){}",
+          }}
+        />
         {/* Google AdSense — loads on every page (publisher ID in lib/adsense.ts). */}
         <script
           async
@@ -115,6 +122,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <NavProgress />
             <PageViewTracker />
             <GoogleAnalytics />
+            <CookieConsent />
             <AnnouncementBar text={st.announcement_text} link={st.announcement_link} />
             <Navbar />
             <main className="flex-1">{children}</main>

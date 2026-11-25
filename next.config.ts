@@ -4,6 +4,27 @@ import type { NextConfig } from "next";
 
 const REACT_APP = 'https://testgenius-portal.netlify.app';
 
+// Content-Security-Policy: only the services this site really uses (Google
+// AdSense/Analytics/Sign-in, Supabase, EmailJS, Cloudinary) may load or connect.
+// 'unsafe-inline' is needed for Next.js's own inline scripts and for AdSense.
+// If something ever breaks, set CSP_REPORT_ONLY=1 on Netlify and redeploy: the
+// policy then only logs warnings in the browser console instead of blocking.
+const GOOGLE_ADS = 'https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://partner.googleadservices.com https://www.googleadservices.com https://fundingchoicesmessages.google.com';
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://accounts.google.com ${GOOGLE_ADS}`,
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.emailjs.com https://res.cloudinary.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://accounts.google.com ${GOOGLE_ADS}`,
+  `frame-src https://accounts.google.com ${GOOGLE_ADS}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join('; ');
+const CSP_HEADER = process.env.CSP_REPORT_ONLY === '1' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -14,8 +35,7 @@ const nextConfig: NextConfig = {
     ],
   },
 
-  // Basic security headers (safe defaults — no CSP yet, since a strict one can break
-  // AdSense, Google sign-in, Cloudinary and Next's inline scripts).
+  // Security headers, including the Content-Security-Policy above.
   async headers() {
     return [{
       source: '/:path*',
@@ -23,6 +43,7 @@ const nextConfig: NextConfig = {
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: CSP_HEADER, value: CSP },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
       ],
     }, {

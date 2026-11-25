@@ -3,6 +3,7 @@
 // pages' `revalidate` exports take effect instead of being silently
 // overridden into full dynamic rendering on every request).
 import { dayBounds } from './dayRange';
+import { notExpiredFilter } from './jobExpiry';
 import { unstable_cache } from 'next/cache';
 import { createClient } from './supabase/public';
 // Only getServerUser() below needs the cookie-aware client — that's the one
@@ -222,7 +223,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
     supabase.from('blogs').select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at')
       .eq('is_published', true).order('published_at', { ascending: false }).limit(3),
     supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
-      .eq('is_published', true).order('published_at', { ascending: false }).limit(3),
+      .eq('is_published', true).or(notExpiredFilter()).order('published_at', { ascending: false }).limit(3),
     // Latest MCQs section — goes through an RPC, not a direct `.from('questions')`
     // select. The `questions` table's SELECT policy is `TO authenticated`
     // only (see 20260530142051_create_initial_tables.sql), so an anon
@@ -456,7 +457,8 @@ async function fetchJobsListDataUncached(
   let query = supabase
     .from('jobs')
     .select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at', { count: 'exact' })
-    .eq('is_published', true);
+    .eq('is_published', true)
+    .or(notExpiredFilter());
   if (categoryId) query = query.eq('content_category_id', categoryId);
 
   const safeSearch = sanitizeSearchTerm(search);
@@ -610,7 +612,7 @@ export async function fetchBlogBySlugData(slug: string) {
       ? supabase.from('categories').select('name').eq('id', blog.subcategory_id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from('blogs').select(BLOG_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
-    supabase.from('jobs').select(JOB_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
+    supabase.from('jobs').select(JOB_COLS).eq('is_published', true).or(notExpiredFilter()).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
     blog.content_category_id
       ? supabase.from('content_categories').select('id, name, slug').eq('id', blog.content_category_id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -670,7 +672,7 @@ export async function fetchJobBySlugData(slug: string) {
     job.subcategory_id
       ? supabase.from('categories').select('name, slug').eq('id', job.subcategory_id).maybeSingle()
       : Promise.resolve({ data: null }),
-    supabase.from('jobs').select(JOB_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
+    supabase.from('jobs').select(JOB_COLS).eq('is_published', true).or(notExpiredFilter()).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
     supabase.from('blogs').select(BLOG_COLS).eq('is_published', true).order('published_at', { ascending: false }).limit(SIDEBAR_COUNT + 1),
     job.content_category_id
       ? supabase.from('content_categories').select('id, name, slug').eq('id', job.content_category_id).maybeSingle()
@@ -731,7 +733,7 @@ async function fetchSubjectDetailDataUncached(subjectSlug: string): Promise<{
     supabase.from('blogs').select('id, title, slug, excerpt, cover_image_url, tags, read_time_minutes, published_at, created_at')
       .eq('subcategory_id', subject.id).eq('is_published', true).limit(3),
     supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
-      .eq('subcategory_id', subject.id).eq('is_published', true).limit(3),
+      .eq('subcategory_id', subject.id).eq('is_published', true).or(notExpiredFilter()).limit(3),
     supabase.from('categories').select('id, name, slug, parent_id'),
     rpcWithRetry<PublicQuestionRow>(supabase, 'get_latest_public_questions_by_category', { p_limit: 8 }, 'fetchSubjectDetailData latest questions'),
   ]);
