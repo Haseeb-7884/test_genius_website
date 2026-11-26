@@ -2,6 +2,7 @@ import StickySidebar from '../../../components/shared/StickySidebar';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SmartImage from '../../../components/shared/SmartImage';
+import { isJobClosed } from '../../../lib/jobExpiry';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Building2, MapPin, DollarSign, Calendar, ExternalLink, Mail, Phone, MessageCircle, Brain, FileText, Star } from 'lucide-react';
 import { fetchJobBySlugData } from '../../../lib/data';
@@ -58,6 +59,7 @@ export default async function JobDetailPage({ params }: Props) {
   const { job, relatedJobs, relatedBlogs, subject, category } = await fetchJobBySlugData(slug);
 
   if (!job) notFound();
+  const closed = isJobClosed(job.expires_at);
 
   // JobPosting: full address (country), closing date, salary when parseable.
   const jsonLd = [
@@ -77,6 +79,11 @@ export default async function JobDetailPage({ params }: Props) {
       <ContentTracker kind="job" id={job.id} categoryId={job.content_category_id} />
 
       <div className="max-w-6xl mx-auto px-4 py-6 sm:py-10">
+        {closed && (
+          <div className="mb-6 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+            <b>Applications closed.</b> The last date for this job was {new Date(job.expires_at!).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. See our <Link prefetch={false} href="/jobs" className="underline font-medium">latest jobs</Link> for open positions.
+          </div>
+        )}
         <Link prefetch={false} href="/jobs" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> All Jobs
         </Link>
@@ -111,6 +118,10 @@ export default async function JobDetailPage({ params }: Props) {
               </div>
 
               <div className="flex items-center gap-3 flex-wrap mb-6">
+                <span className={`text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-1.5 ${closed ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${closed ? 'bg-red-500' : 'bg-emerald-500'}`} />
+                  {closed ? 'Applications closed' : 'Accepting applications'}
+                </span>
                 <span className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize ${jobTypeBadge[job.job_type]}`}>{job.job_type.replace('-', ' ')}</span>
                 {category && <Link prefetch={false} href={`/jobs?category=${category.slug}`} className="text-xs px-2.5 py-1 rounded-full font-semibold bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] hover:underline">{category.name}</Link>}
                 {job.location && <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>}
@@ -151,6 +162,7 @@ export default async function JobDetailPage({ params }: Props) {
                 </>
               )}
 
+              {!closed && (
               <div className="flex items-center gap-3 flex-wrap pt-6 mt-6 border-t border-gray-100 dark:border-gray-700">
                 {job.apply_url && (
                   <a data-apply="url" href={job.apply_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition">
@@ -173,6 +185,7 @@ export default async function JobDetailPage({ params }: Props) {
                   </a>
                 )}
               </div>
+              )}
             </div>
 
             <div className="mb-6"><FaqSection faqs={job.faqs} /></div>
