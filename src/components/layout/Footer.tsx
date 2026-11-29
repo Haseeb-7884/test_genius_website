@@ -7,14 +7,17 @@ import { GraduationCap, Mail, Phone, MapPin, MessageCircle, Tag, FileText, Brief
 import PortalLink from './PortalLink';
 import SiteSearch from '../search/SiteSearch';
 
+import type { FooterLink } from '../../lib/data';
+
 interface FooterProps {
+  latest?: { blogs: FooterLink[]; jobs: FooterLink[] };
   contactEmail: string;
   contactPhone: string;
   whatsappNumber: string;
   social: { facebook: string; instagram: string; linkedin: string; youtube: string };
 }
 
-const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNumber, social }) => {
+const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNumber, social, latest }) => {
   return (
     <footer className="bg-gradient-to-b from-[#1e3a5f] to-[#162d4a] dark:from-[#0a0f1e] dark:to-[#060b17] text-white pt-14 pb-6 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -84,6 +87,21 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
             </ul>
           </div>
         </div>
+
+        {latest && (latest.blogs.length > 0 || latest.jobs.length > 0) && (
+          <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 border-t border-white/10 pt-8 mb-8">
+            {([['Latest Articles', latest.blogs], ['Latest Jobs', latest.jobs]] as const).map(([heading, links]) => links.length > 0 && (
+              <div key={heading}>
+                <h3 className="font-semibold text-white mb-3 text-sm uppercase tracking-wider">{heading}</h3>
+                <ul className="space-y-2">
+                  {links.map((l) => (
+                    <li key={l.href}><Link prefetch={false} href={l.href} className="text-gray-400 hover:text-white text-sm transition line-clamp-1">{l.title}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
           <div className="flex flex-col lg:flex-row items-center gap-2 lg:gap-4">

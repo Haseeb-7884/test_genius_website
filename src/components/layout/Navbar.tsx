@@ -8,7 +8,6 @@ import { GraduationCap, LogOut, User, Menu, X, Sun, Moon, ChevronDown, FileText,
 import { createClient } from '../../lib/supabase/client';
 import { useTheme } from './ThemeProvider';
 import PortalLink from './PortalLink';
-import SiteSearch from '../search/SiteSearch';
 import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 
 const legalLinks = [
@@ -105,8 +104,6 @@ const Navbar: React.FC = () => {
             <span className="text-xl font-bold tracking-tight">TestGenius</span>
           </Link>
 
-          <SiteSearch variant="nav" className="hidden lg:block flex-1 max-w-xs xl:max-w-sm mx-6" />
-
           <div className="hidden md:flex items-center gap-0.5">
             {!user && (
               <>
@@ -181,7 +178,6 @@ const Navbar: React.FC = () => {
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#1e3a5f] dark:bg-[#0a0f1e] border-t border-white/10">
           <div className="px-4 py-3 space-y-1">
-            <SiteSearch variant="nav" className="mb-2" onDone={() => setMobileMenuOpen(false)} />
             {!user && (
               <>
                 <Link prefetch={false} href="/about" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-sm text-gray-200">About</Link>

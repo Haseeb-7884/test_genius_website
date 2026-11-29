@@ -13,6 +13,7 @@ import { ADSENSE_PUB_ID } from '../lib/adsense';
 import NewsletterPrompt from '../components/shared/NewsletterPrompt';
 import AnnouncementBar from '../components/layout/AnnouncementBar';
 import { getSiteSettings } from '../lib/siteSettings';
+import { fetchFooterLatest } from '../lib/data';
 import './globals.css';
 
 // Site-wide default metadata — individual pages can override any of this
@@ -53,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const st = await getSiteSettings();
+  const [st, latest] = await Promise.all([getSiteSettings(), fetchFooterLatest().catch(() => ({ blogs: [], jobs: [] }))]);
   const socialLinks = [st.facebook_url, st.instagram_url, st.linkedin_url, st.youtube_url].filter(Boolean);
   // Site-wide structured data — helps Google understand this is an
   // organization/website (not just generic content), which can influence
@@ -127,6 +128,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer
+              latest={latest}
               contactEmail={st.contact_email}
               contactPhone={st.contact_phone}
               whatsappNumber={st.whatsapp_number}

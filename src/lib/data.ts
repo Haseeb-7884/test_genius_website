@@ -912,6 +912,13 @@ export const fetchCategoryMeta = unstable_cache(fetchCategoryMetaUncached, ['cat
 // the path to send visitors and Google to (301), or null.
 export async function fetchSlugRedirect(slug: string): Promise<string | null> {
   const supabase = await createClient();
+  // Old links that use the category's internal id (a long UUID) instead of its slug.
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug)) {
+    const { data: byId } = await supabase.from('categories').select('slug, parent_id').eq('id', slug).maybeSingle();
+    const row = byId as { slug: string | null; parent_id: string | null } | null;
+    if (!row?.slug) return null;
+    return row.parent_id ? `/subject/${row.slug}` : `/categories/${row.slug}`;
+  }
   const { data, error } = await supabase.from('category_redirects').select('new_slug').eq('old_slug', slug).maybeSingle();
   if (error || !data) return null;
   const newSlug = (data as { new_slug: string }).new_slug;
@@ -920,3 +927,19 @@ export async function fetchSlugRedirect(slug: string): Promise<string | null> {
   if (!target) return null;
   return (target as { parent_id: string | null }).parent_id ? `/subject/${newSlug}` : `/categories/${newSlug}`;
 }
+
+// Newest articles and open jobs, shown as links in the footer of every page so
+// Google finds fresh posts quickly (cached for 10 minutes).
+export type FooterLink = { title: string; href: string };
+async function fetchFooterLatestUncached(): Promise<{ blogs: FooterLink[]; jobs: FooterLink[] }> {
+  const supabase = await createClient();
+  const [b, j] = await Promise.all([
+    supabase.from('blogs').select('title, slug').eq('is_published', true).order('published_at', { ascending: false }).limit(6),
+    supabase.from('jobs').select('title, slug').eq('is_published', true).or(notExpiredFilter()).order('published_at', { ascending: false }).limit(6),
+  ]);
+  return {
+    blogs: (b.data || []).map((x) => ({ title: x.title as string, href: `/blog/${x.slug}` })),
+    jobs: (j.data || []).map((x) => ({ title: x.title as string, href: `/jobs/${x.slug}` })),
+  };
+}
+export const fetchFooterLatest = unstable_cache(fetchFooterLatestUncached, ['footer-latest'], { revalidate: 600, tags: ['content'] });
