@@ -95,7 +95,7 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
                 <h3 className="font-semibold text-white mb-3 text-sm uppercase tracking-wider">{heading}</h3>
                 <ul className="space-y-2">
                   {links.map((l) => (
-                    <li key={l.href}><Link prefetch={false} href={l.href} className="text-gray-400 hover:text-white text-sm transition line-clamp-1">{l.title}</Link></li>
+                    <li key={l.href}><Link prefetch={false} href={l.href} className="block truncate no-underline text-gray-400 hover:text-white text-sm transition">{l.title}</Link></li>
                   ))}
                 </ul>
               </div>
@@ -103,29 +103,23 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
           </div>
         )}
 
-        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
-          <div className="flex flex-col lg:flex-row items-center gap-2 lg:gap-4">
+        <div className="border-t border-white/10 pt-6 space-y-4">
+          <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-400">
+            {[
+              ['/terms', 'Terms & Conditions'],
+              ['/privacy', 'Privacy Policy'],
+              ['/disclaimer', 'Disclaimer'],
+              ['/about', 'About'],
+              ['/contact', 'Contact'],
+              ['/editorial-policy', 'Editorial Policy'],
+            ].map(([href, label]) => (
+              <Link prefetch={false} key={href} href={href} className="no-underline hover:text-purple-300 transition whitespace-nowrap">{label}</Link>
+            ))}
+            <button type="button" onClick={openConsentSettings} className="hover:text-purple-300 transition whitespace-nowrap">Cookie Settings</button>
+          </nav>
+          <div className="flex flex-col md:flex-row justify-between items-center gap-2 text-center md:text-left">
             <p className="text-gray-400 text-sm">© {new Date().getFullYear()} TestGenius. All rights reserved.</p>
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-gray-500">
-              <Link prefetch={false} href="/terms" className="hover:text-purple-300 transition">Terms &amp; Conditions</Link>
-              <span className="text-gray-700">·</span>
-              <Link prefetch={false} href="/privacy" className="hover:text-purple-300 transition">Privacy Policy</Link>
-              <span className="text-gray-700">·</span>
-              <Link prefetch={false} href="/disclaimer" className="hover:text-purple-300 transition">Disclaimer</Link>
-              <span className="text-gray-700">·</span>
-              <Link prefetch={false} href="/about" className="hover:text-purple-300 transition">About</Link>
-              <span className="text-gray-700">·</span>
-              <Link prefetch={false} href="/contact" className="hover:text-purple-300 transition">Contact</Link>
-              <span className="text-gray-700">·</span>
-              <Link prefetch={false} href="/editorial-policy" className="hover:text-purple-300 transition">Editorial Policy</Link>
-              <span className="text-gray-700">·</span>
-              <button type="button" onClick={openConsentSettings} className="hover:text-purple-300 transition">Cookie Settings</button>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-gray-500">
-            <span>Built for learners in Pakistan 🇵🇰</span>
-            <span className="text-gray-700">·</span>
-            <span>testgenius.pk version 1.0.0</span>
+            <p className="text-xs text-gray-500">Built for learners in Pakistan 🇵🇰 · testgenius.pk version 1.0.0</p>
           </div>
         </div>
       </div>
