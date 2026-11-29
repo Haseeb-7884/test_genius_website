@@ -7,17 +7,14 @@ import { GraduationCap, Mail, Phone, MapPin, MessageCircle, Tag, FileText, Brief
 import PortalLink from './PortalLink';
 import SiteSearch from '../search/SiteSearch';
 
-import type { FooterLink } from '../../lib/data';
-
 interface FooterProps {
-  latest?: { blogs: FooterLink[]; jobs: FooterLink[] };
   contactEmail: string;
   contactPhone: string;
   whatsappNumber: string;
   social: { facebook: string; instagram: string; linkedin: string; youtube: string };
 }
 
-const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNumber, social, latest }) => {
+const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNumber, social }) => {
   return (
     <footer className="bg-gradient-to-b from-[#1e3a5f] to-[#162d4a] dark:from-[#0a0f1e] dark:to-[#060b17] text-white pt-14 pb-6 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -88,21 +85,6 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
           </div>
         </div>
 
-        {latest && (latest.blogs.length > 0 || latest.jobs.length > 0) && (
-          <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 border-t border-white/10 pt-8 mb-8">
-            {([['Latest Articles', latest.blogs], ['Latest Jobs', latest.jobs]] as const).map(([heading, links]) => links.length > 0 && (
-              <div key={heading}>
-                <h3 className="font-semibold text-white mb-3 text-sm uppercase tracking-wider">{heading}</h3>
-                <ul className="space-y-2">
-                  {links.map((l) => (
-                    <li key={l.href}><Link prefetch={false} href={l.href} className="block truncate no-underline text-gray-400 hover:text-white text-sm transition">{l.title}</Link></li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        )}
-
         <div className="border-t border-white/10 pt-6 space-y-4">
           <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-400">
             {[
@@ -113,7 +95,7 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
               ['/contact', 'Contact'],
               ['/editorial-policy', 'Editorial Policy'],
             ].map(([href, label]) => (
-              <Link prefetch={false} key={href} href={href} className="no-underline hover:text-purple-300 transition whitespace-nowrap">{label}</Link>
+              <Link prefetch={false} key={href} href={href} style={{ textDecoration: 'none' }} className="no-underline hover:text-purple-300 transition whitespace-nowrap">{label}</Link>
             ))}
             <button type="button" onClick={openConsentSettings} className="hover:text-purple-300 transition whitespace-nowrap">Cookie Settings</button>
           </nav>
