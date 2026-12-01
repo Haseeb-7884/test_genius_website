@@ -16,6 +16,7 @@ export const ALLOWED_ORIGINS = [
   'https://testgenius.pk',
   'http://localhost:5173',
   'http://localhost:3000',
+  ...(process.env.PORTAL_URL ? [process.env.PORTAL_URL.replace(/\/$/, '')] : []),
 ];
 
 export function isAllowedOrigin(origin: string | null): boolean {

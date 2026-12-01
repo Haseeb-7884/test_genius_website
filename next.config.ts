@@ -2,7 +2,8 @@
 
 import type { NextConfig } from "next";
 
-const REACT_APP = 'https://testgenius-portal.netlify.app';
+// The React portal's address. Set PORTAL_URL on the host to move the portal (e.g. https://portal.testgenius.pk).
+const REACT_APP = (process.env.PORTAL_URL || 'https://testgenius-portal.netlify.app').replace(/\/$/, '');
 
 // Content-Security-Policy: only the services this site really uses (Google
 // AdSense/Analytics/Sign-in, Supabase, EmailJS, Cloudinary) may load or connect.
@@ -10,13 +11,16 @@ const REACT_APP = 'https://testgenius-portal.netlify.app';
 // If something ever breaks, set CSP_REPORT_ONLY=1 on Netlify and redeploy: the
 // policy then only logs warnings in the browser console instead of blocking.
 const GOOGLE_ADS = 'https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://partner.googleadservices.com https://www.googleadservices.com https://fundingchoicesmessages.google.com';
+// Self-hosted Supabase: allow its address (and its websocket form) from the env setting.
+const SUPABASE_ORIGIN = (() => { try { return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : ''; } catch { return ''; } })();
+const SUPABASE_WS = SUPABASE_ORIGIN ? SUPABASE_ORIGIN.replace(/^http/, 'ws') : '';
 const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://accounts.google.com ${GOOGLE_ADS}`,
   "style-src 'self' 'unsafe-inline' https://accounts.google.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.emailjs.com https://res.cloudinary.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://accounts.google.com ${GOOGLE_ADS}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${SUPABASE_WS} https://*.supabase.co wss://*.supabase.co https://api.emailjs.com https://res.cloudinary.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://accounts.google.com ${GOOGLE_ADS}`,
   `frame-src https://accounts.google.com ${GOOGLE_ADS}`,
   "object-src 'none'",
   "base-uri 'self'",
