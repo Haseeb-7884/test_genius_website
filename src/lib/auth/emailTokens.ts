@@ -93,7 +93,7 @@ export async function consumeEmailToken(rawToken: string, purpose: TokenPurpose)
 }
 
 /** Portal base URL used in emailed links (server-configured, never taken from a request). */
-export const portalBase = () => (process.env.PORTAL_URL || 'https://testgenius-portal.netlify.app').replace(/\/$/, '');
+export const portalBase = () => (process.env.PORTAL_URL || 'https://portal.testgenius.pk').replace(/\/$/, '');
 
 // Emailed links carry the token in the URL FRAGMENT (#token=…), never the
 // query string. Fragments are not sent to any server, so the token can't end

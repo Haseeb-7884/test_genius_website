@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 // ── CORS for the portal → website auth API calls ────────────────────────────
-// The React portal (testgenius-portal.netlify.app, and localhost:5173 while
+// The React portal (portal.testgenius.pk, and localhost:5173 while
 // Usman is testing locally) is a different origin from this Next.js site,
 // so its browser-side fetch() calls to /api/auth/* need explicit CORS
 // headers — without this the browser blocks the response before the
@@ -12,8 +12,9 @@ import { NextRequest, NextResponse } from 'next/server';
 // and issue real session tokens, so only the specific origins that
 // legitimately need to call them are allowed.
 export const ALLOWED_ORIGINS = [
-  'https://testgenius-portal.netlify.app',
+  'https://portal.testgenius.pk',
   'https://testgenius.pk',
+  'https://www.testgenius.pk',
   'http://localhost:5173',
   'http://localhost:3000',
   ...(process.env.PORTAL_URL ? [process.env.PORTAL_URL.replace(/\/$/, '')] : []),

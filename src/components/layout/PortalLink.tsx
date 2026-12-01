@@ -4,7 +4,7 @@ import { AnchorHTMLAttributes } from 'react';
 import { useTheme } from './ThemeProvider';
 import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 
-// Every cross-app link (site -> the React portal at testgenius-portal.netlify.app)
+// Every cross-app link (site -> the React portal at portal.testgenius.pk)
 // should go through this instead of a raw <a>. The portal is a separate
 // origin, so it can never read this site's localStorage theme preference —
 // without this, a user who switches to dark mode here and clicks

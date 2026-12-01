@@ -3,12 +3,12 @@
 import type { NextConfig } from "next";
 
 // The React portal's address. Set PORTAL_URL on the host to move the portal (e.g. https://portal.testgenius.pk).
-const REACT_APP = (process.env.PORTAL_URL || 'https://testgenius-portal.netlify.app').replace(/\/$/, '');
+const REACT_APP = (process.env.PORTAL_URL || 'https://portal.testgenius.pk').replace(/\/$/, '');
 
 // Content-Security-Policy: only the services this site really uses (Google
 // AdSense/Analytics/Sign-in, Supabase, EmailJS, Cloudinary) may load or connect.
 // 'unsafe-inline' is needed for Next.js's own inline scripts and for AdSense.
-// If something ever breaks, set CSP_REPORT_ONLY=1 on Netlify and redeploy: the
+// If something ever breaks, set CSP_REPORT_ONLY=1 in the host's environment variables and redeploy: the
 // policy then only logs warnings in the browser console instead of blocking.
 const GOOGLE_ADS = 'https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://partner.googleadservices.com https://www.googleadservices.com https://fundingchoicesmessages.google.com';
 // Self-hosted Supabase: allow its address (and its websocket form) from the env setting.
