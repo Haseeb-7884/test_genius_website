@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
     default: `${st.site_title} — ${st.site_tagline}`,
     template: `%s | ${st.site_title}`,
   },
-  description: 'Practice verified MCQs for NTS, CSS, and university admissions in Pakistan. Read expert exam guides and find your next career opportunity — free, no signup needed.',
+  description: 'Practice verified MCQs with explanations for NTS, CSS, and university admissions in Pakistan. Read expert exam guides and find your next career opportunity — free, no signup needed.',
   metadataBase: new URL('https://testgenius.pk'),
   // NOTE: no site-wide canonical here on purpose. A canonical set in the root
   // layout is inherited by every page that doesn't define its own, which

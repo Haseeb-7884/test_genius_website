@@ -61,7 +61,8 @@ export async function generateMetadata(): Promise<Metadata> {
   // 155-160 characters (varies by pixel width), and the previous version
   // (159 chars) was right at the edge of getting cut off mid-sentence in
   // search results.
-  description: `${lead} for NTS, CSS, PPSC and university admissions in Pakistan, plus exam-prep articles and the latest job openings. No signup needed.`,
+  // 148 characters with a 6-digit count (stays under the ~155 limit as the number grows to 7 digits: 150).
+  description: `${lead} with explanations for NTS, CSS, PPSC and university admissions in Pakistan. Plus exam-prep articles and the latest jobs.`,
   alternates: { canonical: '/' },
   openGraph: {
     title: "TestGenius — Pakistan's Free MCQ Practice Platform",
@@ -75,7 +76,7 @@ export async function generateMetadata(): Promise<Metadata> {
   },
   twitter: {
     title: "TestGenius — Pakistan's Free MCQ Practice Platform",
-    description: 'Practice verified MCQs for NTS, CSS, and university admissions — free forever.',
+    description: 'Practice verified MCQs with explanations for NTS, CSS, and university admissions — free forever.',
     images: ['/og-image.png'],
   },
   };
