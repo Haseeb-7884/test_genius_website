@@ -11,6 +11,8 @@ import { GraduationCap, X, Loader2, CheckCircle2, BellRing } from 'lucide-react'
 //   and not shown to crawlers (it only appears after a delay + scroll/interaction-free timer on real browsers).
 const KEY = 'tg_nl_prompt';
 const SKIP = ['/privacy', '/terms', '/disclaimer', '/newsletter', '/contact'];
+// Never interrupt a student who is answering MCQs.
+const PRACTICE_RE = /^\/subject\/[^/]+\/practice/;
 
 // One config request per tab — not one per page navigation.
 let cfgPromise: Promise<{ googleClientId?: string }> | null = null;
@@ -32,7 +34,7 @@ export default function NewsletterPrompt() {
   // load Google's script in the background, so the account is already picked up when the
   // card appears a few seconds later.
   useEffect(() => {
-    if (SKIP.some((p) => pathname?.startsWith(p))) return;
+    if (SKIP.some((p) => pathname?.startsWith(p)) || PRACTICE_RE.test(pathname || '')) return;
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (v && (v.done || Date.now() < v.until)) return;
@@ -98,7 +100,7 @@ export default function NewsletterPrompt() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, gid, gsiReady, manual, state]);
 
-  if (!open) return null;
+  if (!open || PRACTICE_RE.test(pathname || '')) return null;
   return (
     <div role="dialog" aria-label="Newsletter" className="nl-slide fixed z-[60] top-[4.5rem] left-3 right-3 sm:left-auto sm:right-5 sm:w-80 rounded-2xl bg-white dark:bg-[#111d35] border border-gray-200 dark:border-white/10 shadow-xl p-4">
       <button onClick={deny} aria-label="Close" className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"><X className="w-4 h-4" /></button>

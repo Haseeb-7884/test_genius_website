@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Sparkles, X, Send, Loader2 } from 'lucide-react';
 import WhatsAppChannel from './WhatsAppChannel';
 
@@ -18,6 +19,7 @@ const GREETING: ChatMessage = {
 // server-side persistence, so it resets on refresh. Matches the scope of
 // the original spec (chat widget, not a saved-history feature).
 export default function GeniChatWidget() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [input, setInput] = useState('');
@@ -78,6 +80,10 @@ export default function GeniChatWidget() {
       handleSend();
     }
   };
+
+  // While a student is answering MCQs (the practice page) the floating Geni and WhatsApp buttons are
+  // hidden, so they never cover the options or the Next button on small screens.
+  if (/^\/subject\/[^/]+\/practice/.test(pathname || '')) return null;
 
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
