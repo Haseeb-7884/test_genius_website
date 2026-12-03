@@ -30,7 +30,7 @@ interface ChatMessage {
   content: string;
 }
 
-// In-memory, per-IP rate limit. Note: on serverless hosting (Netlify
+// In-memory, per-IP rate limit. Note: on serverless hosting (not the case on our VPS, where the counter persists
 // Functions), each function instance has its own memory, so this resets
 // whenever a new instance spins up — best-effort deterrent against casual
 // abuse, not a hard guarantee under heavy scale. No external cost risk
@@ -51,7 +51,7 @@ function isRateLimited(ip: string): boolean {
 }
 
 function getClientIp(req: NextRequest): string {
-  // Netlify/most proxies set x-forwarded-for as "client, proxy1, proxy2..."
+  // Most proxies (including Coolify's) set x-forwarded-for as "client, proxy1, proxy2..."
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) return forwarded.split(',')[0].trim();
   return req.headers.get('x-real-ip') || 'unknown';

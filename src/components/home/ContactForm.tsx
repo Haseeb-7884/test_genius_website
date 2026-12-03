@@ -34,7 +34,7 @@ export default function ContactSection({ email, phone, whatsappNumber }: Contact
   const [sendError, setSendError] = useState('');
   const [hp, setHp] = useState(''); // honeypot: bots fill it, people never see it
 
-  // Messages go to the site's inbox through EmailJS (set the three NEXT_PUBLIC_EMAILJS_* values in Netlify).
+  // Messages go to the site's inbox through EmailJS (set the three NEXT_PUBLIC_EMAILJS_* values in Coolify).
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (hp || sending) return;

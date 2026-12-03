@@ -33,7 +33,7 @@
 // SUPABASE_SERVICE_ROLE_KEY is not set in this environment yet — get it
 // from Supabase Dashboard → Project Settings → API → service_role key, and
 // add it as a server-only environment variable in whatever hosts this
-// Next.js app (Netlify/Vercel env vars, never committed to git, never
+// Next.js app (server environment variables, never committed to git, never
 // placed in .env.local if that file is ever committed — confirm it's
 // gitignored before adding a real secret to it).
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';

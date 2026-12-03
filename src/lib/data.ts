@@ -144,7 +144,7 @@ async function hiddenCategoryIdsUncached(): Promise<string[]> {
   if (error || !data) return [];
   return (data as { id: string }[]).map((r) => r.id);
 }
-export const hiddenCategoryIds = unstable_cache(hiddenCategoryIdsUncached, ['hidden-category-ids'], { revalidate: 120, tags: ['catalog'] });
+export const hiddenCategoryIds = unstable_cache(hiddenCategoryIdsUncached, ['hidden-category-ids'], { revalidate: 60, tags: ['catalog'] });
 async function hiddenSet(): Promise<Set<string>> { return new Set(await hiddenCategoryIds()); }
 // A row is hidden if it, or its parent category, is hidden.
 const notHidden = (hidden: Set<string>) => (c: { id: string; parent_id?: string | null }) =>
@@ -516,7 +516,7 @@ async function fetchBlogsByDayUncached(day: string): Promise<BlogListItem[]> {
 // lookup → list → comment counts), which is what made Jobs / Blog feel slow.
 // These cache each distinct query for 2 minutes (new posts still appear within
 // minutes) — repeat clicks and shared filters are instant.
-const LIST_CACHE_SECONDS = 120;
+const LIST_CACHE_SECONDS = 60;
 export const fetchContentCategoriesPublic = unstable_cache(fetchContentCategoriesPublicUncached, ['content-categories-public'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
 const categoryIdFromSlugCached = unstable_cache(categoryIdFromSlugUncached, ['content-category-id'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
 export const fetchBlogsListData = unstable_cache(fetchBlogsListDataUncached, ['blogs-list'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
@@ -846,7 +846,7 @@ async function fetchSubjectMcqPreviewUncached(subcategoryId: string): Promise<Pu
 // Cached like the other subject data (10 minutes, matching the subject
 // page's own revalidate) — crawlers and most visitors get the cached HTML,
 // and the random RPC sample only re-rolls on revalidation.
-const _subjectMcqPreviewCached = unstable_cache(fetchSubjectMcqPreviewUncached, ['subject-mcq-preview'], { revalidate: 600, tags: ['catalog'] });
+const _subjectMcqPreviewCached = unstable_cache(fetchSubjectMcqPreviewUncached, ['subject-mcq-preview'], { revalidate: 120, tags: ['catalog'] });
 
 export async function fetchSubjectMcqPreview(subcategoryId: string): Promise<PublicMcq[]> {
   if (!subcategoryId) return [];
@@ -875,7 +875,7 @@ export async function getServerUser(): Promise<User | null> {
 // every crawler hit are served from cache — faster TTFB, less database load.
 // An empty / "not found" result is never trusted from the cache: it is
 // re-checked live, so a temporary database hiccup can't turn into a cached 404.
-const DATA_CACHE_SECONDS = 300;
+const DATA_CACHE_SECONDS = 60;
 
 const _allCategoriesCached = unstable_cache(fetchAllCategoriesDataUncached, ['all-categories'], { revalidate: DATA_CACHE_SECONDS, tags: ['catalog'] });
 const _categoryDetailCached = unstable_cache(fetchCategoryDetailDataUncached, ['category-detail'], { revalidate: DATA_CACHE_SECONDS, tags: ['catalog'] });

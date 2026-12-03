@@ -14,7 +14,7 @@ import { FaqSection } from '../../../components/shared/AnswerBlocks';
 import { faqLd } from '../../../lib/structuredData';
 
 // Re-generate at most every 5 minutes so MCQ counts and FAQ text never go stale.
-export const revalidate = 3600;
+export const revalidate = 60;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -187,7 +187,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             straight into the biggest subjects. Auto-built from live counts so
             it is unique per category and never goes stale. */}
         {!search && subcategories.length > 0 && (
-          <section className="mt-12 max-w-3xl">
+          <section className="mt-12 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-6 sm:p-8 shadow-sm">
             <h2 className="text-xl font-bold text-[#1e3a5f] dark:text-white mb-3">About {category.name} MCQs</h2>
             <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
               This section of TestGenius has {totalMCQs.toLocaleString()} {category.name} multiple-choice questions
@@ -209,7 +209,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
         )}
 
         {!search && categoryFaqs.length > 0 && (
-          <div className="max-w-3xl">
+          <div>
             <FaqSection faqs={categoryFaqs} />
           </div>
         )}

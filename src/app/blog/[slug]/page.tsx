@@ -21,7 +21,7 @@ import { articleLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredD
 // safe ISR win — each article's HTML gets cached per-slug and reused for up
 // to 5 minutes instead of re-querying Supabase (blog + related posts +
 // related jobs) on every single reader.
-export const revalidate = 1800;
+export const revalidate = 120;
 
 interface Props {
   params: Promise<{ slug: string }>;

@@ -3,8 +3,8 @@
 // "TestGenius Newsletter" list. Subscribers live only at Brevo; this function
 // only reads today's published posts (two small reads) and calls Brevo.
 //
-// Turned OFF until you set NEWSLETTER_AUTO_SEND=true in Netlify.
-// Netlify env vars needed: BREVO_API_KEY, BREVO_LIST_ID, BREVO_SENDER_EMAIL
+// Turned OFF until you set NEWSLETTER_AUTO_SEND=true in Coolify.
+// Environment variables needed: BREVO_API_KEY, BREVO_LIST_ID, BREVO_SENDER_EMAIL
 // (a sender verified in Brevo, e.g. updates@testgenius.pk; optional BREVO_REPLY_TO, default support@testgenius.pk), NEXT_PUBLIC_SUPABASE_URL,
 // NEXT_PUBLIC_SUPABASE_ANON_KEY (already set for the site).
 import { createClient } from '@supabase/supabase-js';

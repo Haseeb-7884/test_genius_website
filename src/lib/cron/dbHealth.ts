@@ -1,6 +1,6 @@
 // Daily database health check (free Supabase plan = 500 MB).
 // Emails support@ through Brevo when the database is unreachable or getting full.
-// Needs (already in Netlify): NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+// Needs (already set in Coolify): NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
 // BREVO_API_KEY, BREVO_SENDER_EMAIL. Optional: DB_ALERT_EMAIL (default support@testgenius.pk).
 import { createClient } from '@supabase/supabase-js';
 

@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 
 // Newsletter sign-up. Subscribers are stored ONLY at the email provider
 // (Brevo) — nothing is written to our database. The API key stays on the
-// server (Netlify env vars), never in the browser.
+// server (server environment variables), never in the browser.
 //
-// Env vars (Netlify → Site settings → Environment variables):
+// Env vars (Coolify → the website app → Environment Variables):
 //   BREVO_API_KEY            required
 //   BREVO_LIST_ID            required (number of the Brevo list)
 //   BREVO_DOI_TEMPLATE_ID    optional — Brevo "double opt-in" template id. When set,

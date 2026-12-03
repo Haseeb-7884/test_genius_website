@@ -11,7 +11,7 @@ import { parseDay, formatDay, todayPKT } from '../../../../lib/dayRange';
 import { shareMetadata } from '../../../../lib/shareImage';
 import { ldJson, breadcrumbLd, SITE_URL } from '../../../../lib/structuredData';
 
-export const revalidate = 3600;
+export const revalidate = 300;
 interface Props { params: Promise<{ date: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

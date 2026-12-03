@@ -54,6 +54,6 @@ async function loadUncached(): Promise<SiteSettings> {
   return merged;
 }
 
-export const getSiteSettings = unstable_cache(loadUncached, ['site-settings'], { revalidate: 300, tags: ['settings'] });
+export const getSiteSettings = unstable_cache(loadUncached, ['site-settings'], { revalidate: 60, tags: ['settings'] });
 
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;

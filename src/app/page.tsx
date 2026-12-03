@@ -15,7 +15,7 @@ const getHomeData = cache(fetchHomePageData);
 // window — visitors never wait on a live database round-trip. 300s (5 min)
 // balances "stats/latest content feels reasonably fresh" against "don't
 // hit the database on every single page view."
-export const revalidate = 900;
+export const revalidate = 60;
 import Hero from '../components/home/Hero';
 // Stats section is temporarily hidden (not removed) — request was to not
 // show platform stats on the homepage for now. Component is untouched;

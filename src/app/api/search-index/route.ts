@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { notExpiredFilter } from '../../../lib/jobExpiry';
 import { createClient } from '../../../lib/supabase/public';
+import { memoCached } from '../../../lib/memoryCache';
 
 // Small list of every public subject, category, article and job (titles only).
 // The browser searches it locally, so typing in the search box costs no server
-// work. The CDN keeps it for 1 hour, so this runs about once an hour.
+// work. The server keeps the built list for 10 minutes, so the database is read about 6 times an hour.
 // t: c = category, s = subject, b = article, j = job.
-export async function GET() {
+async function buildIndex() {
   const supabase = await createClient();
   const [cats, blogs, jobs] = await Promise.all([
     supabase.from('categories').select('id, name, slug, parent_id, is_hidden').limit(2000),
@@ -26,10 +27,10 @@ export async function GET() {
   for (const b of blogs.data || []) if (b.slug) items.push({ t: 'b', n: b.title, u: `/blog/${b.slug}` });
   for (const j of jobs.data || []) if (j.slug) items.push({ t: 'j', n: j.title, u: `/jobs/${j.slug}`, x: j.company });
 
-  return NextResponse.json(items, {
-    headers: {
-      'Cache-Control': 'public, max-age=600',
-      'Netlify-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-    },
-  });
+  return items;
+}
+
+export async function GET() {
+  const items = await memoCached('search-index', 10 * 60 * 1000, buildIndex);
+  return NextResponse.json(items, { headers: { 'Cache-Control': 'public, max-age=600' } });
 }
