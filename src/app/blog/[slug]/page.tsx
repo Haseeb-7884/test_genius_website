@@ -14,6 +14,7 @@ import { plainText, metaDescription, pageTitle } from '../../../lib/seoText';
 import NewsletterForm from '../../../components/shared/NewsletterForm';
 import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
 import { optimizeContentHtml } from '../../../lib/images';
+import { withRealTitles } from '../../../lib/contentLinkTitles';
 import { shareMetadata } from '../../../lib/shareImage';
 import { articleLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredData';
 
@@ -48,6 +49,9 @@ export default async function BlogPostPage({ params }: Props) {
   const { blog, relatedBlogs, relatedJobs, subcategoryName, category } = await fetchBlogBySlugData(slug);
 
   if (!blog) notFound();
+
+  // Article text, with cards for our own pages and their real titles filled in.
+  const contentHtml = await withRealTitles(optimizeContentHtml(blog.content, blog.title));
 
   const jsonLd = [
     articleLd(blog, metaDescription(blog.meta_description || blog.excerpt || blog.content), category?.name),
@@ -121,7 +125,7 @@ export default async function BlogPostPage({ params }: Props) {
                 [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full [&_img]:h-auto
                 [&_pre]:overflow-x-auto [&_iframe]:max-w-full [&_video]:max-w-full
                 min-w-0 break-words"
-              dangerouslySetInnerHTML={{ __html: optimizeContentHtml(blog.content, blog.title) }}
+              dangerouslySetInnerHTML={{ __html: contentHtml }}
             />
 
             <FaqSection faqs={blog.faqs} />

@@ -14,6 +14,7 @@ import ShareButtons from '../../../components/shared/ShareButtons';
 import NewsletterForm from '../../../components/shared/NewsletterForm';
 import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
 import { optimizeContentHtml } from '../../../lib/images';
+import { withRealTitles } from '../../../lib/contentLinkTitles';
 import { shareMetadata } from '../../../lib/shareImage';
 import { jobPostingLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredData';
 
@@ -60,6 +61,12 @@ export default async function JobDetailPage({ params }: Props) {
 
   if (!job) notFound();
   const closed = isJobClosed(job.expires_at);
+
+  // Job text, with cards for our own pages and their real titles filled in.
+  const [descriptionHtml, requirementsHtml] = await Promise.all([
+    withRealTitles(optimizeContentHtml(job.description, job.title)),
+    withRealTitles(optimizeContentHtml(job.requirements || '', job.title)),
+  ]);
 
   // JobPosting: full address (country), closing date, salary when parseable.
   const jsonLd = [
@@ -152,13 +159,13 @@ export default async function JobDetailPage({ params }: Props) {
 
               <div
                 className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full [&_img]:h-auto min-w-0 break-words"
-                dangerouslySetInnerHTML={{ __html: optimizeContentHtml(job.description, job.title) }}
+                dangerouslySetInnerHTML={{ __html: descriptionHtml }}
               />
 
               {job.requirements && (
                 <>
                   <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mt-6 mb-2">Requirements</h2>
-                  <div className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full [&_img]:h-auto min-w-0 break-words" dangerouslySetInnerHTML={{ __html: optimizeContentHtml(job.requirements || '', job.title) }} />
+                  <div className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full [&_img]:h-auto min-w-0 break-words" dangerouslySetInnerHTML={{ __html: requirementsHtml }} />
                 </>
               )}
 

@@ -58,9 +58,14 @@ const KINDS: { re: RegExp; label: string; go: string }[] = [
   { re: /^\/subject(\/|$)/i, label: 'Subject', go: 'Practice MCQs' },
 ];
 
-function titleFromPath(path: string): string {
-  const slug = path.split('/').filter(Boolean).pop() || '';
-  return slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) || 'Open page';
+const ACRONYMS = new Set(['nts', 'css', 'ppsc', 'fpsc', 'spsc', 'kpsc', 'bpsc', 'psca', 'bise', 'mcq', 'mcqs', 'pco', 'fia', 'fbr', 'ssc', 'hssc', 'gk', 'it', 'ai', 'pk', 'usa', 'uk', 'cpec', 'sst', 'ets', 'pms', 'nat', 'gat', 'mdcat', 'ecat', 'cat', 'lat']);
+
+/** "psca-police-officer-2026" -> "PSCA Police Officer 2026" (the page's real title replaces this when it can be looked up). */
+function titleFromSlug(slug: string): string {
+  const words = slug.split(/[-_]+/).filter(Boolean);
+  // A trailing "-2" is only a duplicate-name suffix, not part of the title.
+  if (words.length > 1 && /^\d{1,2}$/.test(words[words.length - 1])) words.pop();
+  return words.map((w) => (ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ') || 'Open page';
 }
 
 /** The card for one <a>…</a>, or null when it does not point at one of our job/article/category/subject pages. */
@@ -73,10 +78,21 @@ function cardFor(anchor: string): string | null {
   const kind = KINDS.find((k) => k.re.test(path));
   if (!kind) return null;
 
+  // /jobs/<slug>, /blog/<slug>, /categories/<slug>, /subject/<slug>[/practice]
+  const slug = path.split('/').filter(Boolean)[1] || '';
   let text = anchor.replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ').trim();
-  if (!text || /^(https?:\/\/|www\.|testgenius\.pk)/i.test(text) || text.startsWith('/')) text = esc(titleFromPath(path));
+  // The admin pasted only the address: the card title is looked up from the page itself (see contentLinkTitles.ts).
+  const auto = !text || /^(https?:\/\/|www\.|testgenius\.pk)/i.test(text) || text.startsWith('/');
+  if (auto) text = esc(slug ? titleFromSlug(slug) : kind.label);
   const target = href.startsWith('/') ? href : path + (href.match(/[?#].*$/)?.[0] || '');
-  return `<a class="tg-linkcard" href="${esc(target)}"><span class="tg-linkcard-kind">${kind.label}</span><span class="tg-linkcard-title">${text}</span><span class="tg-linkcard-go">${kind.go} &rarr;</span></a>`;
+  const data = auto && slug ? ` data-kind="${kind.label.toLowerCase()}" data-slug="${esc(slug)}" data-auto="1"` : '';
+  return `<a class="tg-linkcard" href="${esc(target)}"${data}><span class="tg-linkcard-kind">${kind.label}</span><span class="tg-linkcard-title">${text}</span><span class="tg-linkcard-go">${kind.go} &rarr;</span></a>`;
+}
+
+/** Whether a link's visible text is just a web address (the admin pasted the address itself). */
+function isAddressText(anchor: string): boolean {
+  const text = anchor.replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ').trim();
+  return /^(https?:\/\/|www\.|testgenius\.pk)/i.test(text);
 }
 
 // A link that sits alone between two block boundaries or <br> line breaks (older articles often have
@@ -104,6 +120,10 @@ export function internalLinkCards(html: string): string {
     const card = cardFor(anchor);
     return card ? `${lead}${space}${card}` : full;
   });
+
+  // A pasted address in the middle of a sentence (shown as the address itself) also becomes a card.
+  // A link with real words as its text ("read our prep guide") stays an ordinary link.
+  converted = converted.replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, (anchor: string) => (isAddressText(anchor) ? cardFor(anchor) ?? anchor : anchor));
 
   return converted.replace(/\u0000T(\d+)\u0000/g, (_m, i: string) => tables[Number(i)]);
 }
