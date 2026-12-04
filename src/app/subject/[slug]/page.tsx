@@ -1,4 +1,5 @@
 import ShareButtons from '../../../components/shared/ShareButtons';
+import ExpandableDescription from '../../../components/shared/ExpandableDescription';
 import { sanitizeHtml } from '../../../lib/sanitizeHtml';
 import { shareMetadata } from '../../../lib/shareImage';
 import { mixPhrase, levelsClause, countsList, subjectGuide } from '../../../lib/mcqText';
@@ -10,7 +11,7 @@ import { permanentRedirect } from 'next/navigation';
 import { fetchSlugRedirect, fetchCategoryMeta, fetchSubjectDetailData, getServerUser, fetchGuestPracticeLimit, fetchSubjectMcqPreview } from '../../../lib/data';
 import PortalLink from '../../../components/layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../../lib/siteConfig';
-import SubjectLatestQuestions from '../../../components/subject/SubjectLatestQuestions';
+import SubjectSidebar from '../../../components/subject/SubjectSidebar';
 import SubjectMcqPreview from '../../../components/subject/SubjectMcqPreview';
 import { FaqSection } from '../../../components/shared/AnswerBlocks';
 import { faqLd, quizLd } from '../../../lib/structuredData';
@@ -144,7 +145,7 @@ export default async function SubjectPage({ params }: Props) {
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">{subject.name}</h1>
           {subject.description && /<[a-z][\s\S]*>/i.test(subject.description)
             ? <div className="text-gray-600 dark:text-gray-400 mb-6 [&_a]:text-[#7c3aed] [&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(subject.description) }} />
-            : <p className="text-gray-600 dark:text-gray-400 mb-6">{subject.description || `Practice MCQs and read articles about ${subject.name}`}</p>}
+            : <ExpandableDescription title={subject.name} className="text-gray-600 dark:text-gray-400" wrapperClassName="mb-6" text={subject.description || `Practice MCQs and read articles about ${subject.name}`} />}
 
           <div className="mb-5"><ShareButtons url={`https://testgenius.pk/subject/${subject.slug}`} title={`${subject.name} MCQs with Answers — TestGenius`} /></div>
 
@@ -213,22 +214,18 @@ export default async function SubjectPage({ params }: Props) {
           instead of the page looking lopsided on large screens. */}
       {/* The crawlable content core of this page: this subject's own MCQs
           with answers, server-rendered (see SubjectMcqPreview). */}
+      {/* 70 / 30 layout: MCQs, guide and FAQs on the left; practice summary, fresh MCQs and
+          WhatsApp on the right (below the content on phones). */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] lg:gap-10">
+      <div className="min-w-0 space-y-10">
       {mcqPreview.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-          <SubjectMcqPreview subjectName={subject.name} subjectSlug={subject.slug} questions={mcqPreview} total={stats.total} />
-        </div>
-      )}
-
-      {latestQuestions.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <SubjectLatestQuestions questions={latestQuestions} />
-        </div>
+        <SubjectMcqPreview subjectName={subject.name} subjectSlug={subject.slug} questions={mcqPreview} total={stats.total} />
       )}
 
       {/* Crawlable intro text for this subject — built from the live counts so
           it is unique per page and never stale. */}
       {stats.total > 0 && (
-        <section className="max-w-4xl mx-auto px-4 pb-10">
+        <section className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-6 sm:p-8 shadow-sm">
           <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-2">About {subject.name} MCQs</h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
             Practice {stats.total.toLocaleString()} {subject.name} multiple-choice questions{parentCategoryName ? ` from ${parentCategoryName}` : ''},
@@ -242,7 +239,7 @@ export default async function SubjectPage({ params }: Props) {
       )}
 
       {stats.total > 0 && (
-        <section className="max-w-4xl mx-auto px-4 pb-10">
+        <section className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-6 sm:p-8 shadow-sm">
           <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-2">How to study {subject.name}</h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-2">{guide.intro}</p>
           <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-2">{guide.plan}</p>
@@ -257,7 +254,7 @@ export default async function SubjectPage({ params }: Props) {
         </section>
       )}
 
-      <div className="max-w-4xl mx-auto px-4 pb-12 space-y-10">
+      <div className="space-y-10">
         {relatedJobs.length > 0 && (
           <section>
             <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-1 flex items-center gap-2"><Briefcase className="w-5 h-5" /> Jobs that need {subject.name}</h2>
@@ -292,6 +289,10 @@ export default async function SubjectPage({ params }: Props) {
         )}
 
         <FaqSection faqs={subjectFaqs} />
+      </div>
+      </div>
+
+      <SubjectSidebar subjectSlug={subject.slug} total={stats.total} easy={stats.easy} medium={stats.medium} hard={stats.hard} latestQuestions={latestQuestions} />
       </div>
     </>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { WhatsAppLogo } from '../home/ContactForm';
+import { WHATSAPP_CHANNEL_URL } from '../../lib/siteConfig';
 
 // "Follow our WhatsApp channel" button that sits just above the Geni button.
 // It grabs attention without being annoying:
@@ -9,7 +10,7 @@ import { WhatsAppLogo } from '../home/ContactForm';
 //  - the label slides out ("Follow our WhatsApp channel") a moment after the page opens,
 //    stays ~7 s, folds back to just the icon, and re-appears briefly every 45 s.
 // On phones the label is shorter and smaller so it never crowds the screen.
-const CHANNEL_URL = 'https://whatsapp.com/channel/0029Vb9Qu1I5kg7CRDqP2h1i';
+const CHANNEL_URL = WHATSAPP_CHANNEL_URL;
 
 export default function WhatsAppChannel() {
   const [expanded, setExpanded] = useState(false);

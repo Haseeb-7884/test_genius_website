@@ -18,3 +18,6 @@ export const SOCIAL_LINKS = {
   facebook: 'https://www.facebook.com/share/1DzBM2UJ1R/',
   instagram: 'https://www.instagram.com/testgenius.pk',
 };
+
+// The WhatsApp channel people are invited to follow (floating button and category pages).
+export const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029Vb9Qu1I5kg7CRDqP2h1i';

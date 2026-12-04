@@ -177,7 +177,10 @@ export default function GeniChatWidget() {
         </div>
       )}
 
-      <WhatsAppChannel />
+      {/* Phones and small screens: hidden (WhatsApp is already available elsewhere on the page). */}
+      <div className="hidden md:block">
+        <WhatsAppChannel />
+      </div>
 
       {/* Floating toggle button */}
       <button

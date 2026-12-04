@@ -38,16 +38,19 @@ export default function ShareButtons({ url, title }: Props) {
   };
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      {/* WhatsApp — the main channel for this audience, so it is the big green button. */}
+    <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap sm:flex-wrap">
+      {/* WhatsApp — the main channel for this audience, so it is the big green button.
+          On phones everything stays on one line: smaller buttons and a shorter label on very narrow screens. */}
       <a
         href={`https://wa.me/?text=${waText}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on WhatsApp"
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-white text-sm font-semibold shadow-sm transition active:scale-[0.97]"
+        className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-[0.97] whitespace-nowrap flex-shrink-0"
       >
-        <WhatsAppIcon /> Share on WhatsApp
+        <WhatsAppIcon />
+        <span className="hidden min-[400px]:inline">Share on WhatsApp</span>
+        <span className="min-[400px]:hidden">WhatsApp</span>
       </a>
       <span className="text-xs font-medium text-gray-500 dark:text-gray-400 ml-1 hidden sm:inline">or</span>
       {links.map((link) => (
@@ -57,7 +60,7 @@ export default function ShareButtons({ url, title }: Props) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Share on ${link.name}`}
-          className="w-9 h-9 flex items-center justify-center rounded-full bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 hover:bg-[#7c3aed] hover:text-white transition text-xs font-bold"
+          className="w-8 h-8 sm:w-9 sm:h-9 flex-shrink-0 flex items-center justify-center rounded-full bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 hover:bg-[#7c3aed] hover:text-white transition text-xs font-bold"
         >
           {link.label}
         </a>
@@ -65,7 +68,7 @@ export default function ShareButtons({ url, title }: Props) {
       <button
         onClick={handleCopy}
         aria-label="Copy link"
-        className="w-9 h-9 flex items-center justify-center rounded-full bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 hover:bg-[#7c3aed] hover:text-white transition"
+        className="w-8 h-8 sm:w-9 sm:h-9 flex-shrink-0 flex items-center justify-center rounded-full bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 hover:bg-[#7c3aed] hover:text-white transition"
       >
         {copied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
       </button>

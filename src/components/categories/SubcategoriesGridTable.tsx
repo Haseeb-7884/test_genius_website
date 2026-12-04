@@ -1,35 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { ChevronRight, LayoutGrid, List, BookOpen } from 'lucide-react';
+import { ChevronRight, BookOpen } from 'lucide-react';
+import { useSubjectView } from './SubjectView';
 import { SubcategoryWithStats } from '../../types';
 
 export default function SubcategoriesGridTable({ rows }: { rows: SubcategoryWithStats[] }) {
-  const [view, setView] = useState<'cards' | 'table'>('cards');
+  // The cards/table switch lives in the search bar (laptop only). Phones always get cards.
+  const { view } = useSubjectView();
 
   return (
     <div>
-      <div className="flex justify-end mb-5">
-        <div className="inline-flex bg-gray-100 dark:bg-white/10 rounded-xl p-1">
-          <button
-            onClick={() => setView('cards')}
-            aria-label="Card view"
-            className={`p-2 rounded-lg transition ${view === 'cards' ? 'bg-white dark:bg-[#1e293b] shadow-sm text-[#7c3aed]' : 'text-gray-500 dark:text-gray-400'}`}
-          >
-            <LayoutGrid className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setView('table')}
-            aria-label="Table view"
-            className={`p-2 rounded-lg transition ${view === 'table' ? 'bg-white dark:bg-[#1e293b] shadow-sm text-[#7c3aed]' : 'text-gray-500 dark:text-gray-400'}`}
-          >
-            <List className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {view === 'cards' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* Cards are always in the page; in table mode they are hidden on laptops only. */}
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-5 ${view === 'table' ? 'md:hidden' : ''}`}>
           {rows.map((sub, i) => (
             <a
               key={sub.id}
@@ -50,9 +32,10 @@ export default function SubcategoriesGridTable({ rows }: { rows: SubcategoryWith
               </div>
             </a>
           ))}
-        </div>
-      ) : (
-        <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+      </div>
+
+      {view === 'table' && (
+        <div className="hidden md:block bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 dark:border-gray-700 text-left text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">

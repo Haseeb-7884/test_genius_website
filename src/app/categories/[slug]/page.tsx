@@ -4,12 +4,15 @@ import { filteredRobots } from '../../../lib/filterRobots';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { fetchCategoryDetailData, fetchCategoryMeta, fetchSlugRedirect } from '../../../lib/data';
+import { fetchCategoryDetailData, fetchCategoryMeta, fetchSlugRedirect, fetchFooterLatest } from '../../../lib/data';
 import SearchSortBar from '../../../components/shared/SearchSortBar';
 import { shareMetadata } from '../../../lib/shareImage';
 import ShareButtons from '../../../components/shared/ShareButtons';
 import Pagination from '../../../components/shared/Pagination';
 import SubcategoriesGridTable from '../../../components/categories/SubcategoriesGridTable';
+import ExpandableDescription from '../../../components/shared/ExpandableDescription';
+import { SubjectViewProvider, SubjectViewToggle } from '../../../components/categories/SubjectView';
+import CategorySidebar from '../../../components/categories/CategorySidebar';
 import { FaqSection } from '../../../components/shared/AnswerBlocks';
 import { faqLd } from '../../../lib/structuredData';
 
@@ -117,6 +120,8 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
     },
   ];
 
+  const { jobs: latestJobs } = await fetchFooterLatest();
+
   const topSubjects = [...subcategories].sort((a, b) => b.stats.total - a.stats.total).slice(0, 5);
 
   // Real FAQs for this category, built from its live counts and subject
@@ -163,13 +168,18 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             <ArrowLeft className="w-3.5 h-3.5" /> All Categories
           </Link>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">{category.name}</h1>
-          <p className="text-gray-600 dark:text-gray-400">{category.description || `${subcategories.length} subjects, ${totalMCQs.toLocaleString()} MCQs`}</p>
+          <ExpandableDescription title={category.name} className="text-gray-600 dark:text-gray-400" text={category.description || `${subcategories.length} subjects, ${totalMCQs.toLocaleString()} MCQs`} />
           <div className="mt-5"><ShareButtons url={`https://testgenius.pk/categories/${category.slug}`} title={`${category.name} MCQs with Answers — TestGenius`} /></div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-        <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search subjects…" />
+        {/* Laptop: content about 70% on the left, summary column about 30% on the right.
+            Phones and tablets: one column, the summary sits below the content. */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] gap-8 items-start">
+        <div className="min-w-0">
+        <SubjectViewProvider>
+        <SearchSortBar sortOptions={sortOptions} searchPlaceholder="Search subjects…" trailing={<SubjectViewToggle />} />
 
         {filtered.length === 0 ? (
           <p className="text-center text-gray-500 dark:text-gray-400 py-16">
@@ -181,6 +191,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             <Pagination basePath={`/categories/${slug}`} page={safePage} totalPages={totalPages} params={{ search: sp.search, sort: sp.sort }} />
           </>
         )}
+        </SubjectViewProvider>
 
         {/* Real, crawlable text for this category (search engines rank pages
             on words, not just cards): what's here, how big it is, and links
@@ -213,6 +224,9 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             <FaqSection faqs={categoryFaqs} />
           </div>
         )}
+        </div>
+        <CategorySidebar totalMCQs={totalMCQs} subjectCount={visibleSubs.length} easy={catEasy} medium={catMedium} hard={catHard} jobs={latestJobs} />
+        </div>
       </div>
     </>
   );

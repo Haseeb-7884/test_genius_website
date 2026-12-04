@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, RotateCcw, Award, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, RotateCcw, Award, Loader2, BookOpen, Search, ChevronDown } from 'lucide-react';
 import PortalLink from '../layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 import QuestionCommentsSection from './QuestionCommentsSection';
@@ -63,40 +63,107 @@ function cleanQuestionText(text: string): string {
 // its own internal scroll (not a plain long list) so a large category tree
 // can't grow taller than the question column and reintroduce the exact
 // large-screen page-scroll problem this whole layout pass was fixing.
-function SubjectsSidebar({ categoryTree }: { categoryTree: CategoryWithChildren[] }) {
+function SubjectsSidebar({
+  categoryTree, subjectName, index, total, score, answered,
+}: { categoryTree: CategoryWithChildren[]; subjectName: string; index: number; total: number; score: number; answered: boolean }) {
   const parents = categoryTree.filter((c) => c.children.length > 0);
+  const currentParent = parents.find((p) => p.children.some((s) => s.name === subjectName));
+  // The category of the subject being practised starts open; the rest are folded.
+  const [openIds, setOpenIds] = useState<string[]>(() => [(currentParent || parents[0])?.id].filter(Boolean) as string[]);
+  const [query, setQuery] = useState('');
   if (parents.length === 0) return null;
 
+  const q = query.trim().toLowerCase();
+  const done = index + (answered ? 1 : 0);
+  const toggle = (id: string) => setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+
+  const groups = parents
+    .map((cat) => ({ cat, subs: q ? cat.children.filter((s) => s.name.toLowerCase().includes(q)) : cat.children }))
+    .filter((g) => g.subs.length > 0);
+
   return (
-    // max-h capped at a fixed, moderate size (not "almost the whole
-    // viewport") — with the grid's lg:items-stretch, whatever height this
-    // box ends up being is exactly the height the question+comments column
-    // stretches to match, so a very tall cap here would make the left
-    // column artificially tall too. This is a deliberate, tuned value, not
-    // "as much as fits" — it's what keeps the two columns' bottoms even
-    // without either one growing unreasonably.
-    <aside className="hidden lg:block lg:sticky lg:top-20 lg:h-full lg:max-h-[34rem] lg:overflow-y-auto bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">Browse Subjects</h3>
-      <div className="space-y-5">
-        {parents.map((cat) => (
-          <div key={cat.id}>
-            <p className="text-xs font-bold uppercase tracking-wide text-[#7c3aed] mb-1.5 pb-1.5 border-b border-gray-100 dark:border-gray-800">
-              {cat.name}
-            </p>
-            <ul>
-              {cat.children.map((sub) => (
-                <li key={sub.id}>
-                  <Link prefetch={false}
-                    href={`/subject/${sub.slug}`}
-                    className="block text-sm text-gray-600 dark:text-gray-300 hover:text-[#7c3aed] py-1 truncate"
-                  >
-                    {sub.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+    // Laptops only. The box keeps a fixed, moderate height: the grid stretches the question column to
+    // match it, so a very tall cap here would make the left column artificially tall too.
+    <aside className="hidden lg:flex lg:flex-col lg:gap-4 lg:sticky lg:top-20 lg:h-full lg:max-h-[34rem] relative z-10">
+      {/* Session progress */}
+      <div className="rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] p-4 text-white shadow-md shadow-purple-900/20 flex-shrink-0">
+        <div className="flex items-center justify-between text-xs font-semibold text-white/80">
+          <span>Your progress</span>
+          <span>{done} / {total}</span>
+        </div>
+        <div className="mt-2 h-2 rounded-full bg-white/20 overflow-hidden">
+          <div className="h-full rounded-full bg-white transition-all duration-300" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+        </div>
+        <p className="mt-2.5 text-sm">
+          Score <span className="font-bold text-lg">{score}</span>
+          <span className="text-white/70"> correct so far</span>
+        </p>
+      </div>
+
+      {/* Browse subjects */}
+      <div className="flex-1 min-h-0 flex flex-col bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
+        <div className="p-4 pb-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+          <h3 className="text-sm font-bold text-[#1e3a5f] dark:text-white mb-2.5 flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-[#7c3aed]" /> Browse subjects
+          </h3>
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Find a subject…"
+              aria-label="Find a subject"
+              className="w-full pl-8 pr-3 py-2 rounded-xl text-sm bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/40"
+            />
           </div>
-        ))}
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-2" data-lenis-prevent style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(124,58,237,0.35) transparent' }}>
+          {groups.length === 0 && <p className="px-3 py-6 text-center text-sm text-gray-400">No subject found.</p>}
+          {groups.map(({ cat, subs }) => {
+            const open = !!q || openIds.includes(cat.id);
+            return (
+              <div key={cat.id} className="mb-1">
+                <button
+                  type="button"
+                  onClick={() => toggle(cat.id)}
+                  aria-expanded={open}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left hover:bg-purple-50 dark:hover:bg-purple-500/10 transition"
+                >
+                  <span className="text-xs font-bold uppercase tracking-wide text-[#7c3aed] truncate">{cat.name}</span>
+                  <span className="flex items-center gap-1.5 flex-shrink-0">
+                    <span className="text-[11px] font-semibold text-gray-400 bg-gray-100 dark:bg-white/10 rounded-full px-1.5">{subs.length}</span>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+                {open && (
+                  <ul className="mt-0.5 mb-1.5 ml-3 pl-2 border-l border-purple-100 dark:border-white/10">
+                    {subs.map((sub) => {
+                      const isCurrent = sub.name === subjectName;
+                      return (
+                        <li key={sub.id}>
+                          <Link
+                            prefetch={false}
+                            href={`/subject/${sub.slug}`}
+                            aria-current={isCurrent ? 'page' : undefined}
+                            className={`block text-sm rounded-lg px-3 py-1.5 truncate transition ${
+                              isCurrent
+                                ? 'bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] dark:text-purple-200 font-semibold'
+                                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-[#7c3aed]'
+                            }`}
+                          >
+                            {sub.name}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </aside>
   );
@@ -315,6 +382,16 @@ export default function PracticeSession({
             <div className="hidden lg:block absolute -bottom-16 -left-16 w-64 h-64 bg-[#1e3a5f]/10 dark:bg-[#1e3a5f]/20 rounded-full blur-3xl animate-blob-2 pointer-events-none" />
 
             <div className="relative z-10 flex-1 flex flex-col justify-center lg:justify-start lg:h-full min-w-0">
+              {/* Phones and tablets: a slim progress strip (laptops have the progress card in the sidebar). */}
+              <div className="lg:hidden mb-3 flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] px-3.5 py-2 text-white shadow-sm">
+                <div className="flex-1 min-w-0">
+                  <div className="h-1.5 rounded-full bg-white/25 overflow-hidden">
+                    <div className="h-full rounded-full bg-white transition-all duration-300" style={{ width: `${questions.length ? ((index + (answered ? 1 : 0)) / questions.length) * 100 : 0}%` }} />
+                  </div>
+                </div>
+                <span className="text-xs font-semibold whitespace-nowrap">{index + (answered ? 1 : 0)}/{questions.length}</span>
+                <span className="text-xs font-semibold whitespace-nowrap bg-white/20 rounded-full px-2 py-0.5">Score {score}</span>
+              </div>
               <div className="bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-800 p-4 lg:p-6 shadow-sm hover:shadow-lg dark:hover:shadow-purple-900/10 transition-shadow duration-300">
                 <div className="flex items-center justify-end mb-2.5">
                   {current.difficulty && (
@@ -392,7 +469,7 @@ export default function PracticeSession({
               </div>
             </div>
 
-            <SubjectsSidebar categoryTree={categoryTree} />
+            <SubjectsSidebar categoryTree={categoryTree} subjectName={subjectName} index={index} total={questions.length} score={score} answered={answered} />
           </div>
         )}
       </div>
