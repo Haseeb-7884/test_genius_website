@@ -1,5 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '../../../lib/supabase/public';
+import { createAdminClient } from '../../../lib/supabase/admin';
+import { moderateComment } from '../../../lib/commentModeration';
+
+// The admin's "auto-publish" switch (Admin > Comments > MCQ Discussions). ON when the setting
+// or its table cannot be read, so the site behaves as before until the switch exists.
+async function autoPublishEnabled(): Promise<boolean> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from('question_comment_settings').select('auto_publish').eq('id', 1).maybeSingle();
+    if (error || !data) return true;
+    return data.auto_publish !== false;
+  } catch {
+    return true;
+  }
+}
 
 // ── Community Discussion — guest comment submission on an MCQ question ─────
 // POST only; reading happens straight from the browser client (see
@@ -67,19 +82,43 @@ export async function POST(req: NextRequest) {
   if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
 
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.from('question_comments').insert({
+    const name = (body.name as string).trim();
+    const comment = (body.comment as string).trim();
+
+    // Publish straight away only when the admin's auto-publish switch is ON and the text passes the
+    // automatic check. Anything else is still saved, but unpublished with the reason, for the admin.
+    const autoPublish = await autoPublishEnabled();
+    const verdict = moderateComment(comment, name);
+    const publish = autoPublish && verdict.ok;
+    const flagReason = !verdict.ok ? verdict.reason : !autoPublish ? 'Waiting for review (auto-publish is off)' : null;
+
+    const row: Record<string, unknown> = {
       question_id: body.questionId,
-      guest_name: (body.name as string).trim(),
+      guest_name: name,
       guest_email: (body.email as string).trim().toLowerCase(),
-      comment: (body.comment as string).trim(),
-    });
+      comment,
+      is_hidden: !publish,
+    };
+    if (flagReason) row.flag_reason = flagReason;
+
+    // The server key lets an unpublished row be saved; without it (not set) a clean comment still posts
+    // the old way, and an unpublished one is dropped rather than ever shown.
+    let db: ReturnType<typeof createAdminClient>;
+    try { db = createAdminClient(); } catch { db = await createClient(); }
+
+    let { error } = await db.from('question_comments').insert(row);
+    // The flag_reason column is added by the moderation SQL; until it is run, save without it.
+    if (error && (error.code === '42703' || error.code === 'PGRST204') && 'flag_reason' in row) {
+      delete row.flag_reason;
+      ({ error } = await db.from('question_comments').insert(row));
+    }
 
     if (error) {
       console.error('[question-comments] insert failed:', error);
+      if (!publish) return NextResponse.json({ ok: true, published: false });
       return NextResponse.json({ error: 'Could not post your comment. Please try again.' }, { status: 500 });
     }
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, published: publish });
   } catch (err) {
     console.error('[question-comments] unexpected failure:', err);
     return NextResponse.json({ error: 'Could not post your comment. Please try again.' }, { status: 500 });

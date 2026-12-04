@@ -67,6 +67,8 @@ export interface SubmitQuestionCommentInput {
 export interface SubmitQuestionCommentResult {
   ok: boolean;
   error?: string;
+  /** false when the comment was saved but is waiting for the admin (auto-publish off, or the automatic check flagged it). */
+  published?: boolean;
 }
 
 export async function submitQuestionComment(input: SubmitQuestionCommentInput): Promise<SubmitQuestionCommentResult> {
@@ -88,7 +90,7 @@ export async function submitQuestionComment(input: SubmitQuestionCommentInput): 
     });
     const data = await res.json();
     if (!res.ok) return { ok: false, error: data.error || 'Something went wrong. Please try again.' };
-    return { ok: true };
+    return { ok: true, published: data.published !== false };
   } catch {
     return { ok: false, error: 'Could not post your comment. Check your connection and try again.' };
   }

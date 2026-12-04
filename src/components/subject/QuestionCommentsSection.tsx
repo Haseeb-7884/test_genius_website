@@ -35,6 +35,7 @@ export default function QuestionCommentsSection({ questionId }: { questionId: st
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedPublished, setSubmittedPublished] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,13 +55,17 @@ export default function QuestionCommentsSection({ questionId }: { questionId: st
 
     if (!result.ok) { setError(result.error || 'Something went wrong.'); return; }
 
-    // Live immediately (not pending review) — reflect that in the UI right
-    // away instead of waiting on a refetch round trip.
-    setComments((prev) => [
-      { id: `local-${Date.now()}`, guest_name: form.name.trim(), comment: form.comment.trim(), created_at: new Date().toISOString() },
-      ...prev,
-    ]);
+    // Published comments show right away instead of waiting on a refetch. A comment that is waiting for
+    // the admin is NOT added to the list; the visitor just sees a short thank-you.
+    const published = result.published !== false;
+    if (published) {
+      setComments((prev) => [
+        { id: `local-${Date.now()}`, guest_name: form.name.trim(), comment: form.comment.trim(), created_at: new Date().toISOString() },
+        ...prev,
+      ]);
+    }
     setForm(initialForm);
+    setSubmittedPublished(published);
     setSubmitted(true);
     setTimeout(() => setSubmitted(false), 5000);
   };
@@ -149,7 +154,7 @@ export default function QuestionCommentsSection({ questionId }: { questionId: st
         {error && <p className="text-[11px] text-red-500">{error}</p>}
         {submitted && (
           <p className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 flex-shrink-0" /> Posted.
+            <CheckCircle2 className="w-3 h-3 flex-shrink-0" /> {submittedPublished ? 'Posted.' : 'Thanks! Your comment will appear after review.'}
           </p>
         )}
 
