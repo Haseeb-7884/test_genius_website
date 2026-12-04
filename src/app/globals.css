@@ -102,3 +102,14 @@ a[href]:active { opacity: 0.85; }
 .prose a:hover { color: #1d4ed8; }
 .dark .prose a { color: #60a5fa; }
 .dark .prose a:hover { color: #93c5fd; }
+
+/* A lone link to our own job / article / category / subject is shown as a card (see lib/contentLinks.ts). */
+.prose a.tg-linkcard { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .9rem; margin: 1.25rem 0; padding: 1rem 1.15rem; border: 1px solid #e5e7eb; border-left: 4px solid #7c3aed; border-radius: .9rem; background: linear-gradient(135deg, #faf7ff, #ffffff); color: #1e3a5f; text-decoration: none; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: box-shadow .2s, transform .2s; }
+.prose a.tg-linkcard:hover { color: #1e3a5f; box-shadow: 0 8px 22px rgba(124,58,237,.16); transform: translateY(-1px); }
+.tg-linkcard-kind { flex: none; padding: .15rem .6rem; border-radius: 999px; background: #ede9fe; color: #6d28d9; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.tg-linkcard-title { flex: 1 1 12rem; min-width: 0; font-size: 1.02rem; line-height: 1.35; overflow-wrap: anywhere; }
+.tg-linkcard-go { flex: none; color: #7c3aed; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.dark .prose a.tg-linkcard { background: linear-gradient(135deg, rgba(124,58,237,.14), rgba(30,41,59,.9)); border-color: rgba(255,255,255,.12); border-left-color: #8b5cf6; color: #f1f5f9; }
+.dark .prose a.tg-linkcard:hover { color: #fff; }
+.dark .tg-linkcard-kind { background: rgba(124,58,237,.3); color: #ddd6fe; }
+.dark .tg-linkcard-go { color: #c4b5fd; }

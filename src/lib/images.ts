@@ -5,6 +5,8 @@
 // (every first view was resized by the server) and failed for pictures hosted
 // anywhere else. These helpers point straight at Cloudinary with a right-sized,
 // compressed version (f_auto = WebP/AVIF when supported, q_auto = smart quality).
+import { autolinkHtml, internalLinkCards } from './contentLinks';
+
 const CLD = /^(https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.*)$/;
 
 export const isCloudinary = (url?: string | null): boolean => !!url && CLD.test(url);
@@ -37,6 +39,8 @@ export function optimizeContentHtml(html: string, pageTitle?: string): string {
     out = out.replace(/^\s*(?:<p>\s*<\/p>\s*)*<h1\b[^>]*>([\s\S]*?)<\/h1>/i, (m, inner: string) => (norm(inner) === norm(pageTitle) ? '' : m));
   }
   out = out.replace(/<h1\b/gi, '<h2').replace(/<\/h1>/gi, '</h2>');
+  // Plain-text web addresses become links; a lone link to our own job/article/category/subject becomes a card.
+  out = internalLinkCards(autolinkHtml(out));
   out = wrapTables(out);
   return out.replace(/<img\b([^>]*?)>/gi, (tag, attrs: string) => {
     let a = attrs;
