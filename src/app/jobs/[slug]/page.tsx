@@ -85,7 +85,7 @@ export default async function JobDetailPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       <ContentTracker kind="job" id={job.id} categoryId={job.content_category_id} />
 
-      <div className="max-w-6xl mx-auto px-4 py-6 sm:py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         {closed && (
           <div className="mb-6 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
             <b>Applications closed.</b> The last date for this job was {new Date(job.expires_at!).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. See our <Link prefetch={false} href="/jobs" className="underline font-medium">latest jobs</Link> for open positions.
@@ -95,7 +95,7 @@ export default async function JobDetailPage({ params }: Props) {
           <ArrowLeft className="w-3.5 h-3.5" /> All Jobs
         </Link>
 
-        <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] gap-10">
+        <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] gap-8 xl:gap-12">
           <article className="min-w-0">
             {job.banner_image_url && (
               <div className="w-full rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
@@ -105,12 +105,12 @@ export default async function JobDetailPage({ params }: Props) {
             <div className="bg-white dark:bg-[#1e293b] rounded-xl sm:rounded-2xl border border-gray-100 dark:border-gray-700 p-4 sm:p-8 mb-6">
               <div className="flex items-start gap-3 sm:gap-4 mb-4 sm:mb-5">
                 {job.company_logo_url ? (
-                  <div className="relative w-16 h-16 bg-gray-50 dark:bg-black/20 rounded-2xl p-2 flex-shrink-0">
+                  <div className="relative w-12 h-12 sm:w-16 sm:h-16 bg-gray-50 dark:bg-black/20 rounded-xl sm:rounded-2xl p-2 flex-shrink-0">
                     <SmartImage src={job.company_logo_url} alt={job.company} fill className="object-contain p-2" sizes="64px" />
                   </div>
                 ) : (
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] flex items-center justify-center flex-shrink-0">
-                    <Building2 className="w-8 h-8 text-white" />
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] flex items-center justify-center flex-shrink-0">
+                    <Building2 className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
@@ -119,12 +119,12 @@ export default async function JobDetailPage({ params }: Props) {
                       <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> Featured
                     </span>
                   )}
-                  <h1 className="text-xl sm:text-3xl font-bold text-[#1e3a5f] dark:text-white leading-tight break-words">{job.title}</h1>
-                  <p className="text-gray-500 dark:text-gray-400 mt-1 break-words">{job.company}</p>
+                  <h1 className="text-lg sm:text-3xl font-bold text-[#1e3a5f] dark:text-white leading-snug sm:leading-tight break-words">{job.title}</h1>
+                  <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400 mt-1 break-words">{job.company}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 flex-wrap mb-6">
+              <div className="flex items-center gap-x-2 gap-y-2 sm:gap-3 flex-wrap mb-5 sm:mb-6">
                 <span className={`text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-1.5 ${closed ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${closed ? 'bg-red-500' : 'bg-emerald-500'}`} />
                   {closed ? 'Applications closed' : 'Accepting applications'}
@@ -144,28 +144,28 @@ export default async function JobDetailPage({ params }: Props) {
               {subject && (
                 <Link prefetch={false}
                   href={`/subject/${subject.slug}`}
-                  className="group flex items-center gap-4 mb-6 rounded-2xl bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] p-4 sm:p-5 text-white hover:shadow-xl hover:shadow-purple-900/20 transition"
+                  className="group flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-6 rounded-2xl bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] p-4 sm:p-5 text-white hover:shadow-xl hover:shadow-purple-900/20 transition"
                 >
-                  <span className="flex-shrink-0 w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center"><Brain className="w-6 h-6" /></span>
+                  <span className="hidden sm:flex flex-shrink-0 w-11 h-11 rounded-xl bg-white/15 items-center justify-center"><Brain className="w-6 h-6" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold text-base sm:text-lg leading-snug">
                       Practise {subject.total > 0 ? `${subject.total.toLocaleString()} free ` : 'free '}{subject.name} MCQs now
                     </span>
                     <span className="block text-sm text-purple-100">Prepare for this job with instant answers, no signup needed.</span>
                   </span>
-                  <span className="flex-shrink-0 text-sm font-semibold bg-white text-[#1e3a5f] px-3 py-1.5 rounded-lg group-hover:bg-gray-100 transition">Start →</span>
+                  <span className="flex-shrink-0 text-sm font-semibold bg-white text-[#1e3a5f] px-3 py-2 sm:py-1.5 rounded-lg group-hover:bg-gray-100 transition text-center">Start →</span>
                 </Link>
               )}
 
               <div
-                className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full [&_img]:h-auto min-w-0 break-words"
+                className="tg-content prose max-w-none min-w-0 break-words"
                 dangerouslySetInnerHTML={{ __html: descriptionHtml }}
               />
 
               {job.requirements && (
                 <>
                   <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mt-6 mb-2">Requirements</h2>
-                  <div className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-100 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white [&_strong]:text-gray-900 dark:[&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:max-w-full [&_img]:h-auto min-w-0 break-words" dangerouslySetInnerHTML={{ __html: requirementsHtml }} />
+                  <div className="tg-content prose max-w-none min-w-0 break-words" dangerouslySetInnerHTML={{ __html: requirementsHtml }} />
                 </>
               )}
 

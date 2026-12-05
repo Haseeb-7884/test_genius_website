@@ -103,12 +103,76 @@ a[href]:active { opacity: 0.85; }
 .dark .prose a { color: #60a5fa; }
 .dark .prose a:hover { color: #93c5fd; }
 
+/* ── Article / job text (.tg-content) ─────────────────────────────────────────
+   One look for everything written in the admin editor, old and new: headings H1-H6, paragraphs,
+   lists, quotes, code, images, dividers and info boxes. The admin editor uses the same rules (portal
+   src/index.css), so the editor shows what readers see. A heading 1 inside the text is output as a
+   styled <h2 class="tg-as-h1"> because the page title is the only real H1 (see lib/images.ts). */
+.tg-content { color: #1f2937; font-size: 1.0625rem; line-height: 1.7; overflow-wrap: anywhere; min-width: 0; }
+.dark .tg-content { color: #e5e7eb; }
+.tg-content > :first-child { margin-top: 0; }
+.tg-content p { margin: 0 0 .9em; }
+.tg-content p:empty, .tg-content div:empty { display: none; }
+/* Older posts use plain <div> lines instead of <p>: give them the same paragraph gap. */
+.tg-content > div:not([class]) { margin: 0 0 .9em; }
+.tg-content h1, .tg-content h2, .tg-content h3, .tg-content h4, .tg-content h5, .tg-content h6 { color: #1e3a5f; font-weight: 700; line-height: 1.3; margin: 1.3em 0 .5em; scroll-margin-top: 6rem; }
+.dark .tg-content h1, .dark .tg-content h2, .dark .tg-content h3, .dark .tg-content h4, .dark .tg-content h5, .dark .tg-content h6 { color: #fff; }
+.tg-content h1, .tg-content .tg-as-h1 { font-size: 2rem; font-weight: 800; }
+.tg-content h2 { font-size: 1.6rem; padding-bottom: .3em; border-bottom: 1px solid #e5e7eb; }
+.dark .tg-content h2 { border-bottom-color: rgba(255,255,255,.1); }
+.tg-content h3 { font-size: 1.32rem; }
+.tg-content h4 { font-size: 1.15rem; }
+.tg-content h5 { font-size: 1rem; }
+.tg-content h6 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; }
+.dark .tg-content h6 { color: #9ca3af; }
+.tg-content .tg-as-h1 { border-bottom: 0; padding-bottom: 0; }
+.tg-content ul, .tg-content ol { margin: 0 0 1.1em; padding-left: 1.6em; }
+.tg-content ul { list-style: disc; }
+.tg-content ol { list-style: decimal; }
+.tg-content li { margin: .35em 0; padding-left: .15em; }
+.tg-content li > ul, .tg-content li > ol { margin: .35em 0 0; }
+.tg-content strong, .tg-content b { font-weight: 700; color: #111827; }
+.dark .tg-content strong, .dark .tg-content b { color: #fff; }
+.tg-content blockquote { margin: 1.5em 0; padding: .9em 1.2em; border-left: 4px solid #7c3aed; background: #faf7ff; border-radius: 0 .75rem .75rem 0; font-style: italic; color: #374151; }
+.dark .tg-content blockquote { background: rgba(124,58,237,.12); color: #e5e7eb; }
+.tg-content blockquote p:last-child { margin-bottom: 0; }
+.tg-content pre { margin: 1.5em 0; padding: 1em 1.2em; background: #0f172a; color: #e2e8f0; border-radius: .75rem; overflow-x: auto; font-size: .9rem; line-height: 1.6; }
+.tg-content code { font-size: .9em; background: #f1f5f9; padding: .1em .35em; border-radius: .3em; }
+.dark .tg-content code { background: rgba(255,255,255,.1); }
+.tg-content pre code { background: transparent; padding: 0; }
+.tg-content img { display: block; max-width: 100%; height: auto; margin: 1.5em auto; border-radius: .75rem; }
+.tg-content hr { border: 0; border-top: 1px solid #e5e7eb; margin: 2em 0; }
+.dark .tg-content hr { border-top-color: rgba(255,255,255,.12); }
+.tg-content iframe, .tg-content video { max-width: 100%; }
+.tg-content [style*="text-align: center"], .tg-content [style*="text-align:center"] { text-align: center; }
+.tg-content [style*="text-align: right"], .tg-content [style*="text-align:right"] { text-align: right; }
+.tg-content [style*="text-align: justify"], .tg-content [style*="text-align:justify"] { text-align: justify; }
+/* Info boxes (inserted from the editor's Blocks menu) */
+.tg-content .tg-callout { margin: 1.5em 0; padding: 1em 1.2em; border-radius: .75rem; border: 1px solid #bfdbfe; border-left-width: 4px; background: #eff6ff; color: #1e3a8a; }
+.tg-content .tg-callout p:last-child { margin-bottom: 0; }
+.tg-content .tg-callout-warn { border-color: #fde68a; background: #fffbeb; color: #78350f; }
+.tg-content .tg-callout-success { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+.dark .tg-content .tg-callout { background: rgba(59,130,246,.12); border-color: rgba(96,165,250,.4); color: #dbeafe; }
+.dark .tg-content .tg-callout-warn { background: rgba(245,158,11,.12); border-color: rgba(251,191,36,.4); color: #fef3c7; }
+.dark .tg-content .tg-callout-success { background: rgba(16,185,129,.12); border-color: rgba(52,211,153,.4); color: #d1fae5; }
+@media (max-width: 640px) {
+  .tg-content { font-size: 1rem; line-height: 1.75; }
+  .tg-content h1, .tg-content .tg-as-h1 { font-size: 1.6rem; }
+  .tg-content h2 { font-size: 1.35rem; }
+  .tg-content h3 { font-size: 1.15rem; }
+}
+
 /* A lone link to our own job / article / category / subject is shown as a card (see lib/contentLinks.ts). */
 .prose a.tg-linkcard { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .9rem; margin: 1.25rem 0; padding: 1rem 1.15rem; border: 1px solid #e5e7eb; border-left: 4px solid #7c3aed; border-radius: .9rem; background: linear-gradient(135deg, #faf7ff, #ffffff); color: #1e3a5f; text-decoration: none; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: box-shadow .2s, transform .2s; }
 .prose a.tg-linkcard:hover { color: #1e3a5f; box-shadow: 0 8px 22px rgba(124,58,237,.16); transform: translateY(-1px); }
 .tg-linkcard-kind { flex: none; padding: .15rem .6rem; border-radius: 999px; background: #ede9fe; color: #6d28d9; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
 .tg-linkcard-title { flex: 1 1 12rem; min-width: 0; font-size: 1.02rem; line-height: 1.35; overflow-wrap: anywhere; }
 .tg-linkcard-go { flex: none; color: #7c3aed; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+@media (max-width: 639px) {
+  /* Small screens: badge, title and action stacked and left-aligned, so nothing wraps awkwardly. */
+  .prose a.tg-linkcard { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: .45rem; padding: .85rem 1rem; margin: 1rem 0; }
+  .tg-linkcard-title { flex: none; width: 100%; font-size: 1rem; }
+}
 .dark .prose a.tg-linkcard { background: linear-gradient(135deg, rgba(124,58,237,.14), rgba(30,41,59,.9)); border-color: rgba(255,255,255,.12); border-left-color: #8b5cf6; color: #f1f5f9; }
 .dark .prose a.tg-linkcard:hover { color: #fff; }
 .dark .tg-linkcard-kind { background: rgba(124,58,237,.3); color: #ddd6fe; }

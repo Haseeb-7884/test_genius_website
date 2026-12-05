@@ -69,12 +69,12 @@ export default async function BlogPostPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       <ContentTracker kind="blog" id={blog.id} categoryId={blog.content_category_id} />
 
-      <div className="max-w-6xl mx-auto px-4 py-6 sm:py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <Link prefetch={false} href="/blog" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> All Articles
         </Link>
 
-        <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] gap-10">
+        <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] gap-8 xl:gap-12">
           {/* Main article */}
           <article className="min-w-0">
             {blog.cover_image_url && (
@@ -112,19 +112,7 @@ export default async function BlogPostPage({ params }: Props) {
 
             {/* Rich-text content authored in the admin editor */}
             <div
-              className="prose prose-base sm:prose-lg dark:prose-invert max-w-none
-                text-gray-800 dark:text-gray-100
-                [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-3 [&_h1]:text-[#1e3a5f] dark:[&_h1]:text-white
-                [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:text-[#1e3a5f] dark:[&_h2]:text-white
-                [&_h3]:text-[#1e3a5f] dark:[&_h3]:text-white
-                [&_p]:mb-4 [&_p]:leading-relaxed
-                [&_strong]:text-gray-900 dark:[&_strong]:text-white
-                [&_blockquote]:border-l-4 [&_blockquote]:border-purple-400 [&_blockquote]:pl-4 [&_blockquote]:italic
-                [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6
-                [&_a]:text-[#7c3aed] [&_a]:underline
-                [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full [&_img]:h-auto
-                [&_pre]:overflow-x-auto [&_iframe]:max-w-full [&_video]:max-w-full
-                min-w-0 break-words"
+              className="tg-content prose max-w-none min-w-0 break-words"
               dangerouslySetInnerHTML={{ __html: contentHtml }}
             />
 

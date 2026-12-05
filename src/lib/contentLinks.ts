@@ -82,6 +82,10 @@ function cardFor(anchor: string): string | null {
   const slug = path.split('/').filter(Boolean)[1] || '';
   let text = anchor.replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ').trim();
   // The admin pasted only the address: the card title is looked up from the page itself (see contentLinkTitles.ts).
+  // A sentence that also contains the address ("Our listing is here: https://…"): keep the sentence, drop the address.
+  if (!/^(https?:\/\/|www\.|testgenius\.pk)/i.test(text)) {
+    text = text.replace(/(?:https?:\/\/|www\.|testgenius\.pk)\S*/gi, '').replace(/[\s:–—-]+$/, '').replace(/\s{2,}/g, ' ').trim();
+  }
   const auto = !text || /^(https?:\/\/|www\.|testgenius\.pk)/i.test(text) || text.startsWith('/');
   if (auto) text = esc(slug ? titleFromSlug(slug) : kind.label);
   const target = href.startsWith('/') ? href : path + (href.match(/[?#].*$/)?.[0] || '');

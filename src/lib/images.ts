@@ -6,6 +6,7 @@
 // anywhere else. These helpers point straight at Cloudinary with a right-sized,
 // compressed version (f_auto = WebP/AVIF when supported, q_auto = smart quality).
 import { autolinkHtml, internalLinkCards } from './contentLinks';
+import { cleanContentHtml } from './contentClean';
 
 const CLD = /^(https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.*)$/;
 
@@ -34,11 +35,16 @@ const norm = (t: string) => t.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').re
  */
 export function optimizeContentHtml(html: string, pageTitle?: string): string {
   if (!html) return html;
-  let out = html;
+  // Remove pasted fonts/sizes/colours so every post follows the site's own style (see contentClean.ts).
+  let out = cleanContentHtml(html);
   if (pageTitle) {
     out = out.replace(/^\s*(?:<p>\s*<\/p>\s*)*<h1\b[^>]*>([\s\S]*?)<\/h1>/i, (m, inner: string) => (norm(inner) === norm(pageTitle) ? '' : m));
   }
-  out = out.replace(/<h1\b/gi, '<h2').replace(/<\/h1>/gi, '</h2>');
+  // The page title is the only real H1. A "Heading 1" in the text is still shown at heading-1 size,
+  // but as an <h2 class="tg-as-h1">.
+  out = out
+    .replace(/<h1\b([^>]*)>/gi, (_m, attrs: string) => `<h2 class="tg-as-h1"${attrs.replace(/\sclass\s*=\s*("[^"]*"|'[^']*')/i, '')}>`)
+    .replace(/<\/h1>/gi, '</h2>');
   // Plain-text web addresses become links; a lone link to our own job/article/category/subject becomes a card.
   out = internalLinkCards(autolinkHtml(out));
   out = wrapTables(out);
