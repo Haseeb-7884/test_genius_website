@@ -52,6 +52,8 @@ export interface JobListItem {
   is_featured: boolean;
   published_at: string | null;
   created_at: string;
+  expires_at?: string | null;
+  apply_status?: 'open' | 'closing_soon' | 'closed' | 'expired' | null;
   comment_count?: number;
 }
 

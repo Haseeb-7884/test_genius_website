@@ -52,6 +52,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: `/jobs/${slug}` },
     ...shareMetadata({ title: seoTitle, description, path: `/jobs/${slug}`, image: job.banner_image_url || job.company_logo_url, type: 'website' }),
+    // Per-page setting from the admin ("Hide from Google"); never a default.
+    ...(job.noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -60,7 +62,10 @@ export default async function JobDetailPage({ params }: Props) {
   const { job, relatedJobs, relatedBlogs, subject, category } = await fetchJobBySlugData(slug);
 
   if (!job) notFound();
-  const closed = isJobClosed(job.expires_at);
+  // The admin's status wins; with "Automatic" the last date decides. It drives the badge and the Apply buttons.
+  const status = job.apply_status || (isJobClosed(job.expires_at) ? 'closed' : 'open');
+  const closed = status === 'closed' || status === 'expired';
+  const closingSoon = status === 'closing_soon';
 
   // Job text, with cards for our own pages and their real titles filled in.
   const [descriptionHtml, requirementsHtml] = await Promise.all([
@@ -88,7 +93,7 @@ export default async function JobDetailPage({ params }: Props) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         {closed && (
           <div className="mb-6 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
-            <b>Applications closed.</b> The last date for this job was {new Date(job.expires_at!).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. See our <Link prefetch={false} href="/jobs" className="underline font-medium">latest jobs</Link> for open positions.
+            <b>Applications closed.</b>{job.expires_at ? ` The last date for this job was ${new Date(job.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.` : ''} See our <Link prefetch={false} href="/jobs" className="underline font-medium">latest jobs</Link> for open positions.
           </div>
         )}
         <Link prefetch={false} href="/jobs" className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-[#7c3aed] text-sm mb-6 transition">
@@ -125,9 +130,9 @@ export default async function JobDetailPage({ params }: Props) {
               </div>
 
               <div className="flex items-center gap-x-2 gap-y-2 sm:gap-3 flex-wrap mb-5 sm:mb-6">
-                <span className={`text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-1.5 ${closed ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${closed ? 'bg-red-500' : 'bg-emerald-500'}`} />
-                  {closed ? 'Applications closed' : 'Accepting applications'}
+                <span className={`text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-1.5 ${closed ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300' : closingSoon ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${closed ? 'bg-red-500' : closingSoon ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                  {closed ? 'Applications closed' : closingSoon ? 'Closing soon' : 'Accepting applications'}
                 </span>
                 <span className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize ${jobTypeBadge[job.job_type]}`}>{job.job_type.replace('-', ' ')}</span>
                 {category && <Link prefetch={false} href={`/jobs?category=${category.slug}`} className="text-xs px-2.5 py-1 rounded-full font-semibold bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] hover:underline">{category.name}</Link>}

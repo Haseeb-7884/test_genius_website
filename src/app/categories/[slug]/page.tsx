@@ -89,7 +89,10 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
   // Pagination (24 subjects per page, crawlable ?page=N links).
   const PAGE_SIZE = 24;
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(Math.max(0, parseInt(sp.page || '0', 10) || 0), totalPages - 1);
+  const requestedPage = Math.max(0, parseInt(sp.page || '0', 10) || 0);
+  // A page number past the end is a real 404 (never a copy of the last page).
+  if (requestedPage > totalPages - 1) notFound();
+  const safePage = requestedPage;
 
   const jsonLd = [
     {
@@ -109,8 +112,8 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
       isPartOf: { '@type': 'WebSite', name: 'TestGenius', url: 'https://testgenius.pk' },
       mainEntity: {
         '@type': 'ItemList',
-        numberOfItems: subcategories.length,
-        itemListElement: subcategories.slice(0, 50).map((s, i) => ({
+        numberOfItems: visibleSubs.length,
+        itemListElement: visibleSubs.slice(0, 50).map((s, i) => ({
           '@type': 'ListItem',
           position: i + 1,
           name: s.name,
@@ -122,13 +125,13 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
 
   const { jobs: latestJobs } = await fetchFooterLatest();
 
-  const topSubjects = [...subcategories].sort((a, b) => b.stats.total - a.stats.total).slice(0, 5);
+  const topSubjects = [...visibleSubs].sort((a, b) => b.stats.total - a.stats.total).slice(0, 5);
 
   // Real FAQs for this category, built from its live counts and subject
   // list — the visible FaqSection and the FAQPage JSON-LD below always say
   // the same thing, and both disappear while a subject search is active
   // (same rule as the About section).
-  const categoryFaqs = subcategories.length > 0 ? [
+  const categoryFaqs = visibleSubs.length > 0 ? [
     {
       question: `How many ${category.name} MCQs are on TestGenius?`,
       answer: `TestGenius has ${totalMCQs.toLocaleString()} ${category.name} MCQs across ${visibleSubs.length} subject${visibleSubs.length === 1 ? '' : 's'}${topSubjects.length ? `, including ${topSubjects.map((s) => s.name).join(', ')}` : ''}. All of them are free to practise.`,
@@ -168,7 +171,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             <ArrowLeft className="w-3.5 h-3.5" /> All Categories
           </Link>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">{category.name}</h1>
-          <ExpandableDescription title={category.name} className="text-gray-600 dark:text-gray-400" text={category.description || `${subcategories.length} subjects, ${totalMCQs.toLocaleString()} MCQs`} />
+          <ExpandableDescription title={category.name} className="text-gray-600 dark:text-gray-400" text={category.description || `${visibleSubs.length} subjects, ${totalMCQs.toLocaleString()} MCQs`} />
           <div className="mt-5"><ShareButtons url={`https://testgenius.pk/categories/${category.slug}`} title={`${category.name} MCQs with Answers — TestGenius`} /></div>
         </div>
       </div>
@@ -197,12 +200,12 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             on words, not just cards): what's here, how big it is, and links
             straight into the biggest subjects. Auto-built from live counts so
             it is unique per category and never goes stale. */}
-        {!search && subcategories.length > 0 && (
+        {!search && visibleSubs.length > 0 && (
           <section className="mt-12 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-6 sm:p-8 shadow-sm">
             <h2 className="text-xl font-bold text-[#1e3a5f] dark:text-white mb-3">About {category.name} MCQs</h2>
             <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
               This section of TestGenius has {totalMCQs.toLocaleString()} {category.name} multiple-choice questions
-              across {subcategories.length} subject{subcategories.length === 1 ? '' : 's'}, with {levelsClause(catEasy, catMedium, catHard)}. Pick a subject, attempt a batch of questions, and see the correct answer straight away —
+              across {visibleSubs.length} subject{visibleSubs.length === 1 ? '' : 's'}, with {levelsClause(catEasy, catMedium, catHard)}. Pick a subject, attempt a batch of questions, and see the correct answer straight away —
               no account or signup needed.
             </p>
             {topSubjects.length > 0 && (

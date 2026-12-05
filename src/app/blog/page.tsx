@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { filteredRobots } from '../../lib/filterRobots';
 import Link from 'next/link';
 import SmartImage from '../../components/shared/SmartImage';
@@ -41,6 +42,8 @@ export default async function BlogListPage({ searchParams }: Props) {
     fetchContentCategoriesPublic('articles'),
   ]);
   const totalPages = Math.ceil(total / 8);
+  // A page number past the last page is a real 404 (never an empty 200 page).
+  if (page > 0 && page >= totalPages) notFound();
 
   // Helps Google understand this page is a list of articles — can surface
   // as a rich "list" result in search rather than a plain blue link.

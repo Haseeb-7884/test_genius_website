@@ -37,7 +37,9 @@ export default function ContactSection({ email, phone, whatsappNumber }: Contact
   // Messages go to the site's inbox through EmailJS (set the three NEXT_PUBLIC_EMAILJS_* values in Coolify).
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (hp || sending) return;
+    if (sending) return;
+    // Bots fill the hidden field. They get a fake "sent" screen and nothing is sent; a real person never sees it.
+    if (hp) { setContactSent(true); return; }
     const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
     const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
     const key = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
@@ -87,7 +89,7 @@ export default function ContactSection({ email, phone, whatsappNumber }: Contact
   };
 
   return (
-    <section id="contact" className="py-16 px-4 bg-white dark:bg-[#1e293b]">
+    <section id="contact" className="relative overflow-hidden py-16 px-4 bg-white dark:bg-[#1e293b]">
       <div className="max-w-6xl mx-auto">
         <Reveal className="text-center mb-12">
           <span className="inline-block px-4 py-1 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-3">Get In Touch</span>
@@ -147,8 +149,8 @@ export default function ContactSection({ email, phone, whatsappNumber }: Contact
                     placeholder="How can we help you?" />
                 </div>
                 {/* Honeypot — hidden from people */}
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)}
-                  style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
+                <input type="text" name="tg_hp_field" tabIndex={-1} autoComplete="new-password" data-lpignore="true" data-1p-ignore="true" value={hp} onChange={(e) => setHp(e.target.value)}
+                  style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }} aria-hidden="true" />
                 {sendError && <p className="text-sm text-red-500">{sendError}</p>}
                 <button type="submit" disabled={sending} className="w-full py-3 bg-[#7c3aed] text-white rounded-lg hover:bg-[#6d28d9] transition font-medium flex items-center justify-center gap-2 disabled:opacity-60">
                   {sending ? 'Sending…' : <>Send Message <ArrowRight className="w-4 h-4" /></>}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { filteredRobots } from '../../lib/filterRobots';
 import { Layers } from 'lucide-react';
 import { fetchAllCategoriesData } from '../../lib/data';
@@ -59,7 +60,9 @@ export default async function CategoriesPage({ searchParams }: Props) {
   }));
 
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages - 1);
+  // A page number past the end is a real 404 (never a copy of the last page).
+  if (page > totalPages - 1) notFound();
+  const safePage = page;
   const pageRows = rows.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
 
   const jsonLd = {

@@ -15,6 +15,7 @@ import SubjectSidebar from '../../../components/subject/SubjectSidebar';
 import SubjectMcqPreview from '../../../components/subject/SubjectMcqPreview';
 import { FaqSection } from '../../../components/shared/AnswerBlocks';
 import { faqLd, quizLd } from '../../../lib/structuredData';
+import type { QuestionListItem } from '../../../types';
 
 // Re-generate at most every 10 minutes so new MCQ counts, titles and related
 // content show up without a redeploy (previously cached until the next deploy).
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SubjectPage({ params }: Props) {
   const { slug } = await params;
-  const [{ subject, parentCategoryName, parentCategorySlug, stats, relatedBlogs, relatedJobs, latestQuestions }, user, guestLimit] = await Promise.all([
+  const [{ subject, parentCategoryName, parentCategorySlug, stats, relatedBlogs, relatedJobs }, user, guestLimit] = await Promise.all([
     fetchSubjectDetailData(slug),
     getServerUser(),
     fetchGuestPracticeLimit(),
@@ -68,6 +69,14 @@ export default async function SubjectPage({ params }: Props) {
   // Crawlable sample of this subject's own MCQs (with answers) for the
   // server-rendered preview below — see fetchSubjectMcqPreview in lib/data.
   const mcqPreview = stats.total > 0 ? await fetchSubjectMcqPreview(subject.id) : [];
+
+  // The side block shows THIS subject's own questions (the last few of the sample, so they differ
+  // from the first ones listed in the main column). Never another subject's.
+  const ownQuestions: QuestionListItem[] = mcqPreview.slice(-3).map((q) => ({
+    id: q.id, question_text: q.question_text, difficulty: q.difficulty,
+    subcategory_id: subject.id, subcategoryName: subject.name, subcategorySlug: subject.slug,
+    categoryId: subject.parent_id || subject.id, categoryName: parentCategoryName || subject.name, created_at: '',
+  }));
 
   // Real FAQs for this subject, built from its live data — the visible
   // FaqSection and the FAQPage JSON-LD below always say the same thing.
@@ -292,7 +301,7 @@ export default async function SubjectPage({ params }: Props) {
       </div>
       </div>
 
-      <SubjectSidebar subjectSlug={subject.slug} total={stats.total} easy={stats.easy} medium={stats.medium} hard={stats.hard} latestQuestions={latestQuestions} />
+      <SubjectSidebar subjectSlug={subject.slug} total={stats.total} easy={stats.easy} medium={stats.medium} hard={stats.hard} latestQuestions={ownQuestions} />
       </div>
     </>
   );

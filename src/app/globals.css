@@ -177,3 +177,15 @@ a[href]:active { opacity: 0.85; }
 .dark .prose a.tg-linkcard:hover { color: #fff; }
 .dark .tg-linkcard-kind { background: rgba(124,58,237,.3); color: #ddd6fe; }
 .dark .tg-linkcard-go { color: #c4b5fd; }
+
+/* "On this page" box at the top of long articles (lib/toc.ts) */
+.tg-toc { margin: 0 0 1.5rem; padding: 1rem 1.2rem; border: 1px solid #e5e7eb; border-radius: .9rem; background: #faf7ff; }
+.dark .tg-toc { background: rgba(124,58,237,.1); border-color: rgba(255,255,255,.12); }
+.tg-toc-title { font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #6d28d9; margin: 0 0 .5rem; }
+.dark .tg-toc-title { color: #c4b5fd; }
+.tg-toc ol { margin: 0; padding-left: 1.2rem; list-style: decimal; }
+.tg-toc li { margin: .25rem 0; font-size: .95rem; line-height: 1.4; }
+.tg-toc li.tg-toc-sub { margin-left: 1rem; list-style: circle; font-size: .9rem; }
+.tg-toc a { color: #1e3a5f; text-decoration: none; }
+.tg-toc a:hover { color: #7c3aed; text-decoration: underline; }
+.dark .tg-toc a { color: #e5e7eb; }

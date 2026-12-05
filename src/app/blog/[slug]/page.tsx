@@ -15,6 +15,7 @@ import NewsletterForm from '../../../components/shared/NewsletterForm';
 import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
 import { optimizeContentHtml } from '../../../lib/images';
 import { withRealTitles } from '../../../lib/contentLinkTitles';
+import { buildToc } from '../../../lib/toc';
 import { shareMetadata } from '../../../lib/shareImage';
 import { articleLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredData';
 
@@ -41,6 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: `/blog/${slug}` },
     ...shareMetadata({ title: seoTitle, description, path: `/blog/${slug}`, image: blog.cover_image_url, type: 'article' }),
+    // Per-page setting from the admin ("Hide from Google"); never a default.
+    ...(blog.noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -51,7 +54,10 @@ export default async function BlogPostPage({ params }: Props) {
   if (!blog) notFound();
 
   // Article text, with cards for our own pages and their real titles filled in.
-  const contentHtml = await withRealTitles(optimizeContentHtml(blog.content, blog.title));
+  const { html: contentHtml, items: tocItems } = buildToc(await withRealTitles(optimizeContentHtml(blog.content, blog.title)));
+  // Admin-entered author; the old default "Admin" shows as the site team.
+  const byline = blog.author_name && blog.author_name.trim().toLowerCase() !== 'admin' ? blog.author_name.trim() : 'TestGenius Team';
+  const updated = blog.updated_at && new Date(blog.updated_at).getTime() - new Date(blog.published_at || blog.created_at).getTime() > 24 * 3600 * 1000 ? blog.updated_at : null;
 
   const jsonLd = [
     articleLd(blog, metaDescription(blog.meta_description || blog.excerpt || blog.content), category?.name),
@@ -97,11 +103,12 @@ export default async function BlogPostPage({ params }: Props) {
             <h1 className="text-2xl sm:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-4 leading-tight break-words">{blog.title}</h1>
 
             <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-6 sm:mb-8 pb-4 sm:pb-6 border-b border-gray-100 dark:border-gray-700">
-              <span>TestGenius Team</span>
+              <span>By {byline}</span>
               <span>·</span>
               <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
               <span>·</span>
               <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{blog.read_time_minutes} min read</span>
+              {updated && <><span>·</span><span>Updated {new Date(updated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span></>}
             </div>
 
             <div className="mb-8">
@@ -109,6 +116,18 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
 
             <QuickAnswer text={blog.quick_answer} />
+
+            {/* "On this page": built from the article's H2 / H3 headings (shown when there are 3 or more) */}
+            {tocItems.length >= 3 && (
+              <nav className="tg-toc" aria-label="On this page">
+                <p className="tg-toc-title">On this page</p>
+                <ol>
+                  {tocItems.map((t) => (
+                    <li key={t.id} className={t.level === 3 ? 'tg-toc-sub' : undefined}><a href={`#${t.id}`}>{t.text}</a></li>
+                  ))}
+                </ol>
+              </nav>
+            )}
 
             {/* Rich-text content authored in the admin editor */}
             <div

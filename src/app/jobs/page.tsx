@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { filteredRobots } from '../../lib/filterRobots';
 import Link from 'next/link';
 import SmartImage from '../../components/shared/SmartImage';
 import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar, MessageCircle } from 'lucide-react';
 import { fetchJobsListData, fetchContentCategoriesPublic, JobSort } from '../../lib/data';
 import { JobType } from '../../types';
+import { isJobClosed } from '../../lib/jobExpiry';
 import DayPicker from '../../components/shared/DayPicker';
 import SearchSortBar from '../../components/shared/SearchSortBar';
 import CategoryChips from '../../components/shared/CategoryChips';
@@ -50,6 +52,8 @@ export default async function JobsListPage({ searchParams }: Props) {
     fetchContentCategoriesPublic('jobs'),
   ]);
   const totalPages = Math.ceil(total / 8);
+  // A page number past the last page is a real 404 (never an empty 200 page).
+  if (page > 0 && page >= totalPages) notFound();
 
   // JobPosting-per-item list schema — helps these surface correctly for
   // job-search-oriented queries and rich results.
@@ -76,7 +80,7 @@ export default async function JobsListPage({ searchParams }: Props) {
             <Briefcase className="w-3.5 h-3.5" /> Career Opportunities
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">All Jobs</h1>
-          <p className="text-gray-600 dark:text-gray-400">{total} open position{total !== 1 ? 's' : ''} waiting for you</p>
+          <p className="text-gray-600 dark:text-gray-400">{total} job{total !== 1 ? 's' : ''} listed — newest first</p>
         </div>
       </div>
 
@@ -123,6 +127,7 @@ export default async function JobsListPage({ searchParams }: Props) {
                         )}
                       </div>
                       <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold capitalize inline-block mb-2 ${jobTypeBadge[job.job_type]}`}>{job.job_type.replace('-', ' ')}</span>
+                      {isJobClosed(job.expires_at) && <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold inline-block mb-2 ml-1.5 bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300">Applications closed</span>}
                       <h2 className="font-semibold text-sm text-[#1e3a5f] dark:text-white mb-1 line-clamp-2 group-hover:text-[#7c3aed] transition leading-snug">{job.title}</h2>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{job.company}</p>
                       <div className="space-y-1 mb-3">

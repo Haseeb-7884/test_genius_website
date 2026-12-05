@@ -136,6 +136,25 @@ export async function fetchGuestPracticeLimit(
   }
 }
 
+// ── Every row of `categories` ────────────────────────────────────────────────
+// PostgREST returns at most 1000 rows per request. The table holds the categories AND every
+// subject (well over 1000 rows), so a plain select silently drops rows in no fixed order. That
+// is how some categories vanished from /categories. Paged in a fixed order, so nothing is lost.
+async function selectAllCategories<T = Category>(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  cols: string,
+): Promise<{ data: T[]; error: unknown }> {
+  const out: T[] = [];
+  for (let from = 0; from < 50000; from += 1000) {
+    const { data, error } = await supabase.from('categories').select(cols).order('id').range(from, from + 999);
+    if (error) return { data: out, error };
+    const rows = (data || []) as unknown as T[];
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return { data: out, error: null };
+}
+
 // ── Subjects/categories the admin has hidden (is_hidden = true) ──────────────
 // Tolerant of the migration not being run yet (missing column => nothing hidden).
 async function hiddenCategoryIdsUncached(): Promise<string[]> {
@@ -215,7 +234,7 @@ export async function fetchHomePageData(): Promise<HomePageData> {
     jobsResult,
     questionsResult,
   ] = await Promise.all([
-    supabase.from('categories').select('id, name, description, slug, parent_id'),
+    selectAllCategories(supabase, 'id, name, description, slug, parent_id'),
     supabase.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
     supabase.from('certificates').select('id', { count: 'exact', head: true }),
     supabase.from('attempts').select('passed'),
@@ -340,7 +359,7 @@ async function fetchAllCategoriesDataUncached(): Promise<{ categoryTree: Categor
   const supabase = await createClient();
 
   const [categoriesResult, mcqStats] = await Promise.all([
-    supabase.from('categories').select('id, name, description, slug, parent_id'),
+    selectAllCategories(supabase, 'id, name, description, slug, parent_id'),
     fetchMcqStats(supabase),
   ]);
 
@@ -422,9 +441,11 @@ async function fetchBlogsListDataUncached(
     query = query.or(`title.ilike.%${safeSearch}%,excerpt.ilike.%${safeSearch}%`);
   }
 
+  // The final .order('id') makes the order total: with equal dates a page could otherwise repeat or skip rows.
   if (sort === 'oldest') query = query.order('published_at', { ascending: true });
   else if (sort === 'title') query = query.order('title', { ascending: true });
-  else query = query.order('published_at', { ascending: false });
+  else query = query.order('published_at', { ascending: false, nullsFirst: false });
+  query = query.order('created_at', { ascending: false }).order('id', { ascending: true });
 
   const { data, error, count } = await query.range(from, to);
 
@@ -456,9 +477,10 @@ async function fetchJobsListDataUncached(
 
   let query = supabase
     .from('jobs')
-    .select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at', { count: 'exact' })
-    .eq('is_published', true)
-    .or(notExpiredFilter());
+    .select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at, expires_at', { count: 'exact' })
+    .eq('is_published', true);
+  // Closed / expired jobs stay in the list (they show an "Applications closed" label) so every job
+  // is reachable from /jobs and the page count matches the number of jobs.
   if (categoryId) query = query.eq('content_category_id', categoryId);
 
   const safeSearch = sanitizeSearchTerm(search);
@@ -466,9 +488,11 @@ async function fetchJobsListDataUncached(
     query = query.or(`title.ilike.%${safeSearch}%,company.ilike.%${safeSearch}%`);
   }
 
+  // The final .order('id') makes the order total: with equal dates a page could otherwise repeat or skip rows.
   if (sort === 'featured') query = query.order('is_featured', { ascending: false }).order('published_at', { ascending: false });
   else if (sort === 'company') query = query.order('company', { ascending: true });
-  else query = query.order('published_at', { ascending: false });
+  else query = query.order('published_at', { ascending: false, nullsFirst: false });
+  query = query.order('created_at', { ascending: false }).order('id', { ascending: true });
 
   const { data, error, count } = await query.range(from, to);
 
@@ -559,6 +583,7 @@ async function fetchCategoryDetailDataUncached(categorySlug: string): Promise<{
 
 // ── Blog post detail page ─────────────────────────────────────────────────────
 export interface BlogPost extends BlogListItem {
+  noindex?: boolean | null;
   content: string;
   meta_title: string | null;
   meta_description: string | null;
@@ -629,6 +654,8 @@ export async function fetchBlogBySlugData(slug: string) {
 
 // ── Job posting detail page ───────────────────────────────────────────────────
 export interface JobPost extends JobListItem {
+  apply_status?: 'open' | 'closing_soon' | 'closed' | 'expired' | null;
+  noindex?: boolean | null;
   description: string;
   requirements: string;
   apply_url: string | null;
@@ -734,7 +761,7 @@ async function fetchSubjectDetailDataUncached(subjectSlug: string): Promise<{
       .eq('subcategory_id', subject.id).eq('is_published', true).limit(3),
     supabase.from('jobs').select('id, title, slug, company, company_logo_url, location, job_type, salary_range, is_featured, published_at, created_at')
       .eq('subcategory_id', subject.id).eq('is_published', true).or(notExpiredFilter()).limit(3),
-    supabase.from('categories').select('id, name, slug, parent_id'),
+    selectAllCategories<Pick<Category, 'id' | 'name' | 'slug' | 'parent_id'>>(supabase, 'id, name, slug, parent_id'),
     rpcWithRetry<PublicQuestionRow>(supabase, 'get_latest_public_questions_by_category', { p_limit: 8 }, 'fetchSubjectDetailData latest questions'),
   ]);
 
@@ -885,13 +912,16 @@ export async function fetchAllCategoriesData() {
   const r = await _allCategoriesCached();
   return r.categoryTree.length > 0 ? r : fetchAllCategoriesDataUncached();
 }
+// Safety net: a cached payload is only used when it really belongs to the requested slug. If a
+// cached entry ever came back for a different subject / category, it is thrown away and the page
+// is read live — so one URL can never show another subject's content.
 export async function fetchCategoryDetailData(categorySlug: string) {
   const r = await _categoryDetailCached(categorySlug);
-  return r.category ? r : fetchCategoryDetailDataUncached(categorySlug);
+  return r.category && r.category.slug === categorySlug ? r : fetchCategoryDetailDataUncached(categorySlug);
 }
 export async function fetchSubjectDetailData(subjectSlug: string) {
   const r = await _subjectDetailCached(subjectSlug);
-  return r.subject ? r : fetchSubjectDetailDataUncached(subjectSlug);
+  return r.subject && r.subject.slug === subjectSlug ? r : fetchSubjectDetailDataUncached(subjectSlug);
 }
 export const fetchJobsByDay = unstable_cache(fetchJobsByDayUncached, ['jobs-by-day'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
 export const fetchBlogsByDay = unstable_cache(fetchBlogsByDayUncached, ['blogs-by-day'], { revalidate: LIST_CACHE_SECONDS, tags: ['content'] });
