@@ -110,7 +110,7 @@ export default async function JobDetailPage({ params }: Props) {
         <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] gap-8 xl:gap-12">
           <article className="min-w-0">
             {job.banner_image_url && (
-              <div className="w-full rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
+              <div className="w-full lg:max-w-[760px] lg:mx-auto rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
                 <SmartImage src={job.banner_image_url} alt={`${job.title} — ${job.company}`} width={1200} height={630} className="w-full h-auto" sizes="(max-width: 1024px) 100vw, 70vw" priority />
               </div>
             )}
@@ -230,18 +230,16 @@ export default async function JobDetailPage({ params }: Props) {
             {/* Comments — reserved section in its own card so it never
                 crowds the job details above. Overflow-guarded for
                 guest-submitted text; built out in the next pass. */}
-            <section id="comments" className="min-w-0 overflow-hidden bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 sm:p-8">
-              <CommentsSection jobId={job.id} />
-            </section>
+            <div className="mt-6"><CommentsSection jobId={job.id} /></div>
           </article>
 
           <StickySidebar className="space-y-5">
             {subject && (
-              <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
+              <div className="min-w-0 bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
-                <h3 className="font-bold mb-1">Prepare with {subject.name} MCQs</h3>
+                <h3 className="font-bold mb-1 break-words leading-snug">Prepare with {subject.name} MCQs</h3>
                 <p className="text-sm text-purple-100 mb-4">Sharpen your skills before you apply.</p>
-                <Link prefetch={false} href={`/subject/${subject.slug}`} className="inline-block w-full text-center py-2.5 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm hover:bg-gray-100 transition">
+                <Link prefetch={false} href={`/subject/${subject.slug}`} className="block w-full text-center px-4 py-3 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm leading-snug break-words hover:bg-gray-100 transition">
                   Practise {subject.name} MCQs
                 </Link>
               </div>

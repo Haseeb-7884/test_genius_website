@@ -86,7 +86,7 @@ export default async function BlogPostPage({ params }: Props) {
           <article className="min-w-0">
             {blog.cover_image_url && (
               // Whole image is always shown (no cropping), scaling with the screen width.
-              <div className="w-full rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
+              <div className="w-full lg:max-w-[760px] lg:mx-auto rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
                 <SmartImage src={blog.cover_image_url} alt={blog.title} width={1200} height={675} className="w-full h-auto" sizes="(max-width: 1024px) 100vw, 70vw" priority />
               </div>
             )}
@@ -143,19 +143,17 @@ export default async function BlogPostPage({ params }: Props) {
             {/* Comments — reserved section, keeps its own overflow guard so
                 guest-submitted text can never widen the grid track. Built
                 out in the next pass. */}
-            <section id="comments" className="min-w-0 overflow-hidden mt-10 pt-8 border-t border-gray-100 dark:border-gray-700">
-              <CommentsSection blogId={blog.id} />
-            </section>
+            <div className="mt-6"><CommentsSection blogId={blog.id} /></div>
           </article>
 
           {/* Sidebar — related MCQs + jobs, matching the original React app's cross-linking */}
           <StickySidebar className="space-y-5">
             {PORTAL_LINKS_ENABLED && blog.subcategory_id && subcategoryName && (
-              <div className="bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
+              <div className="min-w-0 bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
-                <h3 className="font-bold mb-1">Practice {subcategoryName} MCQs</h3>
+                <h3 className="font-bold mb-1 break-words leading-snug">Practice {subcategoryName} MCQs</h3>
                 <p className="text-sm text-purple-100 mb-4">Put this article into practice — test your knowledge now.</p>
-                <PortalLink href={`/quiz/${blog.subcategory_id}`} className="inline-block w-full text-center py-2.5 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm hover:bg-gray-100 transition">
+                <PortalLink href={`/quiz/${blog.subcategory_id}`} className="block w-full text-center px-4 py-3 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm leading-snug hover:bg-gray-100 transition">
                   Attempt MCQs
                 </PortalLink>
               </div>

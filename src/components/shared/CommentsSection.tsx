@@ -38,21 +38,22 @@ export default function CommentsSection({ blogId, jobId }: Props) {
   };
 
   return (
-    <div className="min-w-0">
-      <h2 className="text-lg sm:text-xl font-bold text-[#1e3a5f] dark:text-white mb-5 flex items-center gap-2 break-words">
+    // One card, identical on jobs and articles, kept compact.
+    <section id="comments" className="min-w-0 overflow-hidden bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-4 sm:p-6">
+      <h2 className="text-base sm:text-lg font-bold text-[#1e3a5f] dark:text-white mb-3 flex items-center gap-2 break-words">
         <MessageCircle className="w-5 h-5 text-[#7c3aed] flex-shrink-0" />
         Comments {!loading && comments.length > 0 && <span className="text-gray-400 font-normal text-base">({comments.length})</span>}
       </h2>
 
       {/* List */}
-      <div className="space-y-4 mb-8 min-w-0">
+      <div className="space-y-3 mb-4 min-w-0">
         {loading ? (
           <p className="text-sm text-gray-400">Loading comments…</p>
         ) : comments.length === 0 ? (
-          <p className="text-sm text-gray-400">No comments yet — be the first to share your thoughts.</p>
+          <p className="text-sm text-gray-400">No comments yet. Be the first to share your thoughts.</p>
         ) : (
           comments.map((c) => (
-            <div key={c.id} className="min-w-0 bg-gray-50 dark:bg-white/[0.03] rounded-xl p-4 border border-gray-100 dark:border-gray-700">
+            <div key={c.id} className="min-w-0 bg-gray-50 dark:bg-white/[0.03] rounded-xl px-4 py-3 border border-gray-100 dark:border-gray-700">
               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                 <span className="text-sm font-semibold text-gray-800 dark:text-white break-words">{c.guest_name}</span>
                 <span className="text-xs text-gray-400">
@@ -75,7 +76,7 @@ export default function CommentsSection({ blogId, jobId }: Props) {
       </div>
 
       {/* Guest post form */}
-      <form onSubmit={handleSubmit} className="min-w-0 bg-gray-50 dark:bg-white/[0.03] rounded-xl p-4 sm:p-5 border border-gray-100 dark:border-gray-700 space-y-3">
+      <form onSubmit={handleSubmit} className="min-w-0 pt-4 border-t border-gray-100 dark:border-gray-700 space-y-2.5">
         <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">Leave a comment</p>
 
         {/* Honeypot — hidden from real visitors via CSS, bots fill every field */}
@@ -89,7 +90,7 @@ export default function CommentsSection({ blogId, jobId }: Props) {
           aria-hidden="true"
         />
 
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid sm:grid-cols-2 gap-2.5">
           <input
             type="text"
             required
@@ -111,7 +112,7 @@ export default function CommentsSection({ blogId, jobId }: Props) {
 
         <textarea
           required
-          rows={3}
+          rows={2}
           maxLength={2000}
           placeholder="Write your comment…"
           value={form.comment}
@@ -129,11 +130,11 @@ export default function CommentsSection({ blogId, jobId }: Props) {
         <button
           type="submit"
           disabled={submitting}
-          className="flex items-center gap-2 px-5 py-2.5 bg-[#7c3aed] text-white rounded-lg text-sm font-medium hover:bg-[#6d28d9] transition disabled:opacity-60 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-4 py-2 bg-[#7c3aed] text-white rounded-lg text-sm font-medium hover:bg-[#6d28d9] transition disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {submitting ? <><Loader2 className="w-4 h-4 animate-spin" /> Posting…</> : <><Send className="w-4 h-4" /> Post Comment</>}
         </button>
       </form>
-    </div>
+    </section>
   );
 }
