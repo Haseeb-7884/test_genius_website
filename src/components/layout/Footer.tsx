@@ -15,14 +15,14 @@ interface FooterProps {
 }
 
 // Every list row uses the same text size, line height and gap, so the columns line up evenly.
-const link = 'text-slate-300 hover:text-white text-sm leading-6 transition';
+const link = 'text-slate-300 hover:text-white text-[13px] sm:text-sm leading-6 transition';
 const heading = 'font-semibold text-white text-xs uppercase tracking-[0.14em] mb-3 pb-2 border-b border-white/10';
 
 const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNumber, social }) => {
   return (
     <footer className="bg-gradient-to-b from-[#1e3a5f] to-[#162d4a] dark:from-[#0a0f1e] dark:to-[#060b17] text-white pt-9 sm:pt-11 pb-5 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8 mb-7">
+        <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-8 mb-7">
 
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1 min-w-0">
@@ -73,15 +73,15 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
           <div className="min-w-0">
             <h3 className={heading}>Contact</h3>
             <ul className="space-y-2.5">
-              <li><a href={`mailto:${contactEmail}`} className={`flex items-center gap-2.5 ${link} break-all`}><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> {contactEmail}</a></li>
+              <li><a href={`mailto:${contactEmail}`} className={`flex items-center gap-2 sm:gap-2.5 whitespace-nowrap ${link}`}><Mail className="w-4 h-4 text-purple-300 flex-shrink-0" /> {contactEmail}</a></li>
               <li><a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`} className={`flex items-center gap-2.5 ${link}`}><Phone className="w-4 h-4 text-purple-300 flex-shrink-0" /> {contactPhone}</a></li>
               <li><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-2.5 ${link}`}><MessageCircle className="w-4 h-4 text-purple-300 flex-shrink-0" /> WhatsApp Us</a></li>
-              <li className="flex items-center gap-2.5 text-slate-300 text-sm leading-6"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available in Pakistan</li>
+              <li className="flex items-center gap-2.5 text-slate-300 text-[13px] sm:text-sm leading-6"><MapPin className="w-4 h-4 text-purple-300 flex-shrink-0" /> Available in Pakistan</li>
             </ul>
           </div>
 
           {/* Newsletter */}
-          <div className="col-span-2 lg:col-span-1 min-w-0">
+          <div className="col-span-2 lg:col-span-1 min-w-0 border-t border-white/10 pt-6 lg:border-0 lg:pt-0">
             <h3 className={heading}>Newsletter</h3>
             <NewsletterForm variant="footer" />
           </div>

@@ -44,7 +44,7 @@ export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' 
             <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)}
               style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
             <button type="submit" disabled={state === 'loading'}
-              className="px-6 py-2.5 rounded-lg bg-[#1e3a5f] hover:bg-[#162b47] text-white font-semibold transition active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2 shadow-lg">
+              className="px-6 py-2.5 rounded-lg bg-gradient-to-r from-[#7c3aed] to-[#6d28d9] hover:from-[#6d28d9] hover:to-[#5b21b6] text-white font-semibold transition hover:-translate-y-0.5 hover:shadow-xl cursor-pointer disabled:cursor-not-allowed active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2 shadow-lg">
               {state === 'loading' && <Loader2 className="w-4 h-4 animate-spin" />} Subscribe Free
             </button>
           </form>
@@ -71,7 +71,7 @@ export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' 
             <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)}
               style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
             <button type="submit" disabled={state === 'loading'}
-              className="px-3.5 rounded-lg bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-sm font-semibold transition disabled:opacity-60 flex items-center justify-center flex-shrink-0">
+              className="px-3.5 rounded-lg bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-sm font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center flex-shrink-0">
               {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Subscribe'}
             </button>
           </form>
@@ -96,7 +96,7 @@ export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' 
             <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)}
               style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
             <button type="submit" disabled={state === 'loading'}
-              className="px-3 py-1.5 rounded-lg bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-sm font-semibold transition disabled:opacity-60 flex items-center justify-center flex-shrink-0">
+              className="px-3 py-1.5 rounded-lg bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-sm font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center flex-shrink-0">
               {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Subscribe'}
             </button>
           </form>
@@ -124,7 +124,7 @@ export default function NewsletterForm({ variant = 'card' }: { variant?: 'dark' 
           <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)}
             style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
           <button type="submit" disabled={state === 'loading'}
-            className="px-4 py-2 rounded-lg bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-sm font-semibold transition disabled:opacity-60 flex items-center justify-center gap-2">
+            className="px-4 py-2 rounded-lg bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-sm font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2">
             {state === 'loading' && <Loader2 className="w-4 h-4 animate-spin" />} Subscribe
           </button>
         </form>

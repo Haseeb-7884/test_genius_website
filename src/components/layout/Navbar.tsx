@@ -4,7 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLenis } from 'lenis/react';
-import { GraduationCap, LogOut, User, Menu, X, Sun, Moon, ChevronDown, FileText, Shield, AlertTriangle } from 'lucide-react';
+import { GraduationCap, LogOut, User, Menu, X, Sun, Moon, ChevronDown, FileText, Shield, AlertTriangle, Search } from 'lucide-react';
+import SiteSearch from '../search/SiteSearch';
 import { createClient } from '../../lib/supabase/client';
 import { useTheme } from './ThemeProvider';
 import PortalLink from './PortalLink';
@@ -53,6 +54,7 @@ const Navbar: React.FC = () => {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const legalRef = useRef<HTMLDivElement>(null);
   const { isDark, toggleTheme } = useTheme();
   // Goes through the Lenis instance (globally available via root:true on
@@ -138,6 +140,8 @@ const Navbar: React.FC = () => {
           </div>
 
           <div className="hidden md:flex items-center gap-2">
+            <SiteSearch variant="nav" className="hidden lg:block w-48 xl:w-64" />
+            <button type="button" onClick={() => setSearchOpen((o) => !o)} className="lg:hidden p-2 rounded-lg hover:bg-white/10 transition cursor-pointer" aria-label="Search"><Search className="w-5 h-5" /></button>
             <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-white/10 transition" aria-label="Toggle theme">
               {isDark ? <Sun className="w-5 h-5 text-yellow-400" /> : <Moon className="w-5 h-5 text-blue-200" />}
             </button>
@@ -165,15 +169,25 @@ const Navbar: React.FC = () => {
           </div>
 
           <div className="flex items-center space-x-2 md:hidden">
+            <button type="button" onClick={() => { setSearchOpen((o) => !o); setMobileMenuOpen(false); }} className="p-2 rounded-lg hover:bg-white/10 transition" aria-label="Search"><Search className="w-5 h-5" /></button>
             <button onClick={toggleTheme} className="p-2 rounded-lg hover:bg-white/10 transition" aria-label="Toggle theme">
               {isDark ? <Sun className="w-5 h-5 text-yellow-400" /> : <Moon className="w-5 h-5 text-blue-200" />}
             </button>
-            <button className="p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Toggle menu">
+            <button className="p-2" onClick={() => { setMobileMenuOpen(!mobileMenuOpen); setSearchOpen(false); }} aria-label="Toggle menu">
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
         </div>
       </div>
+
+      {searchOpen && (
+        <div className="lg:hidden bg-[#1e3a5f] dark:bg-[#0a0f1e] border-t border-white/10 shadow-xl">
+          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2">
+            <SiteSearch variant="nav" panel autoFocus className="flex-1 min-w-0" onDone={() => setSearchOpen(false)} />
+            <button type="button" onClick={() => setSearchOpen(false)} className="p-2 rounded-lg hover:bg-white/10 transition flex-shrink-0" aria-label="Close search"><X className="w-5 h-5" /></button>
+          </div>
+        </div>
+      )}
 
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#1e3a5f] dark:bg-[#0a0f1e] border-t border-white/10">
