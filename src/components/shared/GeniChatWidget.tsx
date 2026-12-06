@@ -10,6 +10,18 @@ interface ChatMessage {
   content: string;
 }
 
+// Turns site paths in Geni's replies (e.g. /jobs/some-job) into tappable links.
+// Long detail paths show as "View →"; short ones (/jobs, /blog) show the path.
+function linkify(text: string) {
+  return text.split(/(\/(?:jobs|blog|subject|categories|terms|privacy|disclaimer|contact|about|search)(?:\/[\w-]+)?)/g).map((part, i) =>
+    i % 2 === 1 ? (
+      <a key={i} href={part} className="font-semibold text-[#7c3aed] dark:text-purple-300 underline underline-offset-2 hover:opacity-80">
+        {part.split('/').length > 2 ? 'View →' : part}
+      </a>
+    ) : part
+  );
+}
+
 const GREETING: ChatMessage = {
   role: 'assistant',
   content: "Hi! I'm Geni AI 👋 Ask me about practicing MCQs, exam-prep articles, or job listings on TestGenius.",
@@ -129,7 +141,7 @@ export default function GeniChatWidget() {
                       : 'bg-white dark:bg-[#1e293b] text-gray-700 dark:text-gray-200 border border-gray-100 dark:border-white/[0.06] rounded-bl-sm'
                   }`}
                 >
-                  {m.content}
+                  {m.role === 'user' ? m.content : linkify(m.content)}
                 </div>
               </div>
             ))}

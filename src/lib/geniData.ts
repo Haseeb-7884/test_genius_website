@@ -9,6 +9,7 @@
 import { notExpiredFilter } from './jobExpiry';
 import { createClient } from './supabase/public';
 import { fetchAllCategoriesData, sanitizeSearchTerm } from './data';
+import { memoCached } from './memoryCache';
 
 export interface PlatformStats {
   totalMcqQuestions: number;
@@ -24,23 +25,30 @@ export interface PlatformStats {
 // answered loosely by the model describing a jobs list). A deterministic
 // system needs an exact number for anything it claims, so these are now
 // real counted queries, not an approximation.
-export async function getPlatformStats(): Promise<PlatformStats> {
+// Answers are rebuilt from the database at most once every 5 minutes (shared by all visitors), so Geni stays
+// current as content is added without a database hit per chat message.
+export function getPlatformStats(): Promise<PlatformStats> {
+  return memoCached('geni-stats', 5 * 60 * 1000, loadPlatformStats);
+}
+
+async function loadPlatformStats(): Promise<PlatformStats> {
   const supabase = await createClient();
-  const [mcqResult, studentsResult, certificatesResult, attemptsResult, jobsResult, blogsResult] = await Promise.all([
+  const [mcqResult, studentsResult, certificatesResult, attemptsResult, passedResult, jobsResult, blogsResult] = await Promise.all([
     // Excludes the hidden 'expert' tier — this must mean the same
     // public-facing total as everywhere else this number is shown.
-    supabase.from('questions').select('id', { count: 'exact', head: true })
-      .or('difficulty.is.null,difficulty.neq.expert'),
+    // Same source as the home/categories pages (per-subject pool stats), so Geni and the site always agree.
+    fetchAllCategoriesData().then((r) => ({ count: r.poolStats.reduce((n, p) => n + (p.totalQuestions || 0), 0) })),
     supabase.from('users').select('id', { count: 'exact', head: true }).eq('role', 'student'),
     supabase.from('certificates').select('id', { count: 'exact', head: true }),
-    supabase.from('attempts').select('passed'),
-    supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('is_published', true),
+    supabase.from('attempts').select('id', { count: 'exact', head: true }),
+    supabase.from('attempts').select('id', { count: 'exact', head: true }).eq('passed', true),
+    supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('is_published', true).or(notExpiredFilter()),
     supabase.from('blogs').select('id', { count: 'exact', head: true }).eq('is_published', true),
   ]);
 
-  const attempts = attemptsResult.data || [];
-  const averagePassRatePercent = attempts.length > 0
-    ? Math.round((attempts.filter((a) => a.passed).length / attempts.length) * 100)
+  const attemptsTotal = attemptsResult.count || 0;
+  const averagePassRatePercent = attemptsTotal > 0
+    ? Math.round(((passedResult.count || 0) / attemptsTotal) * 100)
     : 0;
 
   return {
@@ -146,15 +154,19 @@ export interface LatestUpdates {
 // actual MCQ practice page — matches sitemap.ts's own priority reasoning
 // for why subject pages outrank plain category pages); a top-level
 // category's real page is /categories/[id].
-export async function getLatestUpdates(): Promise<LatestUpdates> {
+export function getLatestUpdates(): Promise<LatestUpdates> {
+  return memoCached('geni-latest', 3 * 60 * 1000, loadLatestUpdates);
+}
+
+async function loadLatestUpdates(): Promise<LatestUpdates> {
   const supabase = await createClient();
   const [jobResult, blogResult, categoryResult] = await Promise.all([
     supabase.from('jobs').select('title, slug, company, published_at, created_at')
-      .eq('is_published', true).order('published_at', { ascending: false }).limit(1).maybeSingle(),
+      .eq('is_published', true).or(notExpiredFilter()).order('published_at', { ascending: false }).limit(1).maybeSingle(),
     supabase.from('blogs').select('title, slug, published_at, created_at')
       .eq('is_published', true).order('published_at', { ascending: false }).limit(1).maybeSingle(),
     supabase.from('categories').select('id, name, slug, parent_id, created_at')
-      .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      .or('is_hidden.is.null,is_hidden.eq.false').order('created_at', { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   const job = jobResult.data;
