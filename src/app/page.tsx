@@ -35,7 +35,7 @@ import { getSiteSettings } from '../lib/siteSettings';
 // The old "Ready to test your knowledge?" banner is replaced by the newsletter section.
 // import CTA from '../components/home/CTA';
 import NewsletterSection from '../components/home/NewsletterSection';
-import FollowFacebook from '../components/home/FollowFacebook';
+import ConnectSection from '../components/home/ConnectSection';
 
 // Page-specific SEO — this is what actually shows up in Google search
 // results and social share previews for the homepage specifically.
@@ -118,7 +118,7 @@ export default async function HomePage() {
       {/* Between About and Contact, as a raised card on a plain background, so it is hard to miss. */}
       <NewsletterSection />
       <ContactSection email={st.contact_email} phone={st.contact_phone} whatsappNumber={st.whatsapp_number} />
-      <FollowFacebook />
+      <ConnectSection phone={st.contact_phone} whatsappNumber={st.whatsapp_number} />
     </>
   );
 }

@@ -159,33 +159,6 @@ export default function ContactSection({ email, phone, whatsappNumber }: Contact
             )}
           </div>
         </div>
-
-        {/* Standalone WhatsApp callout — deliberately separate from the
-            contact-points list and the form above, in WhatsApp's own brand
-            green, so it reads as its own clear "chat with us instantly"
-            option rather than getting lost as one more line item among
-            email/phone/location. */}
-        <Reveal className="mt-10">
-          <a
-            href={WHATSAPP_HREF}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex flex-col sm:flex-row items-center justify-between gap-5 bg-gradient-to-r from-[#25D366] to-[#1DA851] rounded-2xl p-6 sm:p-7 shadow-lg shadow-emerald-900/10 hover:shadow-xl hover:shadow-emerald-900/20 transition-all hover:-translate-y-0.5"
-          >
-            <div className="flex items-center gap-4 text-center sm:text-left">
-              <div className="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center flex-shrink-0">
-                <WhatsAppLogo className="w-8 h-8 text-white" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-white">Chat with us on WhatsApp</h3>
-                <p className="text-emerald-50/90 text-sm">{phone} — usually replies within minutes</p>
-              </div>
-            </div>
-            <span className="flex-shrink-0 inline-flex items-center gap-2 px-6 py-3 bg-white text-[#1DA851] rounded-full font-semibold text-sm group-hover:scale-[1.03] transition-transform">
-              <WhatsAppLogo className="w-4.5 h-4.5" /> Message Us
-            </span>
-          </a>
-        </Reveal>
       </div>
     </section>
   );
