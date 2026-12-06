@@ -57,7 +57,8 @@ export default async function BlogPostPage({ params }: Props) {
   const { html: contentHtml, items: tocItems } = buildToc(await withRealTitles(optimizeContentHtml(blog.content, blog.title)));
   // Admin-entered author; the old default "Admin" shows as the site team.
   const byline = blog.author_name && blog.author_name.trim().toLowerCase() !== 'admin' ? blog.author_name.trim() : 'TestGenius Team';
-  const updated = blog.updated_at && new Date(blog.updated_at).getTime() - new Date(blog.published_at || blog.created_at).getTime() > 24 * 3600 * 1000 ? blog.updated_at : null;
+  // The last-updated date always shows (falls back to the publish date).
+  const updated = blog.updated_at || blog.published_at || blog.created_at;
 
   const jsonLd = [
     articleLd(blog, metaDescription(blog.meta_description || blog.excerpt || blog.content), category?.name),
@@ -108,7 +109,7 @@ export default async function BlogPostPage({ params }: Props) {
               <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
               <span>·</span>
               <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{blog.read_time_minutes} min read</span>
-              {updated && <><span>·</span><span>Updated {new Date(updated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span></>}
+              <span>·</span><span>Updated {new Date(updated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
             </div>
 
             <div className="mb-8">

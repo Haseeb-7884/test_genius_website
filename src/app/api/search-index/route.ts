@@ -9,8 +9,20 @@ import { memoCached } from '../../../lib/memoryCache';
 // t: c = category, s = subject, b = article, j = job.
 async function buildIndex() {
   const supabase = await createClient();
+  // Categories and subjects together are more rows than one request returns, so they are read in pages
+  // (the next page starts after the rows actually received).
+  const loadCats = async () => {
+    const rows: { id: string; name: string; slug: string; parent_id: string | null; is_hidden: boolean | null }[] = [];
+    for (let from = 0, guard = 0; guard < 200; guard++) {
+      const { data, error } = await supabase.from('categories').select('id, name, slug, parent_id, is_hidden').order('id').range(from, from + 999);
+      if (error || !data || data.length === 0) break;
+      rows.push(...(data as typeof rows));
+      from += data.length;
+    }
+    return { data: rows };
+  };
   const [cats, blogs, jobs] = await Promise.all([
-    supabase.from('categories').select('id, name, slug, parent_id, is_hidden').limit(2000),
+    loadCats(),
     supabase.from('blogs').select('title, slug').eq('is_published', true).order('published_at', { ascending: false }).limit(1000),
     supabase.from('jobs').select('title, slug, company').eq('is_published', true).or(notExpiredFilter()).order('published_at', { ascending: false }).limit(500),
   ]);

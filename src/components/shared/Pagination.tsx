@@ -9,7 +9,7 @@ export default function Pagination({ basePath, page, totalPages, params = {} }: 
   const href = (p: number) => {
     const q = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => { if (v) q.set(k, v); });
-    if (p > 0) q.set('page', String(p));
+    if (p > 0) q.set('page', String(p + 1)); // 1-based in the URL; page 1 is the clean URL
     const s = q.toString();
     return s ? `${basePath}?${s}` : basePath;
   };

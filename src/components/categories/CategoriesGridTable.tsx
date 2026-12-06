@@ -8,6 +8,7 @@ import { CategoryWithChildren } from '../../types';
 
 interface CategoryRow {
   cat: CategoryWithChildren;
+  subjectCount: number;
   count: number;
   color: string;
 }
@@ -38,9 +39,9 @@ export default function CategoriesGridTable({ rows }: { rows: CategoryRow[] }) {
 
       {view === 'cards' ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-          {rows.map(({ cat, count, color }, i) => {
+          {rows.map(({ cat, count, color, subjectCount }, i) => {
             const Icon = getCategoryIcon(cat.name);
-            const subCount = cat.children.length;
+            const subCount = subjectCount;
             return (
               <Link prefetch={false}
                 key={cat.id}
@@ -81,7 +82,7 @@ export default function CategoriesGridTable({ rows }: { rows: CategoryRow[] }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ cat, count, color }) => {
+              {rows.map(({ cat, count, color, subjectCount }) => {
                 const Icon = getCategoryIcon(cat.name);
                 return (
                   <tr key={cat.id} className="border-b border-gray-50 dark:border-white/5 last:border-b-0 hover:bg-gray-50 dark:hover:bg-white/[0.03] transition">
@@ -94,7 +95,7 @@ export default function CategoriesGridTable({ rows }: { rows: CategoryRow[] }) {
                       </Link>
                     </td>
                     <td className="px-5 py-3.5 text-gray-500 dark:text-gray-400 max-w-xs truncate">{cat.description || '—'}</td>
-                    <td className="px-5 py-3.5 text-center text-gray-600 dark:text-gray-300">{cat.children.length}</td>
+                    <td className="px-5 py-3.5 text-center text-gray-600 dark:text-gray-300">{subjectCount}</td>
                     <td className="px-5 py-3.5 text-center">
                       <span className="text-xs bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] px-2 py-0.5 rounded-full font-medium">{count.toLocaleString()}</span>
                     </td>

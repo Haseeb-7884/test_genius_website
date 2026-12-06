@@ -145,12 +145,15 @@ async function selectAllCategories<T = Category>(
   cols: string,
 ): Promise<{ data: T[]; error: unknown }> {
   const out: T[] = [];
-  for (let from = 0; from < 50000; from += 1000) {
+  // The server may return fewer rows than asked for (its own row limit can be below 1000), so the
+  // next page starts after the rows actually received, and the loop stops only on an empty page.
+  for (let from = 0, guard = 0; guard < 200; guard++) {
     const { data, error } = await supabase.from('categories').select(cols).order('id').range(from, from + 999);
     if (error) return { data: out, error };
     const rows = (data || []) as unknown as T[];
+    if (rows.length === 0) break;
     out.push(...rows);
-    if (rows.length < 1000) break;
+    from += rows.length;
   }
   return { data: out, error: null };
 }
@@ -656,6 +659,8 @@ export async function fetchBlogBySlugData(slug: string) {
 export interface JobPost extends JobListItem {
   apply_status?: 'open' | 'closing_soon' | 'closed' | 'expired' | null;
   noindex?: boolean | null;
+  author_name?: string | null;
+  key_facts?: Record<string, string> | null;
   description: string;
   requirements: string;
   apply_url: string | null;

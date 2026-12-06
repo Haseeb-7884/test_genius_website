@@ -37,7 +37,7 @@ export default async function CategoriesPage({ searchParams }: Props) {
   const search = (params.search || '').toLowerCase().trim();
   const sort = params.sort || 'name';
   const PAGE_SIZE = 24;
-  const page = Math.max(0, parseInt(params.page || '0', 10) || 0);
+  const page = Math.max(0, (parseInt(params.page || '1', 10) || 1) - 1); // URL is 1-based: ?page=2 = second page
 
   const { categoryTree, poolStats } = await fetchAllCategoriesData();
   const totalMCQs = poolStats.reduce((s, c) => s + c.totalQuestions, 0);
@@ -53,8 +53,11 @@ export default async function CategoriesPage({ searchParams }: Props) {
     sort === 'mcqs' ? mcqCountForCategory(b.id) - mcqCountForCategory(a.id) : a.name.localeCompare(b.name)
   );
 
+  // Subjects with no MCQs are not listed on the category page, so the card's subject count only counts the listed ones.
+  const withMcqs = new Set(poolStats.filter((p) => p.totalQuestions > 0).map((p) => p.subcategoryId));
   const rows = filtered.map((cat, i) => ({
     cat,
+    subjectCount: cat.children.filter((c) => withMcqs.has(c.id)).length,
     count: mcqCountForCategory(cat.id),
     color: categoryColors[i % categoryColors.length],
   }));
@@ -113,6 +116,10 @@ export default async function CategoriesPage({ searchParams }: Props) {
 
 // Filtered/searched versions of this list are noindex (see lib/filterRobots.ts).
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const robots = filteredRobots(await searchParams);
-  return robots ? { ...baseMetadata, robots } : baseMetadata;
+  const sp = await searchParams;
+  const robots = filteredRobots(sp);
+  // Each page of the list is its own canonical page (page 1 is the clean URL).
+  const n = parseInt(sp.page || '1', 10) || 1;
+  const meta: Metadata = n > 1 ? { ...baseMetadata, alternates: { canonical: `${(baseMetadata.alternates?.canonical as string)}?page=${n}` } } : baseMetadata;
+  return robots ? { ...meta, robots } : meta;
 }

@@ -21,14 +21,17 @@ async function loadCategories(supabase: SB, parents: boolean): Promise<Row[]> {
   for (const cols of ['id, slug, parent_id, created_at, updated_at', 'id, slug, parent_id, created_at', 'id, slug, parent_id']) {
     out.length = 0;
     let failed = false;
-    for (let from = 0; ; from += 1000) {
+    // Next page starts after the rows actually received (the server's row limit may be under 1000);
+    // stop on an empty page.
+    for (let from = 0, guard = 0; guard < 200; guard++) {
       let q = supabase.from('categories').select(cols);
       q = parents ? q.is('parent_id', null) : q.not('parent_id', 'is', null);
       const { data, error } = await q.order('id').range(from, from + 999);
       if (error) { failed = true; break; }
       const rows = (data || []) as unknown as Row[];
+      if (rows.length === 0) break;
       out.push(...rows);
-      if (rows.length < 1000) break;
+      from += rows.length;
     }
     if (!failed) return out;
   }
@@ -110,7 +113,9 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const blogPages: MetadataRoute.Sitemap = (blogsResult.data || []).map((blog) => ({
+  // The misspelled Chromebook slug only redirects to the corrected article (next.config.ts); it never belongs in the sitemap.
+  const SITEMAP_SKIP = new Set(['pm-youth-chromebook-scheme-criterta-2026']);
+  const blogPages: MetadataRoute.Sitemap = (blogsResult.data || []).filter((blog) => !SITEMAP_SKIP.has(blog.slug)).map((blog) => ({
     url: `${baseUrl}/blog/${blog.slug}`,
     lastModified: blog.updated_at,
     changeFrequency: 'monthly',

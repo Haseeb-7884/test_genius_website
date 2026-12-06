@@ -31,9 +31,19 @@ interface Props {
   searchParams: Promise<{ page?: string; search?: string; sort?: string; category?: string }>;
 }
 
+// 1-based page numbers; the first page is the clean URL.
+function pageHref(base: string, i: number, search: string, category: string, sort: string): string {
+  const q: string[] = [];
+  if (i > 0) q.push(`page=${i + 1}`);
+  if (search) q.push(`search=${encodeURIComponent(search)}`);
+  if (category) q.push(`category=${encodeURIComponent(category)}`);
+  if (sort !== 'newest') q.push(`sort=${sort}`);
+  return q.length ? `${base}?${q.join('&')}` : base;
+}
+
 export default async function BlogListPage({ searchParams }: Props) {
   const params = await searchParams;
-  const page = Math.max(0, parseInt(params.page || '0', 10) || 0);
+  const page = Math.max(0, (parseInt(params.page || '1', 10) || 1) - 1); // URL is 1-based: ?page=2 = second page
   const search = params.search || '';
   const sort = (params.sort as BlogSort) || 'newest';
   const category = params.category || '';
@@ -134,7 +144,7 @@ export default async function BlogListPage({ searchParams }: Props) {
                 {Array.from({ length: totalPages }, (_, i) => (
                   <Link prefetch={false}
                     key={i}
-                    href={`/blog?page=${i}${search ? `&search=${encodeURIComponent(search)}` : ''}${category ? `&category=${encodeURIComponent(category)}` : ''}${sort !== 'newest' ? `&sort=${sort}` : ''}`}
+                    href={pageHref('/blog', i, search, category, sort)}
                     className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition ${
                       i === page ? 'bg-[#7c3aed] text-white shadow-lg shadow-purple-900/20' : 'border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
                     }`}
@@ -153,6 +163,10 @@ export default async function BlogListPage({ searchParams }: Props) {
 
 // Filtered/searched versions of this list are noindex (see lib/filterRobots.ts).
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const robots = filteredRobots(await searchParams);
-  return robots ? { ...baseMetadata, robots } : baseMetadata;
+  const sp = await searchParams;
+  const robots = filteredRobots(sp);
+  // Each page of the list is its own canonical page (page 1 is the clean URL).
+  const n = parseInt(sp.page || '1', 10) || 1;
+  const meta: Metadata = n > 1 ? { ...baseMetadata, alternates: { canonical: `${(baseMetadata.alternates?.canonical as string)}?page=${n}` } } : baseMetadata;
+  return robots ? { ...meta, robots } : meta;
 }

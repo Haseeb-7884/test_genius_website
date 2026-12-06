@@ -89,7 +89,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
   // Pagination (24 subjects per page, crawlable ?page=N links).
   const PAGE_SIZE = 24;
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const requestedPage = Math.max(0, parseInt(sp.page || '0', 10) || 0);
+  const requestedPage = Math.max(0, (parseInt(sp.page || '1', 10) || 1) - 1); // URL is 1-based
   // A page number past the end is a real 404 (never a copy of the last page).
   if (requestedPage > totalPages - 1) notFound();
   const safePage = requestedPage;

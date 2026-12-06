@@ -66,6 +66,13 @@ export default async function JobDetailPage({ params }: Props) {
   const status = job.apply_status || (isJobClosed(job.expires_at) ? 'closed' : 'open');
   const closed = status === 'closed' || status === 'expired';
   const closingSoon = status === 'closing_soon';
+  const byline = job.author_name && job.author_name.trim().toLowerCase() !== 'admin' ? job.author_name.trim() : null;
+  // Key facts: only the fields the admin filled in; the last date comes from the date field.
+  const FACT_LABELS: [string, string][] = [['posts', 'Total posts'], ['scale', 'Scale / BPS'], ['qualification', 'Qualification'], ['age', 'Age limit'], ['fee', 'Fee'], ['how_to_apply', 'How to apply']];
+  const keyFacts: [string, string][] = [
+    ...FACT_LABELS.map(([k, label]) => [label, (job.key_facts?.[k] || '').trim()] as [string, string]).filter(([, v]) => v),
+    ...(job.expires_at ? [['Last date', new Date(job.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })] as [string, string]] : []),
+  ];
 
   // Job text, with cards for our own pages and their real titles filled in.
   const [descriptionHtml, requirementsHtml] = await Promise.all([
@@ -141,9 +148,25 @@ export default async function JobDetailPage({ params }: Props) {
                 <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
               </div>
 
+              {byline && <p className="text-sm text-gray-500 dark:text-gray-400 -mt-3 mb-4">By {byline}</p>}
+
               <div className="mb-5"><ShareButtons url={`https://testgenius.pk/jobs/${slug}`} title={job.title} /></div>
 
               <QuickAnswer text={job.quick_answer} />
+
+              {keyFacts.length > 0 && (
+                <section aria-label="Key facts" className="mb-6 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-white/[0.03] p-4 sm:p-5">
+                  <h2 className="text-sm font-bold text-[#1e3a5f] dark:text-white mb-3">Key facts</h2>
+                  <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                    {keyFacts.map(([label, value]) => (
+                      <div key={label} className="min-w-0">
+                        <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{label}</dt>
+                        <dd className="text-sm text-gray-800 dark:text-gray-200 break-words">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
 
               {/* Data-driven link to the related practice subject (set in the admin: "Related practice subject"). */}
               {subject && (
