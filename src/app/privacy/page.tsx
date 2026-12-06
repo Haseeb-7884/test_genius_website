@@ -122,8 +122,9 @@ export default async function PrivacyPage() {
           <a href="https://www.google.com/settings/ads" className={link} rel="noopener noreferrer" target="_blank">Google Ads Settings</a>, or
           opt out of some third-party vendors' use of cookies by visiting{' '}
           <a href="https://www.aboutads.info/choices/" className={link} rel="noopener noreferrer" target="_blank">aboutads.info</a>.
-          We also use Google Analytics to understand how the site is used; it sets cookies to collect anonymous
-          usage statistics.
+          We also use Google Analytics to understand how the site is used. Before you make a cookie choice, and if you
+          reject cookies, Google Analytics receives only anonymous, cookie-free measurements (Google Consent Mode); if you
+          accept, it also sets cookies to collect anonymous usage statistics.
         </p>
 
         <h2 className={h2}>9. Newsletter</h2>

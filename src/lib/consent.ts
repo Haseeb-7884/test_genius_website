@@ -27,6 +27,12 @@ export function setConsent(choice: ConsentChoice): void {
     w.adsbygoogle = w.adsbygoogle || ([] as never);
     (w.adsbygoogle as { requestNonPersonalizedAds?: number }).requestNonPersonalizedAds = choice === 'granted' ? 0 : 1;
   } catch { /* ignore */ }
+  // Google Consent Mode v2: tell gtag (loaded in <head> with everything denied by default) what was chosen.
+  try {
+    const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+    const v = choice === 'granted' ? 'granted' : 'denied';
+    g?.('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
+  } catch { /* ignore */ }
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }));
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FileWarning, Lightbulb, Briefcase, LifeBuoy } from 'lucide-react';
 import ContactSection from '../../components/home/ContactForm';
+import ConnectSection from '../../components/home/ConnectSection';
 import { ldJson, breadcrumbLd, SITE_URL } from '../../lib/structuredData';
 import { getSiteSettings } from '../../lib/siteSettings';
 
@@ -27,7 +28,6 @@ export default async function ContactPage() {
     { '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact TestGenius', url: `${SITE_URL}/contact` },
     breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }]),
   ];
-  const socials = [['Facebook', st.facebook_url], ['Instagram', st.instagram_url], ['LinkedIn', st.linkedin_url], ['YouTube', st.youtube_url]].filter(([, u]) => u);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
@@ -60,18 +60,9 @@ export default async function ContactPage() {
 
       <ContactSection email={st.contact_email} phone={st.contact_phone} whatsappNumber={st.whatsapp_number} />
 
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-10 text-center">
-        {socials.length > 0 && (
-          <p className="text-gray-600 dark:text-gray-300 mb-3">
-            Follow us on{' '}
-            {socials.map(([name, url], i) => (
-              <span key={name}>
-                <a href={url} className="text-[#7c3aed] hover:underline font-medium" rel="noopener noreferrer" target="_blank">{name}</a>
-                {i < socials.length - 2 ? ', ' : i === socials.length - 2 ? ' or ' : ''}
-              </span>
-            ))}.
-          </p>
-        )}
+      <ConnectSection phone={st.contact_phone} whatsappNumber={st.whatsapp_number} />
+
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-12 text-center">
         <p className="text-sm text-gray-500 dark:text-gray-400">
           Before writing, you may find your answer in our <Link prefetch={false} href="/about" className="text-[#7c3aed] hover:underline">About page</Link> or{' '}
           <Link prefetch={false} href="/editorial-policy" className="text-[#7c3aed] hover:underline">Editorial Policy</Link>.

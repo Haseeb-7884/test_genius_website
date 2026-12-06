@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BookOpenCheck, Newspaper, Briefcase, ShieldCheck, Target, Heart, Zap, Users, ArrowRight } from 'lucide-react';
+import { BookOpenCheck, Newspaper, Briefcase, ShieldCheck, Target, Heart, Zap, Users, ArrowRight, GraduationCap, Code2, BadgeCheck, Quote } from 'lucide-react';
 import { ldJson, breadcrumbLd, SITE_URL } from '../../lib/structuredData';
 import Reveal from '../../components/home/Reveal';
+import { playfair } from '../../lib/fonts';
 
 export const metadata: Metadata = {
   title: 'About TestGenius',
@@ -24,6 +25,17 @@ const values = [
   { icon: Users, title: 'Made for Pakistan', text: 'Content shaped around the exams, subjects and departments that matter to learners here.' },
 ];
 
+const founderQualifications = ['CMA Finalist', 'MS Project Management', 'LLB', 'MBA Finance', 'BBA'];
+const developerQualifications = ['BS Information Technology', 'Full Stack Developer'];
+// Put the founder's photo in /public (e.g. /founder.jpg) and set this path; until then initials are shown.
+const FOUNDER_PHOTO: string | null = '/founder.jpg';
+const DEVELOPER_PHOTO: string | null = '/usman.jpg';
+// Founder's message. DRAFT based on the site's own mission text - confirm or replace it with Muhammad Adnan's approved wording before publishing.
+const FOUNDER_MESSAGE = [
+  'Competitive exams decide careers, yet good preparation material is often scattered, outdated or expensive.',
+  'We built TestGenius to bring practice questions, clear guides and verified job announcements into one place, free for every candidate, so that a fair start does not depend on what you can pay.',
+];
+
 const steps = [
   ['Collect', 'We gather questions, syllabi and announcements from official and trusted sources.'],
   ['Review', 'The editorial team checks answers, facts, dates and wording before publishing.'],
@@ -35,6 +47,11 @@ export default function AboutPage() {
   const ld = [
     { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About TestGenius', url: `${SITE_URL}/about` },
     breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]),
+    {
+      '@context': 'https://schema.org', '@type': 'Person', name: 'Muhammad Adnan', jobTitle: 'Founder, TestGenius',
+      worksFor: { '@type': 'Organization', name: 'TestGenius', url: SITE_URL },
+      hasCredential: founderQualifications.map((q) => ({ '@type': 'EducationalOccupationalCredential', name: q })),
+    },
   ];
   return (
     <>
@@ -57,6 +74,74 @@ export default function AboutPage() {
           </div>
         </div>
       </div>
+
+      {/* Founder */}
+      <section id="founder" className="relative overflow-hidden py-16 px-4 sm:px-6 bg-gray-50 dark:bg-[#0b1224] border-b border-gray-100 dark:border-gray-800">
+        <div className="absolute top-8 right-10 w-72 h-72 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-10 w-72 h-72 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto">
+          <Reveal className="text-center mb-10">
+            <span className="inline-block px-3 py-1 rounded-full bg-purple-100 dark:bg-white/10 text-[#7c3aed] dark:text-purple-200 text-xs font-semibold uppercase tracking-wider mb-3">Leadership</span>
+            <h2 className={`${playfair.className} text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white`}>Meet the <span className="italic text-[#7c3aed]">Founder</span></h2>
+          </Reveal>
+
+          <Reveal>
+            <div className="grid lg:grid-cols-[340px_1fr] gap-0 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1e293b] shadow-xl">
+              <div className="relative min-h-[320px] lg:min-h-full bg-gradient-to-br from-[#1e3a5f] via-[#2b2f77] to-[#7c3aed]">
+                {FOUNDER_PHOTO ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={FOUNDER_PHOTO} alt="Muhammad Adnan, founder of TestGenius" className="absolute inset-0 w-full h-full object-cover" />
+                ) : (
+                  <div className={`${playfair.className} absolute inset-0 flex items-center justify-center text-8xl font-bold text-white/90`} aria-hidden="true">MA</div>
+                )}
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-6 pt-16 pb-5 text-center lg:text-left">
+                  <h3 className="text-2xl font-bold text-white">Muhammad Adnan</h3>
+                  <p className="inline-flex items-center gap-1.5 text-sm text-purple-200 mt-0.5"><BadgeCheck className="w-4 h-4" /> Founder, TestGenius</p>
+                </div>
+              </div>
+
+              <div className="p-6 sm:p-10 flex flex-col">
+                <Quote className="w-10 h-10 text-[#7c3aed]/40 mb-3" aria-hidden="true" />
+                <div className={`${playfair.className} space-y-3 text-lg sm:text-xl leading-relaxed text-[#1e3a5f] dark:text-gray-100`}>
+                  {FOUNDER_MESSAGE.map((line) => <p key={line}>{line}</p>)}
+                </div>
+                <p className="mt-5 text-sm font-semibold text-[#7c3aed] dark:text-purple-200">— Muhammad Adnan, Founder</p>
+
+                <div className="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-gray-500 dark:text-gray-300 mb-3"><GraduationCap className="w-4 h-4 text-[#7c3aed]" /> Qualifications</div>
+                  <ul className="flex flex-wrap gap-2">
+                    {founderQualifications.map((q) => (
+                      <li key={q} className="px-3.5 py-1.5 rounded-full bg-purple-50 dark:bg-white/10 border border-purple-100 dark:border-white/15 text-sm font-medium text-[#1e3a5f] dark:text-white">{q}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal className="mt-5">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1e293b] px-5 py-4 text-center sm:text-left">
+              <div className="flex items-center gap-3">
+                {DEVELOPER_PHOTO ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={DEVELOPER_PHOTO} alt="Muhammad Usman, website developer" className="w-11 h-11 rounded-xl object-cover flex-shrink-0 ring-2 ring-purple-200 dark:ring-white/20" />
+                ) : (
+                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-[#7c3aed] text-white flex items-center justify-center flex-shrink-0"><Code2 className="w-5 h-5" /></span>
+                )}
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Website developed by</p>
+                  <p className="font-bold text-[#1e3a5f] dark:text-white leading-tight">Muhammad Usman</p>
+                </div>
+              </div>
+              <ul className="flex flex-wrap justify-center gap-2">
+                {developerQualifications.map((q) => (
+                  <li key={q} className="px-3 py-1 rounded-full bg-purple-50 dark:bg-white/10 text-xs font-medium text-[#7c3aed] dark:text-purple-200">{q}</li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       {/* Mission */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 py-14 text-center">

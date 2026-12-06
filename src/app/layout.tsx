@@ -8,8 +8,9 @@ import GeniChatWidget from '../components/shared/GeniChatWidget';
 import NavProgress from '../components/layout/NavProgress';
 import PageViewTracker from '../components/shared/PageViewTracker';
 import CookieConsent from '../components/shared/CookieConsent';
-import GoogleAnalytics from '../components/shared/GoogleAnalytics';
 import { ADSENSE_PUB_ID } from '../lib/adsense';
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-3W3D64N8DP';
 import NewsletterPrompt from '../components/shared/NewsletterPrompt';
 import AnnouncementBar from '../components/layout/AnnouncementBar';
 import { getSiteSettings } from '../lib/siteSettings';
@@ -98,6 +99,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Google Analytics 4 with Consent Mode v2. Everything starts DENIED, so before a choice GA4 receives only
+            cookieless, anonymous pings; Accept upgrades to full measurement (see lib/consent.ts), Reject keeps it cookieless. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+try{if(localStorage.getItem('tg_consent')==='granted'){gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});}}catch(e){}
+gtag('js',new Date());gtag('config','${GA_ID}');`,
+          }}
+        />
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
         {/* Ads stay non-personalised until the visitor accepts cookies. */}
         <script
           dangerouslySetInnerHTML={{
@@ -121,7 +133,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <SmoothScroll />
             <NavProgress />
             <PageViewTracker />
-            <GoogleAnalytics />
             <CookieConsent />
             <AnnouncementBar text={st.announcement_text} link={st.announcement_link} />
             <Navbar />
