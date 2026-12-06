@@ -30,7 +30,7 @@ const run = async () => {
     const used = Number(data[0].db_bytes);
     const limit = Number(data[0].db_limit_bytes);
     const pct = Math.round((used / limit) * 100);
-    console.log(`[db-health] database ${Math.round(used / 1048576)} MB of ${Math.round(limit / 1048576)} MB (${pct}%)`);
+    console.info(`[db-health] database ${Math.round(used / 1048576)} MB of ${Math.round(limit / 1048576)} MB (${pct}%)`);
     if (pct >= 70) {
       await alertEmail(
         `TestGenius database is ${pct}% full`,

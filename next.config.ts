@@ -30,6 +30,11 @@ const CSP = [
 const CSP_HEADER = process.env.CSP_REPORT_ONLY === '1' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
 
 const nextConfig: NextConfig = {
+  // Keep the browser console clean in production: console.log/debug are removed (errors, warnings and
+  // info stay, and nothing sensitive is logged). Source maps are never published, and the X-Powered-By header is off.
+  compiler: { removeConsole: { exclude: ['error', 'warn', 'info'] } },
+  productionBrowserSourceMaps: false,
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {

@@ -85,7 +85,7 @@ const run = async () => {
 
   const sent = await fetch(`https://api.brevo.com/v3/emailCampaigns/${id}/sendNow`, { method: 'POST', headers });
   if (!sent.ok) { console.error('[daily-digest] send failed', sent.status, (await sent.text()).slice(0, 400)); return new Response('send failed', { status: 502 }); }
-  console.log(`[daily-digest] sent campaign ${id}: ${jobs.length} jobs, ${blogs.length} articles`);
+  console.info(`[daily-digest] sent campaign ${id}: ${jobs.length} jobs, ${blogs.length} articles`);
   return new Response('sent');
 };
 
