@@ -115,9 +115,10 @@ export default async function HomePage() {
       {/* Testimonials removed: the quotes were sample text, not real reviews.
           Add this back only with genuine user feedback. */}
       {/* <Testimonials /> */}
+      {/* Between About and Contact, as a raised card on a plain background, so it is hard to miss. */}
+      <NewsletterSection />
       <ContactSection email={st.contact_email} phone={st.contact_phone} whatsappNumber={st.whatsapp_number} />
       <FollowFacebook />
-      <NewsletterSection />
     </>
   );
 }

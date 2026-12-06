@@ -177,8 +177,8 @@ export default function GeniChatWidget() {
         </div>
       )}
 
-      {/* Phones and small screens: hidden (WhatsApp is already available elsewhere on the page). */}
-      <div className="hidden md:block">
+      {/* Phones: shown on the home page only (it would cover content on other pages); larger screens: everywhere. */}
+      <div className={pathname === '/' ? '' : 'hidden md:block'}>
         <WhatsAppChannel />
       </div>
 

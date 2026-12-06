@@ -189,3 +189,8 @@ a[href]:active { opacity: 0.85; }
 .tg-toc a { color: #1e3a5f; text-decoration: none; }
 .tg-toc a:hover { color: #7c3aed; text-decoration: underline; }
 .dark .tg-toc a { color: #e5e7eb; }
+
+/* Home newsletter card: a slow light sweep. Off for people who prefer reduced motion. */
+@keyframes nlShine { 0%, 70% { transform: translateX(0) skewX(-12deg); } 100% { transform: translateX(520%) skewX(-12deg); } }
+.tg-nl-shine { animation: nlShine 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .tg-nl-shine, .tg-nl-card .animate-blob-1, .tg-nl-card .animate-blob-2, .tg-nl-card .animate-ping { animation: none; } }
