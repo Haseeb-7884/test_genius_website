@@ -556,7 +556,7 @@ async function fetchCategoryDetailDataUncached(categorySlug: string): Promise<{
 }> {
   const supabase = await createClient();
 
-  const categoryResult = await supabase.from('categories').select('id, name, description, slug, parent_id').eq('slug', categorySlug).maybeSingle();
+  const categoryResult = await supabase.from('categories').select('id, name, description, slug, parent_id, updated_at, created_at').eq('slug', categorySlug).maybeSingle();
   if (categoryResult.error) console.error('[fetchCategoryDetailData] category query failed:', categoryResult.error);
 
   const hiddenD = await hiddenSet();
@@ -742,7 +742,7 @@ async function fetchSubjectDetailDataUncached(subjectSlug: string): Promise<{
 }> {
   const supabase = await createClient();
 
-  const subResult = await supabase.from('categories').select('id, name, description, slug, parent_id').eq('slug', subjectSlug).maybeSingle();
+  const subResult = await supabase.from('categories').select('id, name, description, slug, parent_id, updated_at, created_at').eq('slug', subjectSlug).maybeSingle();
   if (subResult.error) console.error('[fetchSubjectDetailData] subcategory query failed:', subResult.error);
   if (!subResult.error && !subResult.data) console.error(`[fetchSubjectDetailData] no category row found for slug: "${subjectSlug}" — check this slug actually exists in the categories table`);
 
@@ -888,6 +888,42 @@ export async function fetchSubjectMcqPreview(subcategoryId: string): Promise<Pub
     console.error('[fetchSubjectMcqPreview] cached call failed, retrying live:', err);
     return fetchSubjectMcqPreviewUncached(subcategoryId);
   }
+}
+
+// ── Paged, crawlable question list (/subject/[slug]/mcqs/[page]) ────────────
+// Stable order (oldest first) so a page always shows the same questions. Uses the SQL function
+// get_subject_questions_page (same public fields as the guest practice RPC, expert tier excluded).
+// If that function has not been created yet this returns null and the list pages simply 404.
+export const SUBJECT_LIST_PAGE_SIZE = 50;
+
+async function fetchSubjectQuestionsPageUncached(subcategoryId: string, page: number): Promise<PublicMcq[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('get_subject_questions_page', {
+    p_subcategory_id: subcategoryId,
+    p_limit: SUBJECT_LIST_PAGE_SIZE,
+    p_offset: Math.max(0, page - 1) * SUBJECT_LIST_PAGE_SIZE,
+  });
+  if (error) return null;
+  const out: PublicMcq[] = [];
+  for (const row of (data || []) as GuestPracticeRow[]) {
+    const options = (Array.isArray(row.options) ? row.options : []) as PublicMcqOption[];
+    if (!row.question_text || options.length < 2 || !options.some((o) => o && o.is_correct && o.option_text)) continue;
+    out.push({
+      id: row.id,
+      question_text: cleanQuestionText(row.question_text),
+      explanation: row.explanation?.trim() ? row.explanation.trim() : null,
+      difficulty: row.difficulty ?? null,
+      options: options.map((o) => ({ id: o.id, option_text: o.option_text, is_correct: !!o.is_correct })),
+    });
+  }
+  return out;
+}
+const _subjectQuestionsPageCached = unstable_cache(fetchSubjectQuestionsPageUncached, ['subject-questions-page'], { revalidate: 600, tags: ['catalog'] });
+
+export async function fetchSubjectQuestionsPage(subcategoryId: string, page: number): Promise<PublicMcq[] | null> {
+  if (!subcategoryId || page < 1) return null;
+  try { return await _subjectQuestionsPageCached(subcategoryId, page); }
+  catch { return fetchSubjectQuestionsPageUncached(subcategoryId, page); }
 }
 
 // ── Server-side auth check ───────────────────────────────────────────────────

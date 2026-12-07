@@ -16,6 +16,9 @@ const p = 'text-gray-600 dark:text-gray-300 leading-relaxed mb-4';
 const ul = 'list-disc pl-6 space-y-2 mb-4 text-gray-600 dark:text-gray-300';
 const link = 'text-[#7c3aed] hover:underline font-medium';
 
+
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' });
+
 export const revalidate = 86400;
 
 export default async function PrivacyPage() {
@@ -38,7 +41,7 @@ export default async function PrivacyPage() {
             <Shield className="w-3.5 h-3.5" /> Legal
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">Privacy Policy</h1>
-          {!custom && <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: November 6, 2026</p>}
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: {custom && st.legal_privacy_updated ? fmtDate(st.legal_privacy_updated) : 'November 6, 2026'}</p>
         </div>
       </div>
 
@@ -113,9 +116,9 @@ export default async function PrivacyPage() {
         <h2 className={h2}>8. Advertising and Cookies (Google AdSense)</h2>
         <p className={p}>
           TestGenius may display advertisements served by Google AdSense and other third-party ad vendors.
-          Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this and
-          other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based
-          on your visit to TestGenius and/or other sites on the Internet.
+          Third party vendors, including Google, use cookies to serve ads based on a user's prior visits to your
+          website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to
+          your users based on their visit to your sites and/or other sites on the Internet.
         </p>
         <p className={p}>
           You can opt out of personalised advertising by visiting{' '}

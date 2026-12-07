@@ -20,6 +20,9 @@ const p = 'text-gray-600 dark:text-gray-300 leading-relaxed mb-4';
 const ul = 'list-disc pl-6 space-y-2 mb-4 text-gray-600 dark:text-gray-300';
 const link = 'text-[#7c3aed] hover:underline font-medium';
 
+
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' });
+
 export const revalidate = 86400;
 
 export default async function TermsPage() {
@@ -42,7 +45,7 @@ export default async function TermsPage() {
             <FileText className="w-3.5 h-3.5" /> Legal
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">Terms &amp; Conditions</h1>
-          {!custom && <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: July 19, 2026</p>}
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: {custom && st.legal_terms_updated ? fmtDate(st.legal_terms_updated) : 'November 26, 2026'}</p>
         </div>
       </div>
 
@@ -139,7 +142,7 @@ export default async function TermsPage() {
 
         <h2 className={h2}>11. Contact</h2>
         <p className={p}>
-          Questions about these terms can be directed to us via the <Link prefetch={false} href="/" className={link}>homepage</Link>.
+          Questions about these terms can be sent to <a href="mailto:support@testgenius.pk" className={link}>support@testgenius.pk</a> or through our <Link prefetch={false} href="/contact" className={link}>contact page</Link>.
         </p>
       </div>
       )}

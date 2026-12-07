@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { mcqName } from '../../../../lib/mcqName';
 import { notFound } from 'next/navigation';
 import { fetchSubjectDetailData, fetchAllCategoriesData } from '../../../../lib/data';
 import PracticeSession from '../../../../components/subject/PracticeSession';
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(subject
       ? {
           title: `${subject.name} Practice Test — Free MCQs with Answers`,
-          description: `Practise ${subject.name} MCQs free with instant answers on TestGenius. No signup needed.`,
+          description: `Practise ${mcqName(subject.name)} MCQs free with instant answers on TestGenius. No signup needed.`,
         }
       : {}),
     robots: { index: false, follow: true },

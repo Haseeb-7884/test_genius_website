@@ -1,10 +1,12 @@
 import StickySidebar from '../../../components/shared/StickySidebar';
+import { mcqName } from '../../../lib/mcqName';
+import { readTimeLabel } from '../../../lib/readTime';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SmartImage from '../../../components/shared/SmartImage';
 import { isJobClosed } from '../../../lib/jobExpiry';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Building2, MapPin, DollarSign, Calendar, ExternalLink, Mail, Phone, MessageCircle, Brain, FileText, Star } from 'lucide-react';
+import { ArrowLeft, Building2, MapPin, Calendar, ExternalLink, Mail, Phone, MessageCircle, Brain, FileText, Star } from 'lucide-react';
 import { fetchJobBySlugData } from '../../../lib/data';
 import { JobType } from '../../../types';
 import CommentsSection from '../../../components/shared/CommentsSection';
@@ -144,8 +146,8 @@ export default async function JobDetailPage({ params }: Props) {
                 <span className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize ${jobTypeBadge[job.job_type]}`}>{job.job_type.replace('-', ' ')}</span>
                 {category && <Link prefetch={false} href={`/jobs?category=${category.slug}`} className="text-xs px-2.5 py-1 rounded-full font-semibold bg-purple-100 dark:bg-purple-500/20 text-[#7c3aed] hover:underline">{category.name}</Link>}
                 {job.location && <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>}
-                {job.salary_range && <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><DollarSign className="w-3.5 h-3.5" /> {job.salary_range}</span>}
-                <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                {job.salary_range && <span className="text-xs text-gray-500 dark:text-gray-400">Salary: {job.salary_range}</span>}
+                <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}{job.updated_at && new Date(job.updated_at).getTime() - new Date(job.published_at || job.created_at).getTime() > 86400000 ? ` · Updated ${new Date(job.updated_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}` : ''}</span>
               </div>
 
               {byline && <p className="text-sm text-gray-500 dark:text-gray-400 -mt-3 mb-4">By {byline}</p>}
@@ -177,7 +179,7 @@ export default async function JobDetailPage({ params }: Props) {
                   <span className="hidden sm:flex flex-shrink-0 w-11 h-11 rounded-xl bg-white/15 items-center justify-center"><Brain className="w-6 h-6" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold text-base sm:text-lg leading-snug">
-                      Practise {subject.total > 0 ? `${subject.total.toLocaleString()} free ` : 'free '}{subject.name} MCQs now
+                      Practise {subject.total > 0 ? `${subject.total.toLocaleString()} free ` : 'free '}{mcqName(subject.name)} MCQs now
                     </span>
                     <span className="block text-sm text-purple-100">Prepare for this job with instant answers, no signup needed.</span>
                   </span>
@@ -190,7 +192,7 @@ export default async function JobDetailPage({ params }: Props) {
                 dangerouslySetInnerHTML={{ __html: descriptionHtml }}
               />
 
-              {job.requirements && (
+              {job.requirements && job.requirements.replace(/<[^>]*>|&nbsp;/g, ' ').trim() !== '' && (
                 <>
                   <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mt-6 mb-2">Requirements</h2>
                   <div className="tg-content prose max-w-none min-w-0 break-words" dangerouslySetInnerHTML={{ __html: requirementsHtml }} />
@@ -237,10 +239,10 @@ export default async function JobDetailPage({ params }: Props) {
             {subject && (
               <div className="min-w-0 bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
-                <h3 className="font-bold mb-1 break-words leading-snug">Prepare with {subject.name} MCQs</h3>
+                <h3 className="font-bold mb-1 break-words leading-snug">Prepare with {mcqName(subject.name)} MCQs</h3>
                 <p className="text-sm text-purple-100 mb-4">Sharpen your skills before you apply.</p>
                 <Link prefetch={false} href={`/subject/${subject.slug}`} className="block w-full text-center px-4 py-3 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm leading-snug break-words hover:bg-gray-100 transition">
-                  Practise {subject.name} MCQs
+                  Practise {mcqName(subject.name)} MCQs
                 </Link>
               </div>
             )}
@@ -252,7 +254,7 @@ export default async function JobDetailPage({ params }: Props) {
                   {relatedBlogs.map((b) => (
                     <Link prefetch={false} key={b.id} href={`/blog/${b.slug}`} className="block group">
                       <p className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-[#7c3aed] transition line-clamp-2">{b.title}</p>
-                      <p className="text-xs text-gray-400 mt-0.5">{b.read_time_minutes} min read</p>
+                      <p className="text-xs text-gray-400 mt-0.5">{readTimeLabel(b.read_time_minutes)}</p>
                     </Link>
                   ))}
                 </div>

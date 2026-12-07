@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronRight, BookOpen } from 'lucide-react';
+import { mcqName } from '../../lib/mcqName';
 import { useSubjectView } from './SubjectView';
 import { SubcategoryWithStats } from '../../types';
 
@@ -20,7 +21,7 @@ export default function SubcategoriesGridTable({ rows }: { rows: SubcategoryWith
               style={{ animationDelay: `${(i % 9) * 60}ms` }}
             >
               <h2 className="font-semibold text-[#1e3a5f] dark:text-white mb-2">{sub.name}</h2>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">{sub.description || `Practice ${sub.name} MCQs`}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">{sub.description || `Practice ${mcqName(sub.name)} MCQs`}</p>
               <div className="flex items-center gap-2 flex-wrap mb-3">
                 {sub.stats.easy > 0 && <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">{sub.stats.easy} Easy</span>}
                 {sub.stats.medium > 0 && <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">{sub.stats.medium} Medium</span>}

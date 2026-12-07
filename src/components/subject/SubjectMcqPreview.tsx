@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { mcqName } from '../../lib/mcqName';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { PublicMcq } from '../../types';
 
@@ -24,23 +25,30 @@ export default function SubjectMcqPreview({
   subjectSlug,
   questions,
   total,
+  startIndex = 0,
+  heading,
+  intro,
+  hideCta = false,
 }: {
   subjectName: string;
   subjectSlug: string;
   questions: PublicMcq[];
   total: number;
+  startIndex?: number;
+  heading?: string;
+  intro?: string;
+  hideCta?: boolean;
 }) {
   if (questions.length === 0) return null;
 
   return (
-    <section aria-label={`${subjectName} MCQs with answers`}>
+    <section aria-label={`${mcqName(subjectName)} MCQs with answers`}>
       <div className="mb-6">
         <h2 className="text-xl font-bold text-[#1e3a5f] dark:text-white mb-1">
-          {subjectName} MCQs with Answers
+          {heading || `${mcqName(subjectName)} MCQs with Answers`}
         </h2>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          {questions.length} of {total.toLocaleString()} {subjectName} questions, shown with their correct
-          answers — open an answer to check yourself, then practice the full set free.
+          {intro || `${questions.length} of ${total.toLocaleString()} ${subjectName} questions, shown with their correct answers — open an answer to check yourself, then practice the full set free.`}
         </p>
       </div>
 
@@ -54,7 +62,7 @@ export default function SubjectMcqPreview({
             >
               <div className="flex items-start gap-3">
                 <span className="flex-shrink-0 w-7 h-7 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] text-xs font-bold flex items-center justify-center">
-                  {i + 1}
+                  {startIndex + i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#1e3a5f] dark:text-white leading-snug mb-2.5">
@@ -93,14 +101,14 @@ export default function SubjectMcqPreview({
         })}
       </ol>
 
-      <div className="mt-6 text-center">
+      {!hideCta && <div className="mt-6 text-center">
         <Link prefetch={false}
           href={`/subject/${subjectSlug}/practice`}
           className="inline-flex items-center gap-1.5 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20 text-sm"
         >
-          Practice all {total.toLocaleString()} {subjectName} MCQs — free <ArrowRight className="w-4 h-4" />
+          Practice all {total.toLocaleString()} {mcqName(subjectName)} MCQs — free <ArrowRight className="w-4 h-4" />
         </Link>
-      </div>
+      </div>}
     </section>
   );
 }

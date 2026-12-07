@@ -1,4 +1,5 @@
 import { plainText } from './seoText';
+import { mcqName } from './mcqName';
 
 // Builders for the JSON-LD that search engines and answer engines read.
 // Only fields that are really known are emitted (Google penalises made-up or
@@ -65,7 +66,7 @@ export function quizLd(subjectName: string, slug: string, questions: QuizQuestio
   return {
     '@context': CTX,
     '@type': 'Quiz',
-    name: `${subjectName} MCQs with Answers`,
+    name: `${mcqName(subjectName)} MCQs with Answers`,
     url: `${SITE_URL}/subject/${slug}`,
     inLanguage: 'en',
     isAccessibleForFree: true,

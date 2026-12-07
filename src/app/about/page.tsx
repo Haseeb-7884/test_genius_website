@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BookOpenCheck, Newspaper, Briefcase, ShieldCheck, Target, Heart, Zap, Users, ArrowRight, GraduationCap, Code2, BadgeCheck, Quote } from 'lucide-react';
+import { BookOpenCheck, Newspaper, Briefcase, ShieldCheck, Target, Heart, Zap, Users, ArrowRight, GraduationCap, Code2, BadgeCheck, Quote, MessageSquare } from 'lucide-react';
 import { ldJson, breadcrumbLd, SITE_URL } from '../../lib/structuredData';
 import Reveal from '../../components/home/Reveal';
-import { playfair } from '../../lib/fonts';
 
 export const metadata: Metadata = {
   title: 'About TestGenius',
@@ -27,7 +26,7 @@ const values = [
 
 const founderQualifications = ['CMA Finalist', 'MS Project Management', 'LLB', 'MBA Finance', 'BBA'];
 const developerQualifications = ['BS Information Technology', 'Full Stack Developer'];
-// Put the founder's photo in /public (e.g. /founder.jpg) and set this path; until then initials are shown.
+// Photos live in /public. Set a path to null to show initials instead.
 const FOUNDER_PHOTO: string | null = '/founder.jpg';
 const DEVELOPER_PHOTO: string | null = '/usman.jpg';
 // Founder's message. DRAFT based on the site's own mission text - confirm or replace it with Muhammad Adnan's approved wording before publishing.
@@ -43,6 +42,23 @@ const steps = [
   ['Improve', 'Reader reports help us fix mistakes and update pages as exams and jobs change.'],
 ];
 
+// One layout rhythm for every section: same vertical padding, same container width, same heading block,
+// alternating white / light-grey backgrounds - so no section looks bigger or smaller than its neighbours.
+const SECTION = 'py-12 sm:py-16 px-4 sm:px-6';
+const WHITE = 'bg-white dark:bg-[#0f172a]';
+const GREY = 'bg-gray-50 dark:bg-[#0b1224] border-y border-gray-100 dark:border-gray-800';
+const CARD = 'rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-5 sm:p-6';
+
+function SectionHead({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub?: string }) {
+  return (
+    <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+      {eyebrow && <span className="inline-block px-3 py-1 rounded-full bg-purple-100 dark:bg-white/10 text-[#7c3aed] dark:text-purple-200 text-xs font-semibold uppercase tracking-wider mb-3">{eyebrow}</span>}
+      <h2 className="text-2xl sm:text-3xl font-bold text-[#1e3a5f] dark:text-white">{title}</h2>
+      {sub && <p className="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-300">{sub}</p>}
+    </div>
+  );
+}
+
 export default function AboutPage() {
   const ld = [
     { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About TestGenius', url: `${SITE_URL}/about` },
@@ -53,101 +69,103 @@ export default function AboutPage() {
       hasCredential: founderQualifications.map((q) => ({ '@type': 'EducationalOccupationalCredential', name: q })),
     },
   ];
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
 
       {/* Hero */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#1e3a5f] via-[#2b2f77] to-[#7c3aed] text-white">
-        <div className="absolute -top-24 -right-16 w-96 h-96 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-16 w-96 h-96 rounded-full bg-purple-300/20 blur-3xl pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24 text-center">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-white/15 text-sm font-medium mb-5">About us</span>
-          <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4">Helping Pakistan prepare,<br className="hidden md:block" /> one question at a time</h1>
-          <p className="max-w-2xl mx-auto text-purple-100 text-base md:text-lg">
+      <header className="relative overflow-hidden bg-gradient-to-br from-[#1e3a5f] via-[#2b2f77] to-[#7c3aed] text-white">
+        <div className="absolute -top-24 -right-16 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-16 w-80 h-80 rounded-full bg-purple-300/20 blur-3xl pointer-events-none" />
+        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 text-center">
+          <span className="inline-block px-4 py-1.5 rounded-full bg-white/15 text-xs sm:text-sm font-medium mb-4 sm:mb-5">About us</span>
+          <h1 className="text-[1.75rem] sm:text-4xl lg:text-5xl font-bold leading-[1.2] tracking-tight mb-4 [text-wrap:balance]">
+            Helping Pakistan prepare, one question at a time
+          </h1>
+          <p className="max-w-xl mx-auto text-purple-100 text-sm sm:text-base lg:text-lg leading-relaxed [text-wrap:pretty]">
             TestGenius is a free platform for MCQ practice, exam-preparation articles and job listings,
             built for students and job seekers across Pakistan.
           </p>
-          <div className="flex flex-wrap justify-center gap-3 mt-8">
-            <Link prefetch={false} href="/categories" className="px-6 py-3 rounded-xl bg-white text-[#1e3a5f] font-semibold hover:bg-gray-100 transition">Start practicing</Link>
-            <Link prefetch={false} href="/contact" className="px-6 py-3 rounded-xl border border-white/40 text-white font-semibold hover:bg-white/10 transition">Contact us</Link>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-7 sm:mt-9 max-w-xs sm:max-w-md mx-auto">
+            <Link prefetch={false} href="/categories" className="px-6 py-3 rounded-xl bg-white text-[#1e3a5f] font-semibold text-center hover:bg-gray-100 transition">Start practicing</Link>
+            <Link prefetch={false} href="/contact" className="px-6 py-3 rounded-xl border border-white/40 text-white font-semibold text-center hover:bg-white/10 transition">Contact us</Link>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Founder */}
-      <section id="founder" className="relative overflow-hidden py-16 px-4 sm:px-6 bg-gray-50 dark:bg-[#0b1224] border-b border-gray-100 dark:border-gray-800">
-        <div className="absolute top-8 right-10 w-72 h-72 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-10 w-72 h-72 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative max-w-6xl mx-auto">
-          <Reveal className="text-center mb-10">
-            <span className="inline-block px-3 py-1 rounded-full bg-purple-100 dark:bg-white/10 text-[#7c3aed] dark:text-purple-200 text-xs font-semibold uppercase tracking-wider mb-3">Leadership</span>
-            <h2 className={`${playfair.className} text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white`}>Meet the <span className="italic text-[#7c3aed]">Founder</span></h2>
-          </Reveal>
-
+      <section id="founder" className={`${SECTION} ${WHITE}`}>
+        <div className="max-w-5xl mx-auto">
+          <SectionHead eyebrow="Leadership" title="Meet the Founder" />
           <Reveal>
-            <div className="grid lg:grid-cols-[340px_1fr] gap-0 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1e293b] shadow-xl">
-              <div className="relative min-h-[320px] lg:min-h-full bg-gradient-to-br from-[#1e3a5f] via-[#2b2f77] to-[#7c3aed]">
-                {FOUNDER_PHOTO ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={FOUNDER_PHOTO} alt="Muhammad Adnan, founder of TestGenius" className="absolute inset-0 w-full h-full object-cover" />
-                ) : (
-                  <div className={`${playfair.className} absolute inset-0 flex items-center justify-center text-8xl font-bold text-white/90`} aria-hidden="true">MA</div>
-                )}
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-6 pt-16 pb-5 text-center lg:text-left">
-                  <h3 className="text-2xl font-bold text-white">Muhammad Adnan</h3>
-                  <p className="inline-flex items-center gap-1.5 text-sm text-purple-200 mt-0.5"><BadgeCheck className="w-4 h-4" /> Founder, TestGenius</p>
+            <div className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1e293b] shadow-sm overflow-hidden">
+              {/* Same design at every size: photo panel + message. Phones: panel on top as a compact row. Tablet and up: panel on the left. */}
+              <div className="grid sm:grid-cols-[190px_1fr] lg:grid-cols-[250px_1fr]">
+                {/* Photo + name */}
+                <div className="relative flex flex-row sm:flex-col items-center sm:justify-center sm:text-center gap-4 sm:gap-3 px-5 py-5 sm:px-6 sm:py-8 lg:py-10 bg-gradient-to-br from-[#1e3a5f] via-[#2b2f77] to-[#7c3aed] text-white">
+                  <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+                  {FOUNDER_PHOTO ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={FOUNDER_PHOTO} alt="Muhammad Adnan, founder of TestGenius" className="relative w-20 h-20 sm:w-28 sm:h-28 lg:w-36 lg:h-36 flex-shrink-0 rounded-full object-cover ring-4 ring-white/30 shadow-xl" />
+                  ) : (
+                    <div className="relative w-20 h-20 sm:w-28 sm:h-28 lg:w-36 lg:h-36 flex-shrink-0 rounded-full bg-white/15 ring-4 ring-white/30 flex items-center justify-center text-3xl sm:text-4xl font-bold" aria-hidden="true">MA</div>
+                  )}
+                  <div className="relative min-w-0">
+                    <h3 className="text-xl sm:text-xl lg:text-2xl font-bold leading-snug">Muhammad Adnan</h3>
+                    <p className="inline-flex items-center gap-1.5 text-sm text-purple-200 mt-1"><BadgeCheck className="w-4 h-4 flex-shrink-0" /> Founder, TestGenius</p>
+                  </div>
+                </div>
+
+                {/* Message + qualifications */}
+                <div className="p-5 sm:p-6 lg:p-8 flex flex-col">
+                  <Quote className="w-8 h-8 text-[#7c3aed]/40 mb-3" aria-hidden="true" />
+                  <div className="space-y-3 text-[15px] sm:text-base lg:text-lg leading-relaxed text-[#1e3a5f] dark:text-gray-100">
+                    {FOUNDER_MESSAGE.map((line) => <p key={line}>{line}</p>)}
+                  </div>
+                  <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-gray-100 dark:border-gray-700">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-gray-500 dark:text-gray-300 mb-3">
+                      <GraduationCap className="w-4 h-4 text-[#7c3aed]" /> Qualifications
+                    </div>
+                    <ul className="flex flex-wrap gap-2">
+                      {founderQualifications.map((q) => (
+                        <li key={q} className="px-3 py-1 rounded-full bg-purple-50 dark:bg-white/10 border border-purple-100 dark:border-white/15 text-xs sm:text-sm font-medium text-[#1e3a5f] dark:text-white">{q}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-6 sm:p-10 flex flex-col">
-                <Quote className="w-10 h-10 text-[#7c3aed]/40 mb-3" aria-hidden="true" />
-                <div className={`${playfair.className} space-y-3 text-lg sm:text-xl leading-relaxed text-[#1e3a5f] dark:text-gray-100`}>
-                  {FOUNDER_MESSAGE.map((line) => <p key={line}>{line}</p>)}
+              {/* Developer credit */}
+              <div className="flex flex-col sm:flex-row items-center sm:justify-between gap-3 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-[#0f172a] px-5 sm:px-8 py-4 text-center sm:text-left">
+                <div className="flex items-center gap-3">
+                  {DEVELOPER_PHOTO ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={DEVELOPER_PHOTO} alt="Muhammad Usman, website developer" className="w-11 h-11 rounded-xl object-cover flex-shrink-0 ring-2 ring-purple-200 dark:ring-white/20" />
+                  ) : (
+                    <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-[#7c3aed] text-white flex items-center justify-center flex-shrink-0"><Code2 className="w-5 h-5" /></span>
+                  )}
+                  <div className="text-left">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Website developed by</p>
+                    <p className="font-bold text-[#1e3a5f] dark:text-white leading-tight">Muhammad Usman</p>
+                  </div>
                 </div>
-                <p className="mt-5 text-sm font-semibold text-[#7c3aed] dark:text-purple-200">— Muhammad Adnan, Founder</p>
-
-                <div className="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-gray-500 dark:text-gray-300 mb-3"><GraduationCap className="w-4 h-4 text-[#7c3aed]" /> Qualifications</div>
-                  <ul className="flex flex-wrap gap-2">
-                    {founderQualifications.map((q) => (
-                      <li key={q} className="px-3.5 py-1.5 rounded-full bg-purple-50 dark:bg-white/10 border border-purple-100 dark:border-white/15 text-sm font-medium text-[#1e3a5f] dark:text-white">{q}</li>
-                    ))}
-                  </ul>
-                </div>
+                <ul className="flex flex-wrap justify-center sm:justify-end gap-2">
+                  {developerQualifications.map((q) => (
+                    <li key={q} className="px-3 py-1 rounded-full bg-white dark:bg-white/10 border border-gray-200 dark:border-white/10 text-xs font-medium text-[#7c3aed] dark:text-purple-200">{q}</li>
+                  ))}
+                </ul>
               </div>
-            </div>
-          </Reveal>
-
-          <Reveal className="mt-5">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1e293b] px-5 py-4 text-center sm:text-left">
-              <div className="flex items-center gap-3">
-                {DEVELOPER_PHOTO ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={DEVELOPER_PHOTO} alt="Muhammad Usman, website developer" className="w-11 h-11 rounded-xl object-cover flex-shrink-0 ring-2 ring-purple-200 dark:ring-white/20" />
-                ) : (
-                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-[#7c3aed] text-white flex items-center justify-center flex-shrink-0"><Code2 className="w-5 h-5" /></span>
-                )}
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Website developed by</p>
-                  <p className="font-bold text-[#1e3a5f] dark:text-white leading-tight">Muhammad Usman</p>
-                </div>
-              </div>
-              <ul className="flex flex-wrap justify-center gap-2">
-                {developerQualifications.map((q) => (
-                  <li key={q} className="px-3 py-1 rounded-full bg-purple-50 dark:bg-white/10 text-xs font-medium text-[#7c3aed] dark:text-purple-200">{q}</li>
-                ))}
-              </ul>
             </div>
           </Reveal>
         </div>
       </section>
 
       {/* Mission */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-14 text-center">
-        <Reveal>
-          <h2 className="text-2xl md:text-3xl font-bold text-[#1e3a5f] dark:text-white mb-4">Our mission</h2>
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-base md:text-lg">
+      <section className={`${SECTION} ${GREY}`}>
+        <Reveal className="max-w-3xl mx-auto text-center">
+          <SectionHead title="Our mission" />
+          <p className="-mt-4 sm:-mt-6 text-gray-600 dark:text-gray-300 leading-relaxed text-base sm:text-lg">
             Competitive exams decide careers, yet good preparation material is often scattered, outdated or
             expensive. We bring practice questions, clear guides and summarized official job announcements into one place,
             free to read and easy to use, so every candidate gets a fair start.
@@ -156,17 +174,17 @@ export default function AboutPage() {
       </section>
 
       {/* What we offer */}
-      <section className="bg-gray-50 dark:bg-[#0b1224] py-14 border-y border-gray-100 dark:border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <h2 className="text-2xl md:text-3xl font-bold text-center text-[#1e3a5f] dark:text-white mb-10">What you will find here</h2>
-          <div className="grid md:grid-cols-3 gap-6">
+      <section className={`${SECTION} ${WHITE}`}>
+        <div className="max-w-6xl mx-auto">
+          <SectionHead title="What you will find here" />
+          <div className="grid md:grid-cols-3 gap-4 sm:gap-5">
             {offers.map((o) => (
-              <Link prefetch={false} key={o.title} href={o.href} className="group bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-6 hover:shadow-xl hover:-translate-y-1 transition">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${o.grad} flex items-center justify-center mb-4 shadow-lg`}>
-                  <o.icon className="w-6 h-6 text-white" />
+              <Link prefetch={false} key={o.title} href={o.href} className={`${CARD} group flex flex-col hover:shadow-lg hover:-translate-y-0.5 transition`}>
+                <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${o.grad} flex items-center justify-center mb-4`}>
+                  <o.icon className="w-5 h-5 text-white" />
                 </div>
-                <h3 className="font-bold text-lg text-[#1e3a5f] dark:text-white mb-2">{o.title}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-4">{o.text}</p>
+                <h3 className="font-bold text-lg text-[#1e3a5f] dark:text-white mb-1.5">{o.title}</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-4 flex-1">{o.text}</p>
                 <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#7c3aed] group-hover:gap-2 transition-all">{o.cta} <ArrowRight className="w-4 h-4" /></span>
               </Link>
             ))}
@@ -175,30 +193,31 @@ export default function AboutPage() {
       </section>
 
       {/* Values */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
-        <h2 className="text-2xl md:text-3xl font-bold text-center text-[#1e3a5f] dark:text-white mb-10">What we stand for</h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {values.map((v) => (
-            <div key={v.title} className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-6">
-              <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center mb-3">
-                <v.icon className="w-5 h-5 text-[#7c3aed]" />
+      <section className={`${SECTION} ${GREY}`}>
+        <div className="max-w-6xl mx-auto">
+          <SectionHead title="What we stand for" />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {values.map((v) => (
+              <div key={v.title} className={CARD}>
+                <div className="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-500/20 flex items-center justify-center mb-3">
+                  <v.icon className="w-5 h-5 text-[#7c3aed]" />
+                </div>
+                <h3 className="font-semibold text-[#1e3a5f] dark:text-white mb-1">{v.title}</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{v.text}</p>
               </div>
-              <h3 className="font-semibold text-[#1e3a5f] dark:text-white mb-1.5">{v.title}</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{v.text}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {/* How we work */}
-      <section className="bg-gray-50 dark:bg-[#0b1224] py-14 border-y border-gray-100 dark:border-gray-800">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <h2 className="text-2xl md:text-3xl font-bold text-center text-[#1e3a5f] dark:text-white mb-3">How we keep content reliable</h2>
-          <p className="text-center text-gray-600 dark:text-gray-300 mb-10 flex items-center justify-center gap-2"><ShieldCheck className="w-5 h-5 text-emerald-500" /> Reviewed by the TestGenius editorial team</p>
-          <ol className="grid sm:grid-cols-2 gap-5">
+      <section className={`${SECTION} ${WHITE}`}>
+        <div className="max-w-6xl mx-auto">
+          <SectionHead title="How we keep content reliable" sub="Reviewed by the TestGenius editorial team" />
+          <ol className="grid sm:grid-cols-2 gap-4 sm:gap-5">
             {steps.map(([t, d], i) => (
-              <li key={t} className="flex gap-4 bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-                <span className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-[#7c3aed] text-white font-bold flex items-center justify-center">{i + 1}</span>
+              <li key={t} className={`${CARD} flex gap-4`}>
+                <span className="flex-shrink-0 w-9 h-9 rounded-full bg-[#7c3aed] text-white font-bold flex items-center justify-center">{i + 1}</span>
                 <div>
                   <h3 className="font-semibold text-[#1e3a5f] dark:text-white">{t}</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{d}</p>
@@ -206,21 +225,37 @@ export default function AboutPage() {
               </li>
             ))}
           </ol>
-          <p className="text-sm text-gray-500 dark:text-gray-400 text-center mt-8 max-w-2xl mx-auto">
-            Job listings link to the original announcement where available. Please confirm details with the
-            employer before applying. See our <Link prefetch={false} href="/editorial-policy" className="text-[#7c3aed] hover:underline">Editorial Policy</Link>,{' '}
-            <Link prefetch={false} href="/privacy" className="text-[#7c3aed] hover:underline">Privacy Policy</Link> and{' '}
-            <Link prefetch={false} href="/disclaimer" className="text-[#7c3aed] hover:underline">Disclaimer</Link>.
-          </p>
+          <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-start gap-3 sm:gap-4 rounded-2xl border border-emerald-100 dark:border-emerald-500/20 bg-emerald-50/70 dark:bg-emerald-500/10 p-4 sm:p-5">
+            <span className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /></span>
+            <div className="min-w-0">
+              <h3 className="font-semibold text-[#1e3a5f] dark:text-white mb-1">Good to know before you apply</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                Job listings link to the original announcement where available. Please confirm details with the employer before applying.
+                Read our <Link prefetch={false} href="/editorial-policy" className="text-[#7c3aed] font-medium hover:underline">Editorial Policy</Link>,{' '}
+                <Link prefetch={false} href="/privacy" className="text-[#7c3aed] font-medium hover:underline">Privacy Policy</Link> and{' '}
+                <Link prefetch={false} href="/disclaimer" className="text-[#7c3aed] font-medium hover:underline">Disclaimer</Link>.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-14">
-        <div className="rounded-3xl bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] text-white text-center px-6 py-10">
-          <h2 className="text-2xl font-bold mb-2">Found a mistake or have a suggestion?</h2>
-          <p className="text-purple-100 mb-6">Tell us and we will review and fix it.</p>
-          <Link prefetch={false} href="/contact" className="inline-block px-7 py-3 rounded-xl bg-white text-[#1e3a5f] font-semibold hover:bg-gray-100 transition">Get in touch</Link>
+      <section className={`${SECTION} ${GREY}`}>
+        <div className="relative overflow-hidden max-w-6xl mx-auto rounded-3xl bg-gradient-to-r from-[#1e3a5f] via-[#2b2f77] to-[#7c3aed] text-white px-5 sm:px-8 lg:px-12 py-8 sm:py-10">
+          <div className="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-white/10 blur-3xl pointer-events-none" />
+          <div className="relative flex flex-col lg:flex-row items-center lg:justify-between gap-6 text-center lg:text-left">
+            <div className="flex flex-col lg:flex-row items-center gap-4 lg:gap-5">
+              <span className="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center flex-shrink-0"><MessageSquare className="w-7 h-7" /></span>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-bold mb-1.5">Found a mistake or have a suggestion?</h2>
+                <p className="text-purple-100 text-sm sm:text-base">Tell us and we will review and fix it.</p>
+              </div>
+            </div>
+            <Link prefetch={false} href="/contact" className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3 rounded-xl bg-white text-[#1e3a5f] font-semibold hover:bg-gray-100 transition flex-shrink-0">
+              Get in touch <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
       </section>
     </>

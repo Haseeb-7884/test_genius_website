@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { BookOpen, Briefcase, FileText, FolderOpen, Layers, ArrowUpRight, SearchX } from 'lucide-react';
 import { loadSearchIndex, searchItems, SEARCH_LABEL, type SearchItem } from '../../lib/siteSearch';
 import SiteSearch from './SiteSearch';
@@ -29,14 +28,15 @@ function Highlight({ text, words }: { text: string; words: string[] }) {
   return <>{text.split(re).map((p, i) => (i % 2 ? <mark key={i} className="bg-yellow-200/70 dark:bg-yellow-500/30 text-inherit rounded px-0.5">{p}</mark> : p))}</>;
 }
 
-export default function SearchResults() {
-  const q = (useSearchParams().get('q') || '').trim();
+export default function SearchResults({ initialQuery, initialResults }: { initialQuery: string; initialResults: SearchItem[] }) {
+  const q = initialQuery;
   const [items, setItems] = useState<SearchItem[] | null>(null);
   const [tab, setTab] = useState<'all' | SearchItem['t']>('all');
   const [shown, setShown] = useState(PAGE);
   useEffect(() => { loadSearchIndex().then(setItems); }, []);
 
-  const all = useMemo(() => (items && q ? searchItems(items, q, 500) : []), [items, q]);
+  // Server-rendered results first; the downloaded index only takes over once it is loaded.
+  const all = useMemo(() => (!q ? [] : items ? searchItems(items, q, 500) : initialResults), [items, q, initialResults]);
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: all.length, s: 0, c: 0, b: 0, j: 0 };
     all.forEach((r) => { c[r.t]++; });
@@ -55,7 +55,7 @@ export default function SearchResults() {
 
       {!q ? (
         <p className="text-center text-gray-500 py-10">Type a word above to start searching.</p>
-      ) : !items ? (
+      ) : all.length === 0 && !items ? (
         <p className="text-center text-gray-500 py-10">Searching…</p>
       ) : all.length === 0 ? (
         <div className="text-center py-16">

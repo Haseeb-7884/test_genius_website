@@ -54,6 +54,7 @@ function pageHref(base: string, i: number, search: string, category: string, sor
 export default async function JobsListPage({ searchParams }: Props) {
   const params = await searchParams;
   const page = Math.max(0, (parseInt(params.page || '1', 10) || 1) - 1); // URL is 1-based: ?page=2 = second page
+  if (params.page !== undefined && !(parseInt(params.page, 10) >= 1)) notFound(); // ?page=0 / junk is a real 404, not a copy of page 1
   const search = params.search || '';
   const sort = (params.sort as JobSort) || 'newest';
   const category = params.category || '';

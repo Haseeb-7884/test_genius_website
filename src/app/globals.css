@@ -22,7 +22,7 @@ body { overflow-x: hidden; }
    home page sections (Hero's fade-up entrance, the floating background blobs) */
 
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0.45; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes floatBlob {
@@ -40,7 +40,7 @@ body { overflow-x: hidden; }
   50%      { opacity: 1; }
 }
 
-.animate-fade-up      { animation: fadeInUp 0.7s ease-out forwards; opacity: 0; }
+.animate-fade-up      { animation: fadeInUp 0.45s ease-out both; } /* text is readable from the first paint (no invisible start) */
 .animate-blob-1        { animation: floatBlob 9s ease-in-out infinite; }
 .animate-blob-2        { animation: floatBlobReverse 11s ease-in-out infinite; }
 .animate-pulse-soft    { animation: pulseSoft 2.5s ease-in-out infinite; }

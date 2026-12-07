@@ -1,4 +1,5 @@
 import { levelsClause } from '../../../lib/mcqText';
+import { mcqName } from '../../../lib/mcqName';
 import type { Metadata } from 'next';
 import { filteredRobots } from '../../../lib/filterRobots';
 import Link from 'next/link';
@@ -36,11 +37,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // a specific one (counts + subject names) — generic one-liners rank and
   // click worse than descriptions that say what's actually on the page.
   const generated =
-    `Practice ${total > 0 ? `${total.toLocaleString()}+ ` : ''}${category.name} MCQs with instant answers` +
+    `Practice ${total > 0 ? `${total.toLocaleString()}+ ` : ''}${mcqName(category.name)} MCQs with instant answers` +
     (topNames.length ? ` — ${topNames.join(', ')} and more` : '') + '. Free, no signup needed.';
   const meta = await fetchCategoryMeta(slug);
   const description = (meta.meta_description || (category.description && category.description.length >= 70 ? category.description : generated)).slice(0, 158);
-  const title = meta.meta_title ? { absolute: meta.meta_title } : `${category.name} MCQs with Answers — Free Practice`;
+  const title = meta.meta_title ? { absolute: meta.meta_title } : `${mcqName(category.name)} MCQs with Answers — Free Practice`;
 
   return {
     title,
@@ -48,7 +49,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     alternates: { canonical: `/categories/${category.slug}` },
     ...(filtered ? { robots: filtered } : {}),
     // og:image falls back to the branded site image so every share has a preview.
-    ...shareMetadata({ title: meta.meta_title || `${category.name} MCQs with Answers | TestGenius`, description, path: `/categories/${category.slug}` }),
+    ...shareMetadata({ title: meta.meta_title || `${mcqName(category.name)} MCQs with Answers | TestGenius`, description, path: `/categories/${category.slug}` }),
   };
 }
 
@@ -90,6 +91,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
   const PAGE_SIZE = 24;
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const requestedPage = Math.max(0, (parseInt(sp.page || '1', 10) || 1) - 1); // URL is 1-based
+  if (sp.page !== undefined && !(parseInt(sp.page, 10) >= 1)) notFound();
   // A page number past the end is a real 404 (never a copy of the last page).
   if (requestedPage > totalPages - 1) notFound();
   const safePage = requestedPage;
@@ -106,7 +108,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: `${category.name} MCQs`,
+      name: `${mcqName(category.name)} MCQs`,
       url: `https://testgenius.pk/categories/${category.slug}`,
       inLanguage: 'en',
       isPartOf: { '@type': 'WebSite', name: 'TestGenius', url: 'https://testgenius.pk' },
@@ -133,8 +135,8 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
   // (same rule as the About section).
   const categoryFaqs = visibleSubs.length > 0 ? [
     {
-      question: `How many ${category.name} MCQs are on TestGenius?`,
-      answer: `TestGenius has ${totalMCQs.toLocaleString()} ${category.name} MCQs across ${visibleSubs.length} subject${visibleSubs.length === 1 ? '' : 's'}${topSubjects.length ? `, including ${topSubjects.map((s) => s.name).join(', ')}` : ''}. All of them are free to practise.`,
+      question: `How many ${mcqName(category.name)} MCQs are on TestGenius?`,
+      answer: `TestGenius has ${totalMCQs.toLocaleString()} ${mcqName(category.name)} MCQs across ${visibleSubs.length} subject${visibleSubs.length === 1 ? '' : 's'}${topSubjects.length ? `, including ${topSubjects.map((s) => s.name).join(', ')}` : ''}. All of them are free to practise.`,
     },
     {
       question: `Is ${category.name} MCQ practice free on TestGenius?`,
@@ -171,8 +173,9 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             <ArrowLeft className="w-3.5 h-3.5" /> All Categories
           </Link>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">{category.name}</h1>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Last updated: {new Date(category.updated_at || category.created_at || Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}</p>
           <ExpandableDescription title={category.name} className="text-gray-600 dark:text-gray-400" text={category.description || `${visibleSubs.length} subjects, ${totalMCQs.toLocaleString()} MCQs`} />
-          <div className="mt-5"><ShareButtons url={`https://testgenius.pk/categories/${category.slug}`} title={`${category.name} MCQs with Answers — TestGenius`} /></div>
+          <div className="mt-5"><ShareButtons url={`https://testgenius.pk/categories/${category.slug}`} title={`${mcqName(category.name)} MCQs with Answers — TestGenius`} /></div>
         </div>
       </div>
 
@@ -202,7 +205,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             it is unique per category and never goes stale. */}
         {!search && visibleSubs.length > 0 && (
           <section className="mt-12 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-6 sm:p-8 shadow-sm">
-            <h2 className="text-xl font-bold text-[#1e3a5f] dark:text-white mb-3">About {category.name} MCQs</h2>
+            <h2 className="text-xl font-bold text-[#1e3a5f] dark:text-white mb-3">About {mcqName(category.name)} MCQs</h2>
             <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
               This section of TestGenius has {totalMCQs.toLocaleString()} {category.name} multiple-choice questions
               across {visibleSubs.length} subject{visibleSubs.length === 1 ? '' : 's'}, with {levelsClause(catEasy, catMedium, catHard)}. Pick a subject, attempt a batch of questions, and see the correct answer straight away —
@@ -213,7 +216,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
                 Popular in {category.name}:{' '}
                 {topSubjects.map((s, i) => (
                   <span key={s.slug}>
-                    <Link prefetch={false} href={`/subject/${s.slug}`} className="text-[#7c3aed] hover:underline">{s.name} MCQs</Link>
+                    <Link prefetch={false} href={`/subject/${s.slug}`} className="text-[#7c3aed] hover:underline">{mcqName(s.name)} MCQs</Link>
                     {i < topSubjects.length - 1 ? ', ' : '.'}
                   </span>
                 ))}

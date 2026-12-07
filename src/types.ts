@@ -4,6 +4,8 @@ export interface Category {
   description: string | null;
   slug: string;
   parent_id?: string | null;
+  updated_at?: string | null;
+  created_at?: string | null;
 }
 
 export interface CategoryWithChildren extends Category {

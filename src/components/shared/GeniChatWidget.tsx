@@ -98,7 +98,7 @@ export default function GeniChatWidget() {
   if (/^\/subject\/[^/]+\/practice/.test(pathname || '')) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end gap-2 sm:gap-3">
       {isOpen && (
         <div
           className="w-[min(24rem,calc(100%-2.5rem))] h-[min(32rem,70vh)] flex flex-col

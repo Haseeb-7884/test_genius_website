@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { GraduationCap, X, Loader2, CheckCircle2, BellRing } from 'lucide-react';
+import { getConsent, CONSENT_EVENT } from '../../lib/consent';
 
 // Small newsletter prompt shown a few seconds after the site opens.
 // - Browsers cannot read a visitor's email, so the prompt asks for it.
@@ -57,8 +58,17 @@ export default function NewsletterPrompt() {
       })
       .catch(() => { if (!cancelled) { setGid(''); setManual(true); } });
 
-    const t = setTimeout(() => setOpen(true), 3000);
-    return () => { cancelled = true; clearTimeout(t); };
+    // Opens only after the visitor has been on the page a while, scrolled a little and answered the cookie
+    // banner - so it never covers the first screen, the cookie choice or any content/ad slot at the top.
+    let timeOk = false; let shown = false;
+    const tryOpen = () => {
+      if (cancelled || shown || !timeOk || window.scrollY < 400 || getConsent() === null) return;
+      shown = true; setOpen(true);
+    };
+    const t = setTimeout(() => { timeOk = true; tryOpen(); }, 8000);
+    window.addEventListener('scroll', tryOpen, { passive: true });
+    window.addEventListener(CONSENT_EVENT, tryOpen);
+    return () => { cancelled = true; clearTimeout(t); window.removeEventListener('scroll', tryOpen); window.removeEventListener(CONSENT_EVENT, tryOpen); };
   }, [pathname]);
 
   const remember = (done: boolean) => {
@@ -102,7 +112,7 @@ export default function NewsletterPrompt() {
 
   if (!open || PRACTICE_RE.test(pathname || '')) return null;
   return (
-    <div role="dialog" aria-label="Newsletter" className="nl-slide fixed z-[60] top-[4.5rem] left-3 right-3 sm:left-auto sm:right-5 sm:w-80 rounded-2xl bg-white dark:bg-[#111d35] border border-gray-200 dark:border-white/10 shadow-xl p-4">
+    <div role="dialog" aria-label="Newsletter" className="nl-slide fixed z-[55] bottom-3 left-3 right-20 sm:right-auto sm:left-5 sm:bottom-5 sm:w-80 rounded-2xl bg-white dark:bg-[#111d35] border border-gray-200 dark:border-white/10 shadow-xl p-4">
       <button onClick={deny} aria-label="Close" className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"><X className="w-4 h-4" /></button>
       <div className="flex items-center gap-2.5 mb-2.5">
         <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-[#7c3aed] rounded-xl flex items-center justify-center shadow">

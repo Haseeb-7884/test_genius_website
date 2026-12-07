@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { mcqName } from '../../lib/mcqName';
 import Link from 'next/link';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
 import { QuestionListItem } from '../../types';
@@ -60,7 +61,7 @@ export default function SubjectLatestQuestions({ questions }: { questions: Quest
 
   if (shown.length === 0) return null;
   // The questions are this subject's own, so the heading names the subject (never identical across pages).
-  const heading = `More ${shown[0].subcategoryName} MCQs`;
+  const heading = `More ${mcqName(shown[0].subcategoryName)} MCQs`;
 
   return (
     <section className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-5 shadow-sm">

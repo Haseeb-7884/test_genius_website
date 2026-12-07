@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { readTimeLabel } from '../../lib/readTime';
 import { notFound } from 'next/navigation';
 import { filteredRobots } from '../../lib/filterRobots';
 import Link from 'next/link';
@@ -44,6 +45,7 @@ function pageHref(base: string, i: number, search: string, category: string, sor
 export default async function BlogListPage({ searchParams }: Props) {
   const params = await searchParams;
   const page = Math.max(0, (parseInt(params.page || '1', 10) || 1) - 1); // URL is 1-based: ?page=2 = second page
+  if (params.page !== undefined && !(parseInt(params.page, 10) >= 1)) notFound(); // ?page=0 / junk is a real 404, not a copy of page 1
   const search = params.search || '';
   const sort = (params.sort as BlogSort) || 'newest';
   const category = params.category || '';
@@ -126,7 +128,7 @@ export default async function BlogListPage({ searchParams }: Props) {
                       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">{blog.excerpt}</p>
                       <div className="flex items-center justify-between text-[11px] text-gray-400">
                         <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-                        <span>{blog.read_time_minutes} min read</span>
+                        <span>{readTimeLabel(blog.read_time_minutes)}</span>
                       </div>
                       {!!blog.comment_count && (
                         <div className="flex items-center gap-1 text-[11px] text-gray-400 mt-1.5">

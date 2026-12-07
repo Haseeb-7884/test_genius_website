@@ -1,4 +1,5 @@
 import ShareButtons from '../../../components/shared/ShareButtons';
+import { mcqName } from '../../../lib/mcqName';
 import ExpandableDescription from '../../../components/shared/ExpandableDescription';
 import { sanitizeHtml } from '../../../lib/sanitizeHtml';
 import { shareMetadata } from '../../../lib/shareImage';
@@ -34,15 +35,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Specific beats generic: real question counts in the snippet. A written
   // description is used when it's a proper sentence (70+ chars).
   const generated = stats.total > 0
-    ? `Practice ${stats.total.toLocaleString()} ${subject.name} MCQs (${countsList(stats.easy, stats.medium, stats.hard)}) with instant answers. Free, no signup needed.`
-    : `Practice ${subject.name} MCQs and read expert articles on TestGenius.`;
+    ? `Practice ${stats.total.toLocaleString()} ${mcqName(subject.name)} MCQs (${countsList(stats.easy, stats.medium, stats.hard)}) with instant answers. Free, no signup needed.`
+    : `Practice ${mcqName(subject.name)} MCQs and read expert articles on TestGenius.`;
   const description = (meta.meta_description || (subject.description && subject.description.length >= 70 ? subject.description : generated)).slice(0, 158);
 
   return {
-    title: meta.meta_title ? { absolute: meta.meta_title } : `${subject.name} MCQs with Answers — Free Practice Online`,
+    title: meta.meta_title ? { absolute: meta.meta_title } : `${mcqName(subject.name)} MCQs with Answers — Free Practice Online`,
     description,
     alternates: { canonical: `/subject/${subject.slug}` },
-    ...shareMetadata({ title: meta.meta_title || `${subject.name} MCQs with Answers | TestGenius`, description, path: `/subject/${subject.slug}` }),
+    ...shareMetadata({ title: meta.meta_title || `${mcqName(subject.name)} MCQs with Answers | TestGenius`, description, path: `/subject/${subject.slug}` }),
     // Subjects with no questions are thin pages — keep them out of the index
     // until they have content (they still render normally for visitors).
     ...(stats.total === 0 ? { robots: { index: false, follow: true } } : {}),
@@ -53,7 +54,9 @@ export default async function SubjectPage({ params }: Props) {
   const { slug } = await params;
   const [{ subject, parentCategoryName, parentCategorySlug, stats, relatedBlogs, relatedJobs }, user, guestLimit] = await Promise.all([
     fetchSubjectDetailData(slug),
-    getServerUser(),
+    // Reading the login cookie makes a page render on every request (slow first byte, no cache). It is only
+    // needed when portal links are switched on, so it is skipped otherwise and the page is served from cache.
+    PORTAL_LINKS_ENABLED ? getServerUser() : Promise.resolve(null),
     fetchGuestPracticeLimit(),
   ]);
 
@@ -81,32 +84,34 @@ export default async function SubjectPage({ params }: Props) {
   // Real FAQs for this subject, built from its live data — the visible
   // FaqSection and the FAQPage JSON-LD below always say the same thing.
   const guide = subjectGuide({ name: subject.name, parent: parentCategoryName, total: stats.total, easy: stats.easy, medium: stats.medium, hard: stats.hard, sampleQuestions: mcqPreview.map((q) => q.question_text) });
+  // Only questions whose answer is specific to THIS subject (its own numbers, jobs and articles). Generic questions
+  // that read the same on every subject page ("is it free", "how to prepare", "certificate") are left out on purpose.
   const subjectFaqs = stats.total > 0 ? [
     {
-      question: `How many ${subject.name} MCQs are there on TestGenius?`,
-      answer: `There are ${stats.total.toLocaleString()} ${subject.name} MCQs on TestGenius${countsList(stats.easy, stats.medium, stats.hard) ? ` (${countsList(stats.easy, stats.medium, stats.hard)})` : ''}${parentCategoryName ? `, as part of ${parentCategoryName}` : ''}. You can practise all of them free on this page.`,
-    },
-    {
-      question: `Is ${subject.name} MCQ practice free?`,
-      answer: `Yes. ${subject.name} practice on TestGenius is completely free and guest practice needs no signup. Creating a free account unlocks unlimited questions, timed quizzes and certificates.`,
-    },
-    {
-      question: `Are the correct answers shown for ${subject.name} MCQs?`,
-      answer: `Yes. A sample of ${subject.name} questions with their correct answers is shown on this page, and in the practice session every answer is checked instantly as you attempt it.`,
-    },
-    {
-      question: `How should I prepare ${subject.name} for my test?`,
-      answer: `Work through the ${subject.name} questions in batches, review each correct answer after you attempt it, and repeat the questions you got wrong until you can answer them confidently. Then take a timed quiz to check yourself under exam pressure.`,
+      question: `How many ${mcqName(subject.name)} MCQs are there on TestGenius?`,
+      answer: `There are ${stats.total.toLocaleString()} ${mcqName(subject.name)} MCQs on TestGenius${countsList(stats.easy, stats.medium, stats.hard) ? ` (${countsList(stats.easy, stats.medium, stats.hard)})` : ''}${parentCategoryName ? `, as part of ${parentCategoryName}` : ''}. They are free to practise.`,
     },
     {
       question: `What kind of questions are in ${subject.name}?`,
       answer: guide.intro,
     },
-    {
-      question: `Can I get a certificate for ${subject.name}?`,
-      answer: `Yes — signed-in users can take a timed quiz in any subject and earn a certificate by passing it. Practice mode itself is untimed and does not issue certificates.`,
-    },
+    ...(stats.easy + stats.medium + stats.hard > 0 ? [{
+      question: `How difficult are the ${mcqName(subject.name)} MCQs?`,
+      answer: `The ${subject.name} bank is split by level — ${countsList(stats.easy, stats.medium, stats.hard)}. Start with the easy ones, then move to medium and hard as your scores improve.`,
+    }] : []),
+    ...(relatedJobs.length > 0 ? [{
+      question: `Which jobs need ${subject.name}?`,
+      answer: `Current job posts linked to ${subject.name} include ${relatedJobs.slice(0, 3).map((j) => j.title).join('; ')}.`,
+    }] : []),
+    ...(relatedBlogs.length > 0 ? [{
+      question: `Which articles help with ${subject.name} preparation?`,
+      answer: `Read ${relatedBlogs.slice(0, 3).map((b) => b.title).join('; ')} alongside your practice.`,
+    }] : []),
   ] : [];
+
+  // When the content team has written a full description for this subject, the generic count-based blocks are not repeated.
+  const descText = (subject.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const hasUniqueDescription = descText.length >= 600;
 
   const jsonLd = [
     {
@@ -121,7 +126,7 @@ export default async function SubjectPage({ params }: Props) {
     {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
-      name: `${subject.name} MCQs`,
+      name: `${mcqName(subject.name)} MCQs`,
       url: `https://testgenius.pk/subject/${subject.slug}`,
       inLanguage: 'en',
       learningResourceType: 'Practice questions',
@@ -152,11 +157,12 @@ export default async function SubjectPage({ params }: Props) {
             <ArrowLeft className="w-3.5 h-3.5" /> {parentCategoryName || 'Categories'}
           </Link>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">{subject.name}</h1>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Last updated: {new Date(subject.updated_at || subject.created_at || Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}</p>
           {subject.description && /<[a-z][\s\S]*>/i.test(subject.description)
             ? <div className="text-gray-600 dark:text-gray-400 mb-6 [&_a]:text-[#7c3aed] [&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(subject.description) }} />
             : <ExpandableDescription title={subject.name} className="text-gray-600 dark:text-gray-400" wrapperClassName="mb-6" text={subject.description || `Practice MCQs and read articles about ${subject.name}`} />}
 
-          <div className="mb-5"><ShareButtons url={`https://testgenius.pk/subject/${subject.slug}`} title={`${subject.name} MCQs with Answers — TestGenius`} /></div>
+          <div className="mb-5"><ShareButtons url={`https://testgenius.pk/subject/${subject.slug}`} title={`${mcqName(subject.name)} MCQs with Answers — TestGenius`} /></div>
 
           <div className="flex items-center gap-2 flex-wrap mb-6">
             {stats.easy > 0 && <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">{stats.easy} Easy</span>}
@@ -231,11 +237,18 @@ export default async function SubjectPage({ params }: Props) {
         <SubjectMcqPreview subjectName={subject.name} subjectSlug={subject.slug} questions={mcqPreview} total={stats.total} />
       )}
 
+      {stats.total > mcqPreview.length && mcqPreview.length > 0 && (
+        <Link prefetch={false} href={`/subject/${subject.slug}/mcqs`} className="block rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/10 p-5 text-center hover:shadow-md transition">
+          <span className="font-semibold text-[#7c3aed] dark:text-purple-300">Browse all {stats.total.toLocaleString()} {subject.name} questions with answers →</span>
+          <span className="block text-xs text-gray-500 dark:text-gray-400 mt-1">{Math.ceil(stats.total / 50)} pages of 50 questions, each with the correct answer.</span>
+        </Link>
+      )}
+
       {/* Crawlable intro text for this subject — built from the live counts so
           it is unique per page and never stale. */}
-      {stats.total > 0 && (
+      {stats.total > 0 && !hasUniqueDescription && (
         <section className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-6 sm:p-8 shadow-sm">
-          <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-2">About {subject.name} MCQs</h2>
+          <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-2">About {mcqName(subject.name)} MCQs</h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
             Practice {stats.total.toLocaleString()} {subject.name} multiple-choice questions{parentCategoryName ? ` from ${parentCategoryName}` : ''},
             covering {levelsClause(stats.easy, stats.medium, stats.hard)}{countsList(stats.easy, stats.medium, stats.hard) ? ` (${countsList(stats.easy, stats.medium, stats.hard)})` : ''}. Attempt a batch, check
@@ -247,7 +260,7 @@ export default async function SubjectPage({ params }: Props) {
         </section>
       )}
 
-      {stats.total > 0 && (
+      {stats.total > 0 && !hasUniqueDescription && (
         <section className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-6 sm:p-8 shadow-sm">
           <h2 className="text-lg font-bold text-[#1e3a5f] dark:text-white mb-2">How to study {subject.name}</h2>
           <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-2">{guide.intro}</p>
