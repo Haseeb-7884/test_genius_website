@@ -627,7 +627,11 @@ export async function fetchBlogBySlugData(slug: string) {
   if (error) console.error('[fetchBlogBySlugData] query failed:', error);
   if (!blog) return { blog: null, relatedBlogs: [], relatedJobs: [], subcategoryName: null, category: null as ContentCategoryLite | null };
 
-  const [relatedBlogsResult, relatedJobsResult, subcategoryResult, latestBlogsResult, latestJobsResult, categoryResult] = await Promise.all([
+  const manualIds: string[] = Array.isArray((blog as { related_blog_ids?: string[] | null }).related_blog_ids)
+    ? ((blog as { related_blog_ids?: string[] | null }).related_blog_ids as string[]).slice(0, SIDEBAR_COUNT) : [];
+  const blogTags: string[] = Array.isArray(blog.tags) ? blog.tags.filter(Boolean).slice(0, 10) : [];
+
+  const [relatedBlogsResult, relatedJobsResult, subcategoryResult, latestBlogsResult, latestJobsResult, categoryResult, manualResult, tagResult] = await Promise.all([
     blog.content_category_id
       ? supabase.from('blogs').select(BLOG_COLS)
           .eq('content_category_id', blog.content_category_id).eq('is_published', true).neq('id', blog.id).limit(SIDEBAR_COUNT)
@@ -644,11 +648,26 @@ export async function fetchBlogBySlugData(slug: string) {
     blog.content_category_id
       ? supabase.from('content_categories').select('id, name, slug').eq('id', blog.content_category_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    manualIds.length
+      ? supabase.from('blogs').select(BLOG_COLS).in('id', manualIds).eq('is_published', true)
+      : Promise.resolve({ data: [] }),
+    blogTags.length
+      ? supabase.from('blogs').select(BLOG_COLS).overlaps('tags', blogTags).eq('is_published', true).neq('id', blog.id)
+          .order('published_at', { ascending: false }).limit(SIDEBAR_COUNT)
+      : Promise.resolve({ data: [] }),
   ]);
+
+  // Order: hand-picked first (in the order chosen), then same tags, then same category, then newest.
+  const manualMap = new Map(((manualResult.data || []) as BlogListItem[]).map((b) => [b.id, b]));
+  const manualList = manualIds.map((id) => manualMap.get(id)).filter((b): b is BlogListItem => !!b && b.id !== blog.id);
+  const combined: BlogListItem[] = [...manualList];
+  for (const b of [...((tagResult.data || []) as BlogListItem[]), ...((relatedBlogsResult.data || []) as BlogListItem[])]) {
+    if (!combined.some((x) => x.id === b.id)) combined.push(b);
+  }
 
   return {
     blog: blog as BlogPost,
-    relatedBlogs: topUp((relatedBlogsResult.data || []) as BlogListItem[], (latestBlogsResult.data || []) as BlogListItem[], blog.id),
+    relatedBlogs: topUp(combined, (latestBlogsResult.data || []) as BlogListItem[], blog.id),
     relatedJobs: topUp((relatedJobsResult.data || []) as JobListItem[], (latestJobsResult.data || []) as JobListItem[], ''),
     subcategoryName: subcategoryResult.data?.name || null,
     category: (categoryResult.data || null) as ContentCategoryLite | null,

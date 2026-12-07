@@ -87,9 +87,9 @@ export default function AboutPage() {
             TestGenius is a free platform for MCQ practice, exam-preparation articles and job listings,
             built for students and job seekers across Pakistan.
           </p>
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-6 sm:mt-9 max-w-sm sm:max-w-md mx-auto">
-            <Link prefetch={false} href="/categories" className="px-3 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-white text-[#1e3a5f] text-sm sm:text-base font-semibold text-center hover:bg-gray-100 transition">Start practicing</Link>
-            <Link prefetch={false} href="/contact" className="px-3 sm:px-6 py-2.5 sm:py-3 rounded-xl border border-white/40 text-white text-sm sm:text-base font-semibold text-center hover:bg-white/10 transition">Contact us</Link>
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-6 sm:mt-9 max-w-[15.5rem] sm:max-w-md mx-auto">
+            <Link prefetch={false} href="/categories" className="px-2 sm:px-6 py-2 sm:py-3 rounded-xl bg-white text-[#1e3a5f] text-sm sm:text-base font-semibold text-center hover:bg-gray-100 transition">Start practicing</Link>
+            <Link prefetch={false} href="/contact" className="px-2 sm:px-6 py-2 sm:py-3 rounded-xl border border-white/40 text-white text-sm sm:text-base font-semibold text-center hover:bg-white/10 transition">Contact us</Link>
           </div>
         </div>
       </header>
@@ -154,6 +154,9 @@ export default function AboutPage() {
                   ))}
                 </ul>
               </div>
+              <a href="https://usman-builds.netlify.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 w-auto px-6 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] text-white text-sm sm:text-base font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition flex-shrink-0">
+                View my work <ArrowRight className="w-4 h-4" />
+              </a>
             </div>
           </Reveal>
         </div>
@@ -250,7 +253,7 @@ export default function AboutPage() {
                 <p className="text-purple-100 text-xs sm:text-base">Tell us and we will review and fix it.</p>
               </div>
             </div>
-            <Link prefetch={false} href="/contact" className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base rounded-xl bg-white text-[#1e3a5f] font-semibold hover:bg-gray-100 transition flex-shrink-0">
+            <Link prefetch={false} href="/contact" className="inline-flex items-center justify-center gap-2 w-auto px-7 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base rounded-xl bg-white text-[#1e3a5f] font-semibold hover:bg-gray-100 transition flex-shrink-0">
               Get in touch <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

@@ -36,7 +36,7 @@ export default function ConnectSection({ phone, whatsappNumber }: { phone: strin
       <div className="max-w-6xl mx-auto">
         <Reveal className="text-center mb-7">
           <span className="inline-block px-3 py-1 rounded-full bg-purple-50 dark:bg-white/10 text-[#7c3aed] dark:text-purple-300 text-xs font-semibold uppercase tracking-wide mb-2">Official TestGenius channels</span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#1e3a5f] dark:text-white">Find TestGenius on social media</h2>
+          <h2 className="text-[5vw] sm:text-3xl font-bold text-[#1e3a5f] dark:text-white">Find TestGenius on social media</h2>
           <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400 mt-1.5">Follow @testgenius.pk for daily MCQs, job alerts and exam tips, or chat with our team on WhatsApp.</p>
         </Reveal>
         <Reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
