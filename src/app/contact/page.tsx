@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FileWarning, Lightbulb, Briefcase, LifeBuoy } from 'lucide-react';
+import { FileWarning, Lightbulb, Briefcase, LifeBuoy, ShieldCheck } from 'lucide-react';
 import ContactSection from '../../components/home/ContactForm';
 import ConnectSection from '../../components/home/ConnectSection';
 import { ldJson, breadcrumbLd, SITE_URL } from '../../lib/structuredData';
@@ -62,11 +62,18 @@ export default async function ContactPage() {
 
       <ConnectSection phone={st.contact_phone} whatsappNumber={st.whatsapp_number} />
 
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-12 text-center">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Before writing, you may find your answer in our <Link prefetch={false} href="/about" className="text-[#7c3aed] hover:underline">About page</Link> or{' '}
-          <Link prefetch={false} href="/editorial-policy" className="text-[#7c3aed] hover:underline">Editorial Policy</Link>.
-        </p>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+        <div className="flex items-start gap-3 sm:gap-4 rounded-2xl border border-emerald-100 dark:border-emerald-500/20 bg-emerald-50/70 dark:bg-emerald-500/10 p-3.5 sm:p-5">
+          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 dark:text-emerald-400" /></span>
+          <div className="min-w-0">
+            <h3 className="font-semibold text-[#1e3a5f] dark:text-white mb-1 text-sm sm:text-base">Before you write to us</h3>
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              You may find your answer in our <Link prefetch={false} href="/about" className="text-[#7c3aed] font-medium hover:underline">About page</Link>,{' '}
+              <Link prefetch={false} href="/editorial-policy" className="text-[#7c3aed] font-medium hover:underline">Editorial Policy</Link> or{' '}
+              <Link prefetch={false} href="/disclaimer" className="text-[#7c3aed] font-medium hover:underline">Disclaimer</Link>.
+            </p>
+          </div>
+        </div>
       </section>
     </>
   );
