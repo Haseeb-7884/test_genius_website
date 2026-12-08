@@ -13,7 +13,12 @@ export default function Categories({ categoryTree, poolStats }: { categoryTree: 
   const mcqCountForCategory = (categoryId: string) =>
     poolStats.filter((s) => s.categoryId === categoryId).reduce((sum, s) => sum + s.totalQuestions, 0);
 
-  const displayedCategories = categoryTree.slice(0, 4);
+  // The home page shows the 4 categories with the biggest MCQ banks (ties keep their usual order).
+  const displayedCategories = categoryTree
+    .map((cat, idx) => ({ cat, idx, count: mcqCountForCategory(cat.id) }))
+    .sort((a, b) => b.count - a.count || a.idx - b.idx)
+    .slice(0, 4)
+    .map((x) => x.cat);
   const hasMoreCategories = categoryTree.length > 4;
 
   return (
