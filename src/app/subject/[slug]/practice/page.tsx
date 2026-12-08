@@ -8,13 +8,9 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-// Deliberately not indexed — this is an interactive session, not content,
-// and it makes no sense as a landing page from search (there's nothing
-// here without a question batch already loaded client-side). Canonical is
-// still set to itself (not left to fall back to the site root) so an SEO
-// audit never reads this as "canonicalised away" to another page — noindex
-// alone already tells crawlers not to index it; the canonical shouldn't
-// send a second, different signal.
+// Deliberately not indexed — this is an interactive session, not content: the questions load in the
+// browser, and the readable version of this topic lives on the subject page. noindex is the zero-risk
+// choice: Google can never index these as thin or duplicate pages.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   // Give the practice page its own per-subject title instead of the

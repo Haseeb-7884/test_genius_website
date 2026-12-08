@@ -6,7 +6,7 @@ import { AlertTriangle } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Disclaimer',
-  description: 'Important disclaimers regarding TestGenius quiz content, certificates, job listings, and external links.',
+  description: 'Important disclaimers regarding TestGenius MCQ content, articles, job listings, and external links.',
   alternates: { canonical: '/disclaimer' },
   openGraph: { title: 'Disclaimer | TestGenius', url: '/disclaimer', type: 'website' },
 };
@@ -40,7 +40,7 @@ export default async function DisclaimerPage() {
             <AlertTriangle className="w-3.5 h-3.5" /> Legal
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">Disclaimer</h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: {custom && st.legal_disclaimer_updated ? fmtDate(st.legal_disclaimer_updated) : 'November 26, 2026'}</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: {custom && st.legal_disclaimer_updated ? fmtDate(st.legal_disclaimer_updated) : 'December 8, 2026'}</p>
         </div>
       </div>
 
@@ -55,28 +55,28 @@ export default async function DisclaimerPage() {
 
         <h2 className={h2}>1. Educational Content</h2>
         <p className={p}>
-          Quizzes, questions, and articles on TestGenius are provided for practice and general educational purposes
-          only. While content is reviewed by our administrative team before publication, TestGenius does not
-          guarantee that any quiz reflects the exact content, format, or difficulty of an official examination, or
-          that using the platform will result in a particular exam outcome. TestGenius should be used as one of
-          several study resources, not a sole substitute for official exam preparation materials.
+          Questions and articles on TestGenius are provided for practice and general educational purposes only.
+          While content is reviewed by our team before publication, TestGenius does not guarantee that any question
+          reflects the exact content, format, or difficulty of an official examination, or that using the website
+          will result in a particular exam outcome. TestGenius should be used as one of several study resources, not
+          a sole substitute for official exam preparation materials.
         </p>
 
-        <h2 className={h2}>2. Certificates</h2>
+        <h2 className={h2}>2. No Certificates or Qualifications</h2>
         <p className={p}>
-          Certificates issued for passing a quiz on TestGenius reflect performance on that specific quiz at that
-          specific time. They are not an official qualification, accreditation, or credential recognized by any
-          educational institution, employer, or examining body unless explicitly stated otherwise.
+          TestGenius does not issue certificates, diplomas or any qualification. Practice on the website is for
+          your own learning and is not an official assessment or credential recognized by any educational
+          institution, employer, or examining body.
         </p>
 
         <h2 className={h2}>3. Job Listings</h2>
         <p className={p}>
-          Job listings on TestGenius are submitted by third parties or aggregated from external sources.
+          Job listings on TestGenius are summarised from official announcements and other public sources.
           TestGenius is not the employer for any listed position, does not participate in the hiring process, and
           does not guarantee the accuracy, legitimacy, or current availability of any listing. We encourage users
           to independently verify any job posting and employer before sharing personal information or proceeding
           with an application. TestGenius is not responsible for any outcome, dispute, or loss arising from a job
-          listing displayed on the platform.
+          listing displayed on the website.
         </p>
 
         <h2 className={h2}>4. No Professional Advice</h2>
@@ -103,7 +103,7 @@ export default async function DisclaimerPage() {
         <h2 className={h2}>7. Limitation of Liability</h2>
         <p className={p}>
           To the fullest extent permitted by law, TestGenius and its team shall not be liable for any loss or
-          damage of any kind arising from reliance on content, certificates, or listings found on the platform.
+          damage of any kind arising from reliance on content or listings found on the website.
         </p>
 
         <h2 className={h2}>8. Changes to This Disclaimer</h2>

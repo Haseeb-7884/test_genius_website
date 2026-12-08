@@ -6,7 +6,7 @@ import { FileText } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
-  description: 'The terms and conditions governing your use of TestGenius — accounts, content, MCQs, job listings, and platform rules.',
+  description: 'The terms and conditions for using TestGenius: free MCQ practice, articles, job listings, comments and website rules.',
   alternates: { canonical: '/terms' },
   openGraph: { title: 'Terms & Conditions | TestGenius', url: '/terms', type: 'website' },
 };
@@ -45,7 +45,7 @@ export default async function TermsPage() {
             <FileText className="w-3.5 h-3.5" /> Legal
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">Terms &amp; Conditions</h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: {custom && st.legal_terms_updated ? fmtDate(st.legal_terms_updated) : 'November 26, 2026'}</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">Last updated: {custom && st.legal_terms_updated ? fmtDate(st.legal_terms_updated) : 'December 8, 2026'}</p>
         </div>
       </div>
 
@@ -60,71 +60,63 @@ export default async function TermsPage() {
 
         <h2 className={h2}>1. Acceptance of Terms</h2>
         <p className={p}>
-          By creating an account, browsing content, or otherwise using TestGenius, you agree to these Terms &amp;
-          Conditions in full. If you do not agree, please do not use the platform.
+          By browsing or otherwise using TestGenius, you agree to these Terms &amp; Conditions in full. If you do
+          not agree, please do not use the website.
         </p>
 
         <h2 className={h2}>2. Description of Service</h2>
         <p className={p}>
-          TestGenius provides an online platform for practicing multiple-choice quizzes, reading educational
-          articles, browsing job listings, and earning certificates upon successful completion of quizzes. Content
-          is organized into categories and subjects, and is contributed by our administrative team and approved
-          content contributors.
+          TestGenius is a free website where you can practise multiple-choice questions (MCQs), read exam-preparation
+          articles and browse job listings. Content is organised into categories and subjects and is prepared by the
+          TestGenius team. No account or payment is needed to use the website.
         </p>
 
-        <h2 className={h2}>3. User Accounts</h2>
+        <h2 className={h2}>3. Comments and Messages</h2>
         <p className={p}>
-          To access quiz-taking, certificates, and other member features, you must register for an account using
-          either an email address and password, or a supported third-party sign-in method. You are responsible for
-          maintaining the confidentiality of your account credentials and for all activity that occurs under your
-          account.
-        </p>
-        <p className={p}>
-          You agree to provide accurate information when registering and to keep it up to date. We reserve the
-          right to suspend or terminate accounts that violate these terms or that we reasonably believe are being
-          used fraudulently.
+          You may post comments under MCQs and send us messages through the contact form. You are responsible for
+          what you submit and agree to give accurate details. We may hide or delete comments that are abusive,
+          misleading, spam or unlawful.
         </p>
 
         <h2 className={h2}>4. Acceptable Use</h2>
         <p className={p}>You agree not to:</p>
         <ul className={ul}>
-          <li>Use the platform for any unlawful purpose or in violation of these terms</li>
-          <li>Attempt to gain unauthorized access to other accounts or restricted areas of the platform</li>
-          <li>Copy, redistribute, or resell quiz content, certificates, or other platform material without permission</li>
-          <li>Submit false, misleading, or plagiarized content if you hold a content-contributor role</li>
-          <li>Interfere with or disrupt the platform's normal operation</li>
+          <li>Use the website for any unlawful purpose or in violation of these terms</li>
+          <li>Attempt to gain unauthorized access to restricted areas of the website or its systems</li>
+          <li>Copy, republish, scrape in bulk, or resell our questions, articles or other material without permission</li>
+          <li>Post false, misleading, abusive or spam content in comments or messages</li>
+          <li>Interfere with or disrupt the website's normal operation</li>
         </ul>
 
         <h2 className={h2}>5. Content and Intellectual Property</h2>
         <p className={p}>
-          All quizzes, articles, and platform materials created by TestGenius or its content contributors remain
-          the intellectual property of TestGenius unless otherwise stated. You may use this content for personal,
-          non-commercial study purposes only.
+          All questions, articles, and other material created by TestGenius remain the intellectual property of
+          TestGenius unless otherwise stated. You may use this content for personal, non-commercial study purposes
+          only.
         </p>
         <p className={p}>
-          Content submitted by approved contributors is reviewed before publication, but TestGenius does not
-          guarantee the completeness or ongoing accuracy of every item. See our <Link prefetch={false} href="/disclaimer" className={link}>Disclaimer</Link> for
-          more on this.
-        </p>
-
-        <h2 className={h2}>6. Certificates</h2>
-        <p className={p}>
-          Certificates issued upon passing a quiz reflect performance on that specific quiz at the time it was
-          taken. They are not a substitute for, and do not guarantee, any official qualification, accreditation, or
-          exam outcome.
+          Our content is reviewed by our team before it is published, but TestGenius does not guarantee the
+          completeness or ongoing accuracy of every item. See our <Link prefetch={false} href="/disclaimer" className={link}>Disclaimer</Link> and{' '}
+          <Link prefetch={false} href="/editorial-policy" className={link}>Editorial Policy</Link> for more on this.
         </p>
 
-        <h2 className={h2}>7. Job Listings</h2>
+        <h2 className={h2}>6. Job Listings</h2>
         <p className={p}>
-          Job listings displayed on TestGenius are submitted by third parties or aggregated from external sources.
-          TestGenius is not the employer for any listed position and does not vet, endorse, or guarantee the
-          accuracy of any listing. Please see our <Link prefetch={false} href="/disclaimer" className={link}>Disclaimer</Link> for full details.
+          Job listings on TestGenius are summarised from official announcements and other public sources.
+          TestGenius is not the employer for any listed position and does not guarantee the accuracy, legitimacy or
+          availability of any listing. Please see our <Link prefetch={false} href="/disclaimer" className={link}>Disclaimer</Link> for full details.
         </p>
 
-        <h2 className={h2}>8. Termination</h2>
+        <h2 className={h2}>7. Advertising and External Links</h2>
         <p className={p}>
-          We reserve the right to suspend or terminate your access to TestGenius, without notice, for conduct that
-          violates these terms or is otherwise harmful to the platform or other users.
+          The website may show advertisements and links to other websites. We do not control or endorse third-party
+          sites or advertisers and are not responsible for their content or practices.
+        </p>
+
+        <h2 className={h2}>8. Suspension</h2>
+        <p className={p}>
+          We reserve the right to block access to TestGenius, without notice, for conduct that violates these terms
+          or is otherwise harmful to the website or other users.
         </p>
 
         <h2 className={h2}>9. Limitation of Liability</h2>

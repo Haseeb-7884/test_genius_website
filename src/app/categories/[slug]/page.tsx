@@ -140,7 +140,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
     },
     {
       question: `Is ${category.name} MCQ practice free on TestGenius?`,
-      answer: `Yes — every ${category.name} subject on TestGenius is free to practise, and guest practice needs no signup. A free account unlocks unlimited questions, timed quizzes and certificates.`,
+      answer: `Yes — every ${category.name} subject on TestGenius is free to practise, and no signup or payment is needed.`,
     },
     {
       question: `Which ${category.name} subject should I start with?`,

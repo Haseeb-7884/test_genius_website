@@ -174,7 +174,7 @@ interface PageSection { page: string; url: string; section: string; keywords: st
 const SITE_MAP: PageSection[] = [
   // Disclaimer
   { page: 'Disclaimer', url: '/disclaimer', section: 'Educational Content', keywords: ['educational content', 'study resource', 'exam outcome', 'exam prep'] },
-  { page: 'Disclaimer', url: '/disclaimer', section: 'Certificates', keywords: ['certificate', 'certification', 'credential', 'qualification'] },
+  { page: 'Disclaimer', url: '/disclaimer', section: 'No Certificates or Qualifications', keywords: ['certificate', 'certification', 'credential', 'qualification'] },
   { page: 'Disclaimer', url: '/disclaimer', section: 'Job Listings', keywords: ['job listing', 'employer', 'hiring', 'job posting'] },
   { page: 'Disclaimer', url: '/disclaimer', section: 'No Professional Advice', keywords: ['professional advice', 'legal advice', 'financial advice', 'career advice'] },
   { page: 'Disclaimer', url: '/disclaimer', section: 'External Links', keywords: ['external link', 'external website', 'third party site'] },
@@ -184,21 +184,20 @@ const SITE_MAP: PageSection[] = [
   // Terms & Conditions
   { page: 'Terms & Conditions', url: '/terms', section: 'Acceptance of Terms', keywords: ['acceptance of terms'] },
   { page: 'Terms & Conditions', url: '/terms', section: 'Description of Service', keywords: ['description of service', 'what testgenius provides'] },
-  { page: 'Terms & Conditions', url: '/terms', section: 'User Accounts', keywords: ['user account', 'account credentials', 'suspend my account'] },
+  { page: 'Terms & Conditions', url: '/terms', section: 'Comments and Messages', keywords: ['comment', 'comments', 'contact form', 'message'] },
   { page: 'Terms & Conditions', url: '/terms', section: 'Acceptable Use', keywords: ['acceptable use', 'unauthorized access', 'prohibited use'] },
   { page: 'Terms & Conditions', url: '/terms', section: 'Content and Intellectual Property', keywords: ['intellectual property', 'copyright', 'content ownership'] },
-  { page: 'Terms & Conditions', url: '/terms', section: 'Certificates', keywords: ['certificate', 'certification', 'credential', 'qualification'] },
   { page: 'Terms & Conditions', url: '/terms', section: 'Job Listings', keywords: ['job listing', 'employer'] },
-  { page: 'Terms & Conditions', url: '/terms', section: 'Termination', keywords: ['termination', 'account suspension', 'ban'] },
+  { page: 'Terms & Conditions', url: '/terms', section: 'Suspension', keywords: ['suspension', 'blocked', 'ban'] },
   { page: 'Terms & Conditions', url: '/terms', section: 'Limitation of Liability', keywords: ['liability'] },
   { page: 'Terms & Conditions', url: '/terms', section: 'Changes to These Terms', keywords: ['changes to terms'] },
   // Privacy Policy
   { page: 'Privacy Policy', url: '/privacy', section: 'Information We Collect', keywords: ['information we collect', 'data collected', 'what data'] },
   { page: 'Privacy Policy', url: '/privacy', section: 'How We Use Your Information', keywords: ['how information is used', 'use your data'] },
-  { page: 'Privacy Policy', url: '/privacy', section: 'Third-Party Services', keywords: ['third party service', 'supabase', 'google sign-in'] },
-  { page: 'Privacy Policy', url: '/privacy', section: 'Cookies', keywords: ['cookie', 'cookies'] },
+  { page: 'Privacy Policy', url: '/privacy', section: 'Third-Party Services', keywords: ['third party service', 'emailjs', 'brevo', 'google analytics', 'adsense'] },
+  { page: 'Privacy Policy', url: '/privacy', section: 'Cookies and Analytics', keywords: ['cookie', 'cookies', 'analytics'] },
   { page: 'Privacy Policy', url: '/privacy', section: 'Data Storage & Security', keywords: ['data security', 'data storage', 'encryption'] },
-  { page: 'Privacy Policy', url: '/privacy', section: 'Your Rights', keywords: ['your rights', 'delete my account', 'delete my data', 'data request'] },
+  { page: 'Privacy Policy', url: '/privacy', section: 'Your Rights', keywords: ['your rights', 'delete my data', 'data request', 'unsubscribe'] },
   { page: 'Privacy Policy', url: '/privacy', section: "Children's Privacy", keywords: ['children privacy', 'child privacy', 'kids data'] },
   { page: 'Privacy Policy', url: '/privacy', section: 'Changes to This Policy', keywords: ['changes to privacy policy'] },
 ];
