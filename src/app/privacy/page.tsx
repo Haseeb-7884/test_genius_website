@@ -1,9 +1,9 @@
 import { getSiteSettings } from '../../lib/siteSettings';
-import { sanitizeHtml } from '../../lib/sanitizeHtml';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Shield } from 'lucide-react';
-import LegalLayout, { LegalHero, legalP as p, legalUl as ul, legalLink as link, type LegalSection } from '../../components/legal/LegalLayout';
+import LegalCustom from '../../components/legal/LegalCustom';
+import LegalLayout, { legalP as p, legalUl as ul, legalLink as link, type LegalSection } from '../../components/legal/LegalLayout';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -163,10 +163,7 @@ export default async function PrivacyPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {custom ? (
-        <>
-          <LegalHero icon={<Shield className="w-3.5 h-3.5" />} title="Privacy Policy" subtitle="What we collect, why we collect it, and the choices you have." updated={st.legal_privacy_updated ? fmtDate(st.legal_privacy_updated) : UPDATED} />
-          <div className="max-w-7xl mx-auto px-4 py-12 tg-legal" dangerouslySetInnerHTML={{ __html: sanitizeHtml(custom) }} />
-        </>
+        <LegalCustom html={custom} icon={<Shield className="w-3.5 h-3.5" />} title="Privacy Policy" subtitle="What we collect, why we collect it, and the choices you have." updated={st.legal_privacy_updated ? fmtDate(st.legal_privacy_updated) : UPDATED} defaultIntro={<>TestGenius is a free website for MCQ practice, exam-preparation articles and job listings. This page explains what we collect and the choices you have.</>} whatsapp={st.whatsapp_number} />
       ) : (
         <LegalLayout
           icon={<Shield className="w-3.5 h-3.5" />}

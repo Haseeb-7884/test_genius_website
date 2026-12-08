@@ -1,9 +1,9 @@
 import { getSiteSettings } from '../../lib/siteSettings';
-import { sanitizeHtml } from '../../lib/sanitizeHtml';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
-import LegalLayout, { LegalHero, legalP as p, legalLink as link, type LegalSection } from '../../components/legal/LegalLayout';
+import LegalCustom from '../../components/legal/LegalCustom';
+import LegalLayout, { legalP as p, legalLink as link, type LegalSection } from '../../components/legal/LegalLayout';
 
 export const metadata: Metadata = {
   title: 'Disclaimer',
@@ -115,10 +115,7 @@ export default async function DisclaimerPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {custom ? (
-        <>
-          <LegalHero icon={<AlertTriangle className="w-3.5 h-3.5" />} title="Disclaimer" subtitle="What our MCQs, articles and job listings are, and what they are not." updated={st.legal_disclaimer_updated ? fmtDate(st.legal_disclaimer_updated) : UPDATED} />
-          <div className="max-w-7xl mx-auto px-4 py-12 tg-legal" dangerouslySetInnerHTML={{ __html: sanitizeHtml(custom) }} />
-        </>
+        <LegalCustom html={custom} icon={<AlertTriangle className="w-3.5 h-3.5" />} title="Disclaimer" subtitle="What our MCQs, articles and job listings are, and what they are not." updated={st.legal_disclaimer_updated ? fmtDate(st.legal_disclaimer_updated) : UPDATED} defaultIntro={<>Please read this Disclaimer before using TestGenius.</>} whatsapp={st.whatsapp_number} />
       ) : (
         <LegalLayout
           icon={<AlertTriangle className="w-3.5 h-3.5" />}

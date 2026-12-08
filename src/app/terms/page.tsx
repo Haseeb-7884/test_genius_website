@@ -1,9 +1,9 @@
 import { getSiteSettings } from '../../lib/siteSettings';
-import { sanitizeHtml } from '../../lib/sanitizeHtml';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FileText } from 'lucide-react';
-import LegalLayout, { LegalHero, legalP as p, legalUl as ul, legalLink as link, type LegalSection } from '../../components/legal/LegalLayout';
+import LegalCustom from '../../components/legal/LegalCustom';
+import LegalLayout, { legalP as p, legalUl as ul, legalLink as link, type LegalSection } from '../../components/legal/LegalLayout';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
@@ -142,10 +142,7 @@ export default async function TermsPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {custom ? (
-        <>
-          <LegalHero icon={<FileText className="w-3.5 h-3.5" />} title="Terms & Conditions" subtitle="The simple rules for using TestGenius, written in plain language." updated={st.legal_terms_updated ? fmtDate(st.legal_terms_updated) : UPDATED} />
-          <div className="max-w-7xl mx-auto px-4 py-12 tg-legal" dangerouslySetInnerHTML={{ __html: sanitizeHtml(custom) }} />
-        </>
+        <LegalCustom html={custom} icon={<FileText className="w-3.5 h-3.5" />} title="Terms & Conditions" subtitle="The simple rules for using TestGenius, written in plain language." updated={st.legal_terms_updated ? fmtDate(st.legal_terms_updated) : UPDATED} defaultIntro={<>By using our website you agree to the terms below. Please read them before you use the site.</>} whatsapp={st.whatsapp_number} />
       ) : (
         <LegalLayout
           icon={<FileText className="w-3.5 h-3.5" />}
