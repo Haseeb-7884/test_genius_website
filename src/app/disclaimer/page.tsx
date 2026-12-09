@@ -7,7 +7,7 @@ import LegalLayout, { legalP as p, legalLink as link, type LegalSection } from '
 
 export const metadata: Metadata = {
   title: 'Disclaimer',
-  description: 'Important disclaimers regarding TestGenius MCQ content, articles, job listings, and external links.',
+  description: 'TestGenius is an independent educational platform, not affiliated with FPSC, PPSC, NTS or any government body. Disclaimers for MCQs, articles, job listings and links.',
   alternates: { canonical: '/disclaimer' },
   openGraph: { title: 'Disclaimer | TestGenius', url: '/disclaimer', type: 'website' },
 };
@@ -18,6 +18,24 @@ const UPDATED = 'December 8, 2026';
 export const revalidate = 3600;
 
 const sections: LegalSection[] = [
+  {
+    id: 'non-affiliation', title: 'Independent platform, no government affiliation',
+    body: (
+      <>
+        <p className={p}>
+          TestGenius is an independent, privately run educational website. We are <strong>not affiliated with,
+          endorsed by, or acting on behalf of</strong> the Federal Public Service Commission (FPSC), the Punjab Public
+          Service Commission (PPSC), the National Testing Service (NTS), any other public service commission or testing
+          agency, or any government ministry, department or body in Pakistan.
+        </p>
+        <p className={p}>
+          Names, logos and test titles of these organisations are used only to describe the exams and jobs our content
+          relates to. Official announcements, results, admit cards and applications are available only on each
+          organisation&apos;s own website. TestGenius never asks for fees or applications on their behalf.
+        </p>
+      </>
+    ),
+  },
   {
     id: 'educational-content', title: 'Educational content',
     body: (
@@ -115,7 +133,7 @@ export default async function DisclaimerPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {custom ? (
-        <LegalCustom html={custom} icon={<AlertTriangle className="w-3.5 h-3.5" />} title="Disclaimer" subtitle="What our MCQs, articles and job listings are, and what they are not." updated={st.legal_disclaimer_updated ? fmtDate(st.legal_disclaimer_updated) : UPDATED} defaultIntro={<>Please read this Disclaimer before using TestGenius.</>} whatsapp={st.whatsapp_number} />
+        <LegalCustom html={custom} icon={<AlertTriangle className="w-3.5 h-3.5" />} title="Disclaimer" subtitle="What our MCQs, articles and job listings are, and what they are not." updated={st.legal_disclaimer_updated ? fmtDate(st.legal_disclaimer_updated) : UPDATED} defaultIntro={<>Please read this Disclaimer before using TestGenius.</>} whatsapp={st.whatsapp_number} firstSections={sections.slice(0, 1)} />
       ) : (
         <LegalLayout
           icon={<AlertTriangle className="w-3.5 h-3.5" />}

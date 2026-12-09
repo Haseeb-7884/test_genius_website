@@ -72,13 +72,16 @@ const nextConfig: NextConfig = {
     const slugFix = { source: '/blog/pm-youth-chromebook-scheme-criterta-2026', destination: '/blog/pm-youth-chromebook-scheme-criteria-2026', permanent: true };
     // /privacy-policy is the URL AdSense/Google look for — one page, one address (301 to /privacy).
     const privacyAlias = { source: '/privacy-policy', destination: '/privacy', permanent: true };
-    // Empty duplicate subject record: the real General Knowledge content lives on the category page.
-    const gkFix = { source: '/subject/general-knowledge', destination: '/categories/general-knowledge', permanent: true };
+    // Same for the Terms page: /terms-and-conditions (a common guess) lands on /terms.
+    const termsAlias = { source: '/terms-and-conditions', destination: '/terms', permanent: true };
+    // Empty duplicate subject record: the real General Knowledge subject is general-knowledge-2.
+    const gkFix = { source: '/subject/general-knowledge', destination: '/subject/general-knowledge-2', permanent: true };
     const loginShortcut = { source: '/login', destination: `${REACT_APP}/login`, permanent: false };
-    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [slugFix, gkFix, privacyAlias, loginShortcut];
+    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [slugFix, gkFix, privacyAlias, termsAlias, loginShortcut];
     return [
       slugFix,
       gkFix,
+      termsAlias,
       privacyAlias,
       loginShortcut,
       { source: '/admin', destination: `${REACT_APP}/admin`, permanent: false },

@@ -112,8 +112,10 @@ export default async function JobDetailPage({ params }: Props) {
         <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] gap-8 xl:gap-12">
           <article className="min-w-0">
             {job.banner_image_url && (
-              <div className="w-full lg:max-w-[760px] lg:mx-auto rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
-                <SmartImage src={job.banner_image_url} alt={`${job.title} — ${job.company}`} width={1200} height={630} className="w-full h-auto" sizes="(max-width: 1024px) 100vw, 70vw" priority />
+              // Fixed 1200×630 box: the space is reserved before the image arrives, so nothing below it jumps
+              // (layout shift / CLS). object-contain still shows the whole image, whatever its real shape.
+              <div className="relative w-full aspect-[1200/630] lg:max-w-[760px] lg:mx-auto rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
+                <SmartImage src={job.banner_image_url} alt={`${job.title} — ${job.company}`} width={1200} height={630} fill className="object-contain" sizes="(max-width: 1024px) 100vw, 760px" priority />
               </div>
             )}
             <div className="bg-white dark:bg-[#1e293b] rounded-xl sm:rounded-2xl border border-gray-100 dark:border-gray-700 p-4 sm:p-8 mb-6">

@@ -87,9 +87,10 @@ export default async function BlogPostPage({ params }: Props) {
           {/* Main article */}
           <article className="min-w-0">
             {blog.cover_image_url && (
-              // Whole image is always shown (no cropping), scaling with the screen width.
-              <div className="w-full lg:max-w-[760px] lg:mx-auto rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
-                <SmartImage src={blog.cover_image_url} alt={blog.title} width={1200} height={675} className="w-full h-auto" sizes="(max-width: 1024px) 100vw, 70vw" priority />
+              // Whole image is always shown (no cropping). The 16:9 box is reserved before the image loads,
+              // so the text below never jumps (layout shift / CLS), whatever the image's real shape.
+              <div className="relative w-full aspect-[1200/675] lg:max-w-[760px] lg:mx-auto rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
+                <SmartImage src={blog.cover_image_url} alt={blog.title} width={1200} height={675} fill className="object-contain" sizes="(max-width: 1024px) 100vw, 760px" priority />
               </div>
             )}
 

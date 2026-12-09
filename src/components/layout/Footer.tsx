@@ -88,8 +88,12 @@ const Footer: React.FC<FooterProps> = ({ contactEmail, contactPhone, whatsappNum
         </div>
 
         <div className="border-t border-white/10 pt-4 flex flex-col md:flex-row justify-between items-center gap-1 text-center md:text-left">
-          <p className="text-slate-300 text-sm">© {new Date().getFullYear()} TestGenius. All rights reserved.</p>
-          <p className="text-xs text-slate-400">Built for learners in Pakistan 🇵🇰 · testgenius.pk version 1.0.0</p>
+          <p className="text-slate-300 text-sm">© {new Date().getFullYear()} TestGenius. All rights reserved. <span className="text-slate-400 text-xs">· Version 1.0</span></p>
+          {/* Government non-affiliation notice, in the slot of the old version line (no extra height). Full text on the Disclaimer page. */}
+          <p className="text-xs text-slate-400">
+            Independent platform, not affiliated with FPSC, PPSC, NTS or any government body.{' '}
+            <Link prefetch={false} href="/disclaimer#non-affiliation" className="underline underline-offset-2 hover:text-white transition">Disclaimer</Link>
+          </p>
         </div>
       </div>
     </footer>

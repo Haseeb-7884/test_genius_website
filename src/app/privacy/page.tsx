@@ -62,6 +62,12 @@ const sections: LegalSection[] = [
           <li><strong>If you reject:</strong> we do not count your page views, and Google Analytics receives only anonymous, cookie-free measurements (Google Consent Mode).</li>
         </ul>
         <p className={p}>You can also control or delete cookies from your browser settings.</p>
+        <p className={p}>
+          <strong>Web beacons.</strong> A web beacon is a tiny invisible image or script on a page that tells a service
+          that the page was viewed. Google Analytics and Google AdSense may use web beacons together with cookies to
+          count visits and measure how ads perform. They follow your cookie choice above: if you reject cookies, they
+          are limited to anonymous, cookie-free measurements.
+        </p>
       </>
     ),
   },
@@ -75,7 +81,9 @@ const sections: LegalSection[] = [
           <li><strong>Google AdSense:</strong> advertising (see &ldquo;Advertising&rdquo; below)</li>
           <li><strong>EmailJS:</strong> delivers contact-form messages to our inbox</li>
           <li><strong>Brevo:</strong> stores newsletter subscribers and sends the newsletter</li>
-          <li><strong>Google Sign-In:</strong> an optional shortcut on the newsletter form; we receive only your verified email address</li>
+          <li><strong>Google Sign-In:</strong> an optional &ldquo;Continue with Google&rdquo; button on the newsletter pop-up, used only to subscribe; we receive only your verified email address. It does not create an account on TestGenius.</li>
+          <li><strong>Supabase:</strong> the open-source database software that stores our content, comments and anonymous page-view counts. We run it ourselves on our own server, so this data is not handed to a separate database company.</li>
+          <li><strong>Hostinger:</strong> the company that hosts our server</li>
         </ul>
       </>
     ),
