@@ -1,5 +1,6 @@
 import { plainText } from './seoText';
 import { mcqName } from './mcqName';
+import { bylineName, DEFAULT_AUTHOR } from './byline';
 
 // Builders for the JSON-LD that search engines and answer engines read.
 // Only fields that are really known are emitted (Google penalises made-up or
@@ -103,11 +104,10 @@ export function articleLd(b: ArticleInput, description: string, section?: string
     image: [b.cover_image_url || DEFAULT_IMAGE],
     datePublished: isoOrUndef(b.published_at || b.created_at),
     dateModified: isoOrUndef(b.updated_at || b.published_at || b.created_at),
-    // A real named author is a Person (E-E-A-T: identifiable authorship);
-    // only the generic house byline stays an Organization.
-    author: b.author_name && b.author_name !== 'Admin' && b.author_name !== 'TestGenius Team'
-      ? { '@type': 'Person', name: b.author_name }
-      : { '@type': 'Organization', name: 'TestGenius', url: SITE_URL },
+    // Same name as the visible byline (lib/byline.ts), as a Person (E-E-A-T: identifiable authorship).
+    author: bylineName(b.author_name) === DEFAULT_AUTHOR
+      ? { '@type': 'Person', name: DEFAULT_AUTHOR, url: `${SITE_URL}/about` }
+      : { '@type': 'Person', name: bylineName(b.author_name) },
     publisher: publisherLd(),
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     url,

@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SmartImage from '../../../components/shared/SmartImage';
 import { isJobClosed } from '../../../lib/jobExpiry';
+import { bylineName } from '../../../lib/byline';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Building2, MapPin, Calendar, ExternalLink, Mail, Phone, MessageCircle, Brain, FileText, Star } from 'lucide-react';
 import { fetchJobBySlugData } from '../../../lib/data';
@@ -77,7 +78,7 @@ export default async function JobDetailPage({ params }: Props) {
   const quickAnswer = closed && savedQa && !qaSaysClosed
     ? `Applications for this job are closed${lastDateText ? ` — the last date was ${lastDateText}` : ''}. The details below are kept for reference; see our latest jobs for open positions.`
     : savedQa;
-  const byline = job.author_name && job.author_name.trim().toLowerCase() !== 'admin' ? job.author_name.trim() : null;
+  const byline = bylineName(job.author_name);
   // Key facts: only the fields the admin filled in; the last date comes from the date field.
   const FACT_LABELS: [string, string][] = [['posts', 'Total posts'], ['scale', 'Scale / BPS'], ['qualification', 'Qualification'], ['age', 'Age limit'], ['fee', 'Fee'], ['how_to_apply', 'How to apply']];
   const keyFacts: [string, string][] = [
