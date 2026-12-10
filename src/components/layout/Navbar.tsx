@@ -6,7 +6,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLenis } from 'lenis/react';
 import { GraduationCap, LogOut, User, Menu, X, Sun, Moon, ChevronDown, FileText, Shield, AlertTriangle, Search } from 'lucide-react';
 import SiteSearch from '../search/SiteSearch';
-import { createClient } from '../../lib/supabase/client';
 import { useTheme } from './ThemeProvider';
 import PortalLink from './PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
@@ -26,23 +25,27 @@ function useAuthState() {
     // "Admin Panel" / "Logout" links ever appear (see lib/siteConfig.ts).
     if (!PORTAL_LINKS_ENABLED) { setLoading(false); return; }
 
-    const supabase = createClient();
-
-    const loadUser = async () => {
-      const { data: { user: authUser } } = await supabase.auth.getUser();
-      if (authUser) {
-        const { data: profile } = await supabase.from('users').select('name, role').eq('id', authUser.id).maybeSingle();
-        setUser(profile ? { id: authUser.id, name: profile.name, role: profile.role } : null);
-      } else {
-        setUser(null);
-      }
-      setLoading(false);
-    };
-
-    loadUser();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => loadUser());
-    return () => subscription.unsubscribe();
+    // The database library is loaded only here (portal links on), so it is not in every page's download.
+    let unsubscribe: (() => void) | undefined;
+    let cancelled = false;
+    import('../../lib/supabase/client').then(({ createClient }) => {
+      if (cancelled) return;
+      const supabase = createClient();
+      const loadUser = async () => {
+        const { data: { user: authUser } } = await supabase.auth.getUser();
+        if (authUser) {
+          const { data: profile } = await supabase.from('users').select('name, role').eq('id', authUser.id).maybeSingle();
+          setUser(profile ? { id: authUser.id, name: profile.name, role: profile.role } : null);
+        } else {
+          setUser(null);
+        }
+        setLoading(false);
+      };
+      loadUser();
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(() => loadUser());
+      unsubscribe = () => subscription.unsubscribe();
+    });
+    return () => { cancelled = true; unsubscribe?.(); };
   }, []);
 
   return { user, loading };
@@ -73,8 +76,8 @@ const Navbar: React.FC = () => {
   }, []);
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    const { createClient } = await import('../../lib/supabase/client');
+    await createClient().auth.signOut();
     router.push('/');
     setMobileMenuOpen(false);
   };

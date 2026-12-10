@@ -17,7 +17,7 @@ import NewsletterForm from '../../../components/shared/NewsletterForm';
 import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks';
 import { optimizeContentHtml } from '../../../lib/images';
 import { withRealTitles } from '../../../lib/contentLinkTitles';
-import { buildToc } from '../../../lib/toc';
+import { buildToc, promoteLabelHeadings } from '../../../lib/toc';
 import { shareMetadata } from '../../../lib/shareImage';
 import { articleLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredData';
 
@@ -56,7 +56,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (!blog) notFound();
 
   // Article text, with cards for our own pages and their real titles filled in.
-  const { html: contentHtml, items: tocItems } = buildToc(await withRealTitles(optimizeContentHtml(blog.content, blog.title)));
+  const { html: contentHtml, items: tocItems } = buildToc(promoteLabelHeadings(await withRealTitles(optimizeContentHtml(blog.content, blog.title))));
   // Admin-entered author; the old default "Admin" shows as the site team.
   const byline = blog.author_name && blog.author_name.trim().toLowerCase() !== 'admin' ? blog.author_name.trim() : 'TestGenius Team';
   // The last-updated date always shows (falls back to the publish date).

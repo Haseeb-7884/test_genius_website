@@ -1,4 +1,3 @@
-import { createClient } from './supabase/client';
 import { looksLikeBot, seenRecently } from './isBot';
 import { hasConsent } from './consent';
 
@@ -37,11 +36,13 @@ export function trackPageView(path: string): void {
   if (typeof window === 'undefined') return;
   // Skip bots, and the same page reloaded/revisited within 30 minutes in this tab (saves database and request-log volume).
   if (!hasConsent() || looksLikeBot() || seenRecently(`pv_${path}`)) return;
-  const supabase = createClient();
-  supabase
-    .from('page_views')
-    .insert({ path, session_id: getSessionId(), referrer: document.referrer || null })
+  const row = { path, session_id: getSessionId(), referrer: document.referrer || null };
+  // The database library is fetched only when a view is actually logged (after cookie consent),
+  // so it is not part of every page's first download.
+  import('./supabase/client')
+    .then(({ createClient }) => createClient().from('page_views').insert(row))
     .then(({ error }) => {
       if (error) console.error('Error logging page view:', error);
-    });
+    })
+    .catch(() => { /* tracking must never break the page */ });
 }

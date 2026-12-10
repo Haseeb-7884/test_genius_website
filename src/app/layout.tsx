@@ -8,6 +8,7 @@ import GeniChatWidget from '../components/shared/GeniChatWidget';
 import NavProgress from '../components/layout/NavProgress';
 import PageViewTracker from '../components/shared/PageViewTracker';
 import CookieConsent from '../components/shared/CookieConsent';
+import AdSenseScript from '../components/shared/AdSenseScript';
 import { ADSENSE_PUB_ID } from '../lib/adsense';
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-3W3D64N8DP';
@@ -116,12 +117,8 @@ gtag('js',new Date());gtag('config','${GA_ID}');`,
             __html: "try{window.adsbygoogle=window.adsbygoogle||[];if(localStorage.getItem('tg_consent')!=='granted'){window.adsbygoogle.requestNonPersonalizedAds=1}}catch(e){}",
           }}
         />
-        {/* Google AdSense — loads on every page (publisher ID in lib/adsense.ts). */}
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADSENSE_PUB_ID}`}
-          crossOrigin="anonymous"
-        />
+        {/* Google AdSense — every page except /subject/<slug>/practice (see components/shared/AdSenseScript.tsx). */}
+        <AdSenseScript />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

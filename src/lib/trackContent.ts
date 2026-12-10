@@ -1,4 +1,3 @@
-import { createClient } from './supabase/client';
 import { looksLikeBot } from './isBot';
 import { hasConsent } from './consent';
 
@@ -34,21 +33,19 @@ export function trackContentEvent(e: {
   channel?: string | null;
 }): void {
   if (typeof window === 'undefined' || !hasConsent() || looksLikeBot()) return;
-  try {
-    createClient()
-      .from('content_events')
-      .insert({
-        event_type: e.type,
-        content_id: e.contentId || null,
-        content_category_id: e.categoryId || null,
-        keyword: e.keyword || null,
-        channel: e.channel || null,
-        session_id: sessionId(),
-      })
-      .then(({ error }) => { if (error) console.error('content event not logged:', error.message); });
-  } catch {
-    /* tracking must never break the page */
-  }
+  const row = {
+    event_type: e.type,
+    content_id: e.contentId || null,
+    content_category_id: e.categoryId || null,
+    keyword: e.keyword || null,
+    channel: e.channel || null,
+    session_id: sessionId(),
+  };
+  // Database library loaded only when an event is actually logged (keeps it out of the first download).
+  import('./supabase/client')
+    .then(({ createClient }) => createClient().from('content_events').insert(row))
+    .then(({ error }) => { if (error) console.error('content event not logged:', error.message); })
+    .catch(() => { /* tracking must never break the page */ });
 }
 
 // Count a view once per tab session per item (refresh / back-forward don't inflate it).

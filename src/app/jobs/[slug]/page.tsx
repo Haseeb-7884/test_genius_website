@@ -68,6 +68,15 @@ export default async function JobDetailPage({ params }: Props) {
   const status = job.apply_status || (isJobClosed(job.expires_at) ? 'closed' : 'open');
   const closed = status === 'closed' || status === 'expired';
   const closingSoon = status === 'closing_soon';
+  // Quick Answer on a closed job: editors usually wrote it while the job was open ("apply online by …").
+  // If the saved text does not already say applications are closed, show a closed answer instead,
+  // so an expired job can never tell readers to apply.
+  const savedQa = (job.quick_answer || '').trim();
+  const qaSaysClosed = /\b(closed|no longer accept\w*|has passed|have ended|expired|was the last date|last date (?:to apply )?was)\b/i.test(savedQa);
+  const lastDateText = job.expires_at ? new Date(job.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const quickAnswer = closed && savedQa && !qaSaysClosed
+    ? `Applications for this job are closed${lastDateText ? ` — the last date was ${lastDateText}` : ''}. The details below are kept for reference; see our latest jobs for open positions.`
+    : savedQa;
   const byline = job.author_name && job.author_name.trim().toLowerCase() !== 'admin' ? job.author_name.trim() : null;
   // Key facts: only the fields the admin filled in; the last date comes from the date field.
   const FACT_LABELS: [string, string][] = [['posts', 'Total posts'], ['scale', 'Scale / BPS'], ['qualification', 'Qualification'], ['age', 'Age limit'], ['fee', 'Fee'], ['how_to_apply', 'How to apply']];
@@ -156,7 +165,7 @@ export default async function JobDetailPage({ params }: Props) {
 
               <div className="mb-5"><ShareButtons url={`https://testgenius.pk/jobs/${slug}`} title={job.title} /></div>
 
-              <QuickAnswer text={job.quick_answer} />
+              <QuickAnswer text={quickAnswer} />
 
               {keyFacts.length > 0 && (
                 <section aria-label="Key facts" className="mb-6 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-white/[0.03] p-4 sm:p-5">

@@ -72,7 +72,8 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     return best ? new Date(best) : fallback;
   };
   // Pages whose text lives in code: bump these when the page text changes.
-  const ABOUT_UPDATED = new Date('2026-11-14');
+  const ABOUT_UPDATED = new Date('2026-12-08');
+  const LEGAL_UPDATED = new Date('2026-12-09'); // Privacy / Terms / Disclaimer text now lives in code
   const CONTACT_UPDATED = new Date('2026-11-14');
   const EDITORIAL_UPDATED = new Date('2026-11-17');
   const blogRows = ((blogsResult as { data?: { updated_at?: string | null }[] | null }).data) || [];
@@ -82,7 +83,7 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   const categoriesNewest = maxDate([...parentRows, ...subjectRows].map((c) => c.updated_at || c.created_at), ABOUT_UPDATED);
   const homeNewest = maxDate([blogsNewest.toISOString(), jobsNewest.toISOString(), categoriesNewest.toISOString()], ABOUT_UPDATED);
   const settingsData = (settingsRes as { data?: { updated_at?: string | null }[] | null }).data;
-  const legalUpdated = maxDate([settingsData?.[0]?.updated_at], ABOUT_UPDATED);
+  const legalUpdated = maxDate([settingsData?.[0]?.updated_at, LEGAL_UPDATED.toISOString()], LEGAL_UPDATED);
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: homeNewest, changeFrequency: 'daily', priority: 1 },
@@ -97,7 +98,14 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/contact`, lastModified: CONTACT_UPDATED, changeFrequency: 'yearly', priority: 0.4 },
   ];
 
-  const categoryPages: MetadataRoute.Sitemap = parentRows.filter((cat) => !hiddenIds.has(cat.id)).map((cat) => ({
+  // A category only belongs in the sitemap if it has at least one visible subject with MCQs
+  // (same rule as the /categories list, so the two counts match). Skipped if the stats call failed.
+  const liveParents = new Set(
+    subjectRows
+      .filter((sub) => sub.parent_id && !hiddenIds.has(sub.id) && (!statsOk || nonEmpty.has(sub.id)))
+      .map((sub) => sub.parent_id as string),
+  );
+  const categoryPages: MetadataRoute.Sitemap = parentRows.filter((cat) => !hiddenIds.has(cat.id) && (!statsOk || liveParents.has(cat.id))).map((cat) => ({
     url: `${baseUrl}/categories/${cat.slug}`,
     lastModified: dateOf(cat.updated_at || cat.created_at),
     changeFrequency: 'weekly',
