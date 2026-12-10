@@ -7,6 +7,7 @@
 // compressed version (f_auto = WebP/AVIF when supported, q_auto = smart quality).
 import { autolinkHtml, internalLinkCards } from './contentLinks';
 import { cleanContentHtml } from './contentClean';
+import { cleanEditorLeftovers } from './cleanContent';
 
 const CLD = /^(https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.*)$/;
 
@@ -35,8 +36,9 @@ const norm = (t: string) => t.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').re
  */
 export function optimizeContentHtml(html: string, pageTitle?: string): string {
   if (!html) return html;
-  // Remove pasted fonts/sizes/colours so every post follows the site's own style (see contentClean.ts).
-  let out = cleanContentHtml(html);
+  // Parts of the portal's editor page that ended up inside the text are removed first (see cleanContent.ts),
+  // then pasted fonts/sizes/colours, so every post follows the site's own style (see contentClean.ts).
+  let out = cleanContentHtml(cleanEditorLeftovers(html));
   if (pageTitle) {
     out = out.replace(/^\s*(?:<p>\s*<\/p>\s*)*<h1\b[^>]*>([\s\S]*?)<\/h1>/i, (m, inner: string) => (norm(inner) === norm(pageTitle) ? '' : m));
   }
