@@ -48,9 +48,11 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   const [parentRows, subjectRows, blogsResult, jobsResult, statsResult, hiddenResult] = await Promise.all([
     loadCategories(supabase, true),
     loadCategories(supabase, false),
-    supabase.from('blogs').select('slug, updated_at').eq('is_published', true),
-    // Closed jobs stay online ("Applications closed"), so they stay in the sitemap too.
-    supabase.from('jobs').select('slug, updated_at').eq('is_published', true),
+    // Only posts the admin has approved for Google ("Add to Google" on in the editor = noindex false).
+    // New posts start hidden (noindex true) and stay out of the sitemap until approved.
+    supabase.from('blogs').select('slug, updated_at').eq('is_published', true).eq('noindex', false),
+    // Closed jobs stay online ("Applications closed"), so they stay in the sitemap too (if approved).
+    supabase.from('jobs').select('slug, updated_at').eq('is_published', true).eq('noindex', false),
     supabase.rpc('get_subcategory_mcq_public_stats'),
     // Hidden by the admin (tolerant: before the migration this just returns an error => none hidden).
     supabase.from('categories').select('id').eq('is_hidden', true),
