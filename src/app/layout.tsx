@@ -9,6 +9,7 @@ import NavProgress from '../components/layout/NavProgress';
 import PageViewTracker from '../components/shared/PageViewTracker';
 import CookieConsent from '../components/shared/CookieConsent';
 import AdSenseScript from '../components/shared/AdSenseScript';
+import AudienceTracker from '../components/shared/AudienceTracker';
 import { ADSENSE_PUB_ID } from '../lib/adsense';
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-3W3D64N8DP';
@@ -130,6 +131,7 @@ gtag('js',new Date());gtag('config','${GA_ID}');`,
             <SmoothScroll />
             <NavProgress />
             <PageViewTracker />
+            <AudienceTracker />
             <CookieConsent />
             <AnnouncementBar text={st.announcement_text} link={st.announcement_link} />
             <Navbar />

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' });
-const UPDATED = 'December 8, 2026';
+const UPDATED = 'December 13, 2026';
 
 export const revalidate = 3600;
 
@@ -57,9 +57,17 @@ const sections: LegalSection[] = [
           When you first visit, a banner lets you accept or reject cookies. Your choice, and your light or dark mode
           preference, are saved in your browser only.
         </p>
+        <p className={p}>
+          <strong>Anonymous visit counts (all visitors).</strong> To understand how the site is used, we count
+          visits in our own database without cookies: the page, the type of device, operating system and
+          browser, the kind of site you came from (for example a search engine or social app), how long the
+          page stayed open and how far it was scrolled. Pages in one visit are grouped by a random ID that is
+          kept only until you close the tab. Nothing is linked to your name, email or IP address, and this
+          cannot identify you.
+        </p>
         <ul className={ul}>
-          <li><strong>If you accept:</strong> we count page views in our own database using a random session ID that is not linked to your name or email, and Google Analytics may set cookies to collect anonymous usage statistics.</li>
-          <li><strong>If you reject:</strong> we do not count your page views, and Google Analytics receives only anonymous, cookie-free measurements (Google Consent Mode).</li>
+          <li><strong>If you accept cookies:</strong> Google Analytics may also set cookies to collect anonymous usage statistics.</li>
+          <li><strong>If you reject cookies:</strong> Google Analytics receives only anonymous, cookie-free measurements (Google Consent Mode).</li>
         </ul>
         <p className={p}>You can also control or delete cookies from your browser settings.</p>
         <p className={p}>

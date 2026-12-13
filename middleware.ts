@@ -1,5 +1,30 @@
 import { createServerClient } from '@supabase/ssr';
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest, type NextFetchEvent } from 'next/server';
+import { classifyBot } from './src/lib/botDetect';
+
+// Robots and AI agents never run the page's JavaScript, so the visitor tracker cannot see them.
+// They are counted here instead: one tiny counter update per page they fetch (per day, per bot),
+// sent after the response so the page is never slowed down. Real people are not logged here.
+function logBotVisit(request: NextRequest, event: NextFetchEvent): void {
+  try {
+    if (process.env.NEXT_PUBLIC_TRAFFIC_TRACKING === 'off') return; // off switch (see lib/audience.ts)
+    const { pathname } = request.nextUrl;
+    if (request.method !== 'GET' || pathname.startsWith('/api/') || pathname.startsWith('/_next/')) return;
+    // Client-side page changes in the browser (RSC requests) come from people already on the site.
+    if (request.headers.get('rsc') || request.headers.get('next-router-prefetch')) return;
+    const bot = classifyBot(request.headers.get('user-agent'));
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!bot || !url || !key) return;
+    event.waitUntil(
+      fetch(`${url}/rest/v1/rpc/tg_bot_hit`, {
+        method: 'POST',
+        headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_bot: bot.name, p_kind: bot.kind, p_path: pathname.slice(0, 200) }),
+      }).then(() => undefined, () => undefined),
+    );
+  } catch { /* counting must never affect the page */ }
+}
 
 // Category/subject pages switched from /categories/{uuid} and /subject/{uuid}
 // to /categories/{slug} and /subject/{slug} for SEO (see the
@@ -14,8 +39,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // makes server-side auth checks (like on the Subject page) reliable. Without
 // this, a Server Component's auth.getUser() call can see a stale or expired
 // session even when the user is genuinely logged in.
-export async function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
+  logBotVisit(request, event);
   const catMatch = pathname.match(/^\/categories\/([^/]+)$/);
   const subMatch = pathname.match(/^\/subject\/([^/]+)$/);
   const idMatch = catMatch || subMatch;
