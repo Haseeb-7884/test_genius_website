@@ -31,6 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description: `${subject.name} multiple-choice questions ${n > 1 ? `(page ${n}) ` : ''}with correct answers and explanations. Free practice on TestGenius.`,
     alternates: { canonical: path },
+    // Kept out of Google (approved Dec 2026): ~4,000 repetitive list pages that Google itself declined to
+    // index. "follow" keeps their links counted; the subject and category pages carry the indexed content.
+    robots: { index: false, follow: true },
     openGraph: { title, url: path, type: 'website' },
   };
 }
