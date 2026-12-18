@@ -76,7 +76,7 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   // Pages whose text lives in code: bump these when the page text changes.
   const ABOUT_UPDATED = new Date('2026-12-08');
   const LEGAL_UPDATED = new Date('2026-12-13'); // Privacy / Terms / Disclaimer text now lives in code
-  const CONTACT_UPDATED = new Date('2026-11-14');
+  const CONTACT_UPDATED = new Date('2026-12-08');
   const EDITORIAL_UPDATED = new Date('2026-11-17');
   const blogRows = ((blogsResult as { data?: { updated_at?: string | null }[] | null }).data) || [];
   const jobRows = ((jobsResult as { data?: { updated_at?: string | null }[] | null }).data) || [];
