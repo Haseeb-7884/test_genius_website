@@ -4,7 +4,7 @@ import { readTimeLabel } from '../../../lib/readTime';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SmartImage from '../../../components/shared/SmartImage';
-import { isJobClosed } from '../../../lib/jobExpiry';
+import { jobStatus, JOB_STATUS_CLASS, JOB_STATUS_LABEL } from '../../../lib/jobExpiry';
 import { bylineName } from '../../../lib/byline';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Building2, MapPin, Calendar, ExternalLink, Mail, Phone, MessageCircle, Brain, FileText, Star } from 'lucide-react';
@@ -66,7 +66,8 @@ export default async function JobDetailPage({ params }: Props) {
 
   if (!job) notFound();
   // The admin's status wins; with "Automatic" the last date decides. It drives the badge and the Apply buttons.
-  const status = job.apply_status || (isJobClosed(job.expires_at) ? 'closed' : 'open');
+  // Automatic = same rule as the listing cards (closed after the last date, "closing soon" in its last 3 days).
+  const status = job.apply_status || jobStatus(job.expires_at);
   const closed = status === 'closed' || status === 'expired';
   const closingSoon = status === 'closing_soon';
   // Quick Answer on a closed job: editors usually wrote it while the job was open ("apply online by …").
@@ -280,7 +281,11 @@ export default async function JobDetailPage({ params }: Props) {
                   {relatedJobs.map((j) => (
                     <Link prefetch={false} key={j.id} href={`/jobs/${j.slug}`} className="block group">
                       <p className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-[#7c3aed] transition line-clamp-1">{j.title}</p>
-                      <p className="text-xs text-gray-400 mt-0.5">{j.company}</p>
+                      <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1.5">
+                        {/* A closed job in this list must never look open. */}
+                        {jobStatus(j.expires_at, j.apply_status) === 'closed' && <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${JOB_STATUS_CLASS.closed}`}>{JOB_STATUS_LABEL.closed}</span>}
+                        <span className="truncate">{j.company}</span>
+                      </p>
                     </Link>
                   ))}
                 </div>

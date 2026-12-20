@@ -6,7 +6,7 @@ import SmartImage from '../../components/shared/SmartImage';
 import { Briefcase, Building2, Star, MapPin, DollarSign, Calendar, MessageCircle } from 'lucide-react';
 import { fetchJobsListData, fetchContentCategoriesPublic, JobSort } from '../../lib/data';
 import { JobType } from '../../types';
-import { isJobClosed } from '../../lib/jobExpiry';
+import { jobStatus, JOB_STATUS_CLASS, JOB_STATUS_LABEL, lastDateShort } from '../../lib/jobExpiry';
 import DayPicker from '../../components/shared/DayPicker';
 import SearchSortBar from '../../components/shared/SearchSortBar';
 import CategoryChips from '../../components/shared/CategoryChips';
@@ -138,7 +138,7 @@ export default async function JobsListPage({ searchParams }: Props) {
                         )}
                       </div>
                       <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold capitalize inline-block mb-2 ${jobTypeBadge[job.job_type]}`}>{job.job_type.replace('-', ' ')}</span>
-                      {isJobClosed(job.expires_at) && <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold inline-block mb-2 ml-1.5 bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300">Applications closed</span>}
+                      {(() => { const st = jobStatus(job.expires_at, job.apply_status); return <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold inline-block mb-2 ml-1.5 ${JOB_STATUS_CLASS[st]}`}>{JOB_STATUS_LABEL[st]}</span>; })()}
                       <h2 className="font-semibold text-sm text-[#1e3a5f] dark:text-white mb-1 line-clamp-2 group-hover:text-[#7c3aed] transition leading-snug">{job.title}</h2>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{job.company}</p>
                       <div className="space-y-1 mb-3">
@@ -146,7 +146,8 @@ export default async function JobsListPage({ searchParams }: Props) {
                         {job.salary_range && <p className="text-[11px] text-gray-400 flex items-center gap-1.5"><DollarSign className="w-3 h-3" /> {job.salary_range}</p>}
                       </div>
                       <div className="flex items-center justify-between text-[11px] pt-2.5 border-t border-gray-100 dark:border-gray-700">
-                        <span className="text-gray-400 flex items-center gap-1"><Calendar className="w-3 h-3" />{new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                        {/* The last date matters more to a candidate than the posting date. */}
+                        <span className="text-gray-400 flex items-center gap-1"><Calendar className="w-3 h-3" />{job.expires_at ? <>Last date: <b className="font-semibold text-gray-500 dark:text-gray-300">{lastDateShort(job.expires_at)}</b></> : `Posted ${new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}</span>
                         <span className="text-[#7c3aed] font-medium group-hover:underline">View →</span>
                       </div>
                       {!!job.comment_count && (

@@ -3,7 +3,7 @@ import { mcqName } from '../../../lib/mcqName';
 import ExpandableDescription from '../../../components/shared/ExpandableDescription';
 import { sanitizeHtml } from '../../../lib/sanitizeHtml';
 import { shareMetadata } from '../../../lib/shareImage';
-import { mixPhrase, levelsClause, countsList, subjectGuide } from '../../../lib/mcqText';
+import { mixPhrase, levelsClause, countsList, subjectGuide, isTemplateMeta, topicsFromIntro, topicsFromMeta, subjectMeta, clipMeta } from '../../../lib/mcqText';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -28,16 +28,21 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const { subject, stats } = await fetchSubjectDetailData(slug);
+  const { subject, stats, parentCategoryName } = await fetchSubjectDetailData(slug);
   if (!subject) return { title: 'Subject Not Found' };
   const meta = await fetchCategoryMeta(slug);
 
   // Specific beats generic: real question counts in the snippet. A written
   // description is used when it's a proper sentence (70+ chars).
+  // Built from this subject's own data (name, category, real topics, counts), so no two pages share a pattern.
+  const name = mcqName(subject.name);
+  const topics = topicsFromIntro(subject.description) || topicsFromMeta(meta.meta_description);
   const generated = stats.total > 0
-    ? `Practice ${stats.total.toLocaleString()} ${mcqName(subject.name)} MCQs (${countsList(stats.easy, stats.medium, stats.hard)}) with instant answers. Free, no signup needed.`
-    : `Practice ${mcqName(subject.name)} MCQs and read expert articles on TestGenius.`;
-  const description = (meta.meta_description || (subject.description && subject.description.length >= 70 ? subject.description : generated)).slice(0, 158);
+    ? subjectMeta({ name, slug: subject.slug, parent: parentCategoryName ? mcqName(parentCategoryName) : null, total: stats.total, easy: stats.easy, medium: stats.medium, hard: stats.hard, topics })
+    : `Practice ${name} MCQs and read expert articles on TestGenius.`;
+  // A template one-liner saved in the portal is ignored in favour of the specific text above.
+  const saved = meta.meta_description && !isTemplateMeta(meta.meta_description, subject.name) ? meta.meta_description : null;
+  const description = clipMeta(saved || generated);
 
   return {
     title: meta.meta_title ? { absolute: meta.meta_title } : `${mcqName(subject.name)} MCQs with Answers — Free Practice Online`,

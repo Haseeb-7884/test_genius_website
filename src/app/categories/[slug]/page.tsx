@@ -1,4 +1,4 @@
-import { levelsClause } from '../../../lib/mcqText';
+import { levelsClause, isTemplateMeta, clipMeta } from '../../../lib/mcqText';
 import { mcqName } from '../../../lib/mcqName';
 import type { Metadata } from 'next';
 import { filteredRobots } from '../../../lib/filterRobots';
@@ -40,7 +40,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     `Practice ${total > 0 ? `${total.toLocaleString()}+ ` : ''}${mcqName(category.name)} MCQs with instant answers` +
     (topNames.length ? ` — ${topNames.join(', ')} and more` : '') + '. Free, no signup needed.';
   const meta = await fetchCategoryMeta(slug);
-  const description = (meta.meta_description || (category.description && category.description.length >= 70 ? category.description : generated)).slice(0, 158);
+  // A template one-liner saved in the portal is ignored in favour of the specific text above.
+  const saved = meta.meta_description && !isTemplateMeta(meta.meta_description, category.name) ? meta.meta_description : null;
+  // Next best is the category's own written introduction, which is unique to it.
+  const intro = category.description && category.description.replace(/<[^>]+>/g, ' ').trim().length >= 70 ? category.description.replace(/<[^>]+>/g, ' ') : null;
+  const description = clipMeta(saved || intro || generated);
   const title = meta.meta_title ? { absolute: meta.meta_title } : `${mcqName(category.name)} MCQs with Answers — Free Practice`;
 
   return {

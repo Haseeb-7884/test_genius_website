@@ -28,7 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = n === 1 ? `/subject/${slug}/mcqs` : `/subject/${slug}/mcqs/${n}`;
   const title = `${mcqName(subject.name)} MCQs with Answers${n > 1 ? ` — Page ${n}` : ''} | TestGenius`;
   return {
-    title,
+    // The string already ends with "| TestGenius"; absolute stops the layout adding it a second time.
+    title: { absolute: title },
     description: `${subject.name} multiple-choice questions ${n > 1 ? `(page ${n}) ` : ''}with correct answers and explanations. Free practice on TestGenius.`,
     alternates: { canonical: path },
     // Kept out of Google (approved Dec 2026): ~4,000 repetitive list pages that Google itself declined to

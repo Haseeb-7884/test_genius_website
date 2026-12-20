@@ -170,10 +170,15 @@ function SubjectsSidebar({
 }
 
 export default function PracticeSession({
-  subcategoryId, subjectName, backHref, categoryTree,
-}: { subcategoryId: string; subjectName: string; backHref: string; categoryTree: CategoryWithChildren[] }) {
-  const [phase, setPhase] = useState<Phase>('loading');
-  const [questions, setQuestions] = useState<GuestQuestion[]>([]);
+  subcategoryId, subjectName, backHref, categoryTree, initialQuestions = [],
+}: {
+  subcategoryId: string; subjectName: string; backHref: string; categoryTree: CategoryWithChildren[];
+  /** First batch rendered on the server, so questions are in the page HTML from the start. */
+  initialQuestions?: GuestQuestion[];
+}) {
+  const hasInitial = initialQuestions.length > 0;
+  const [phase, setPhase] = useState<Phase>(hasInitial ? 'active' : 'loading');
+  const [questions, setQuestions] = useState<GuestQuestion[]>(hasInitial ? initialQuestions : []);
   const [index, setIndex] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -219,7 +224,8 @@ export default function PracticeSession({
   // Fetch immediately on landing — the whole point of a dedicated page is
   // one tap (from the subject page) to a ready first question, not a
   // second "Start" button to press once you're already here.
-  useEffect(() => { loadBatch(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  // With a server-rendered first batch there is nothing to fetch until "Practice more".
+  useEffect(() => { if (!hasInitial) loadBatch(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   const pickOption = (optionId: string, isCorrect: boolean) => {
     if (answered) return;

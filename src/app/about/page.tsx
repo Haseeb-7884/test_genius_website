@@ -5,7 +5,8 @@ import { ldJson, breadcrumbLd, SITE_URL } from '../../lib/structuredData';
 import Reveal from '../../components/home/Reveal';
 
 export const metadata: Metadata = {
-  title: 'About TestGenius',
+  // The layout adds "| TestGenius", so the brand appears only once: "About Us | TestGenius".
+  title: 'About Us',
   description: 'TestGenius is a free Pakistani platform for MCQ practice, exam-preparation articles and job listings, curated by our editorial team.',
   alternates: { canonical: '/about' },
   openGraph: { title: 'About TestGenius', url: '/about', type: 'website' },
@@ -154,9 +155,6 @@ export default function AboutPage() {
                   ))}
                 </ul>
               </div>
-              <a href="https://usman-builds.netlify.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 w-auto px-6 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-[#1e3a5f] to-[#7c3aed] text-white text-sm sm:text-base font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition flex-shrink-0">
-                View my work <ArrowRight className="w-4 h-4" />
-              </a>
             </div>
           </Reveal>
         </div>
@@ -167,9 +165,10 @@ export default function AboutPage() {
         <Reveal className="max-w-3xl mx-auto text-center">
           <SectionHead title="Our mission" />
           <p className="-mt-4 sm:-mt-6 text-gray-600 dark:text-gray-300 leading-relaxed text-base sm:text-lg">
-            Competitive exams decide careers, yet good preparation material is often scattered, outdated or
-            expensive. We bring practice questions, clear guides and summarized official job announcements into one place,
-            free to read and easy to use, so every candidate gets a fair start.
+            TestGenius is for students and job seekers preparing for NTS, CSS, PPSC, FPSC, MDCAT and university
+            admission tests across Pakistan. Everything on the site is free to use and needs no account. New MCQs,
+            preparation guides and job listings are added regularly, and every reported mistake is reviewed and
+            corrected, so the material you practise with stays accurate and current.
           </p>
         </Reveal>
       </section>

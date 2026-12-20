@@ -4,7 +4,7 @@ import { getSearchIndex } from '../../lib/serverSearchIndex';
 import { searchItems } from '../../lib/siteSearch';
 
 export const metadata: Metadata = {
-  title: 'Search | TestGenius',
+  title: 'Search',
   robots: { index: false, follow: true },
 };
 

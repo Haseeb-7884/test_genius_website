@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { mcqName } from '../../../../lib/mcqName';
 import { notFound } from 'next/navigation';
-import { fetchSubjectDetailData, fetchAllCategoriesData } from '../../../../lib/data';
+import { fetchSubjectDetailData, fetchAllCategoriesData, fetchSubjectMcqPreview, fetchGuestPracticeLimit } from '../../../../lib/data';
 import PracticeSession from '../../../../components/subject/PracticeSession';
 
 interface Props {
@@ -45,12 +45,24 @@ export default async function PracticePage({ params }: Props) {
 
   if (!subject || stats.total === 0) notFound();
 
+  // The first batch is rendered on the server, so the page HTML already contains real questions
+  // (no "Loading questions…" for crawlers or slow phones). It reuses the subject page's cached
+  // sample — no extra database load — shuffled so it is not in the same order. Later batches still
+  // come from /api/guest-practice as before.
+  const [preview, limit] = await Promise.all([fetchSubjectMcqPreview(subject.id), fetchGuestPracticeLimit()]);
+  const initialQuestions = [...preview]
+    .map((q) => ({ q, r: Math.random() }))
+    .sort((a, b) => a.r - b.r)
+    .map(({ q }) => q)
+    .slice(0, Math.max(5, Math.min(50, limit || 20)));
+
   return (
     <PracticeSession
       subcategoryId={subject.id}
       subjectName={subject.name}
       backHref={`/subject/${subject.slug}`}
       categoryTree={categoryTree}
+      initialQuestions={initialQuestions}
     />
   );
 }

@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
   },
-  // Ties the site to the AdSense account (same publisher ID as ads.txt).
+  // Ties the site to the AdSense account for the application review. (ads.txt is added after approval.)
   other: { 'google-adsense-account': `ca-${ADSENSE_PUB_ID}` },
   openGraph: {
     siteName: 'TestGenius',
@@ -101,13 +101,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Google Analytics 4 with Consent Mode v2. Everything starts DENIED, so before a choice GA4 receives only
-            cookieless, anonymous pings; Accept upgrades to full measurement (see lib/consent.ts), Reject keeps it cookieless. */}
+        {/* Google Analytics 4 with Consent Mode v2, by region:
+            - EEA, UK and Switzerland (where prior consent is required): everything starts DENIED until the visitor accepts.
+            - Everywhere else (including Pakistan): analytics is on by default; ad storage stays off until Accept.
+            A saved choice always wins: Reject turns analytics off, Accept turns everything on (see lib/consent.ts). */}
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
-try{if(localStorage.getItem('tg_consent')==='granted'){gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});}}catch(e){}
+gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500,region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
+try{var c=localStorage.getItem('tg_consent');if(c==='granted'){gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});}else if(c==='denied'){gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}catch(e){}
 gtag('js',new Date());gtag('config','${GA_ID}');`,
           }}
         />

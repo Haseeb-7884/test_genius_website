@@ -74,10 +74,11 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     return best ? new Date(best) : fallback;
   };
   // Pages whose text lives in code: bump these when the page text changes.
-  const ABOUT_UPDATED = new Date('2026-12-08');
-  const LEGAL_UPDATED = new Date('2026-12-13'); // Privacy / Terms / Disclaimer text now lives in code
+  const ABOUT_UPDATED = new Date('2026-12-20');
+  const LEGAL_UPDATED = new Date('2026-12-13'); // Terms / Disclaimer text now lives in code
+  const PRIVACY_UPDATED = new Date('2026-12-20'); // Privacy: regional cookie wording
   const CONTACT_UPDATED = new Date('2026-12-08');
-  const EDITORIAL_UPDATED = new Date('2026-11-17');
+  const EDITORIAL_UPDATED = new Date('2026-12-20');
   const blogRows = ((blogsResult as { data?: { updated_at?: string | null }[] | null }).data) || [];
   const jobRows = ((jobsResult as { data?: { updated_at?: string | null }[] | null }).data) || [];
   const blogsNewest = maxDate(blogRows.map((b) => b.updated_at), ABOUT_UPDATED);
@@ -93,7 +94,7 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/blog`, lastModified: blogsNewest, changeFrequency: 'daily', priority: 0.8 },
     { url: `${baseUrl}/jobs`, lastModified: jobsNewest, changeFrequency: 'daily', priority: 0.8 },
     { url: `${baseUrl}/terms`, lastModified: legalUpdated, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/privacy`, lastModified: legalUpdated, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/privacy`, lastModified: maxDate([legalUpdated.toISOString(), PRIVACY_UPDATED.toISOString()], PRIVACY_UPDATED), changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/disclaimer`, lastModified: legalUpdated, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/about`, lastModified: ABOUT_UPDATED, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${baseUrl}/editorial-policy`, lastModified: EDITORIAL_UPDATED, changeFrequency: 'yearly', priority: 0.4 },

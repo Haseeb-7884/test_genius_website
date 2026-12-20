@@ -7,6 +7,7 @@ import DayPicker from '../../../../components/shared/DayPicker';
 import DayNav from '../../../../components/shared/DayNav';
 import ShareButtons from '../../../../components/shared/ShareButtons';
 import { fetchJobsByDay } from '../../../../lib/data';
+import { jobStatus, JOB_STATUS_CLASS, JOB_STATUS_LABEL } from '../../../../lib/jobExpiry';
 import { parseDay, formatDay, todayPKT } from '../../../../lib/dayRange';
 import { shareMetadata } from '../../../../lib/shareImage';
 import { ldJson, breadcrumbLd, SITE_URL } from '../../../../lib/structuredData';
@@ -85,6 +86,7 @@ export default async function JobsDayPage({ params }: Props) {
                     <div className="w-12 h-12 flex-shrink-0 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center"><Building2 className="w-5 h-5 text-white" /></div>
                   )}
                   <div className="min-w-0 flex-1">
+                    {(() => { const st = jobStatus(job.expires_at, job.apply_status); return <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold inline-block mb-1 ${JOB_STATUS_CLASS[st]}`}>{JOB_STATUS_LABEL[st]}</span>; })()}
                     <h2 className="font-semibold text-sm text-[#1e3a5f] dark:text-white group-hover:text-[#7c3aed] transition leading-snug">{job.title}</h2>
                     <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{job.company}{job.location ? ` · ` : ''}{job.location && <span className="inline-flex items-center gap-0.5"><MapPin className="w-3 h-3" />{job.location}</span>}</p>
                   </div>
