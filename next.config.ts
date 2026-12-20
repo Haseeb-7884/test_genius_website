@@ -68,10 +68,15 @@ const nextConfig: NextConfig = {
     // site does NOT forward any path to the React portal.
     // Exception: typing testgenius.pk/login always opens the portal's login
     // page (a shortcut for staff; no link to it is shown anywhere on the site).
-    // Permanent (301) redirect for a mistyped blog slug ("criterta").
-    const slugFix = { source: '/blog/pm-youth-chromebook-scheme-criterta-2026', destination: '/blog/pm-youth-chromebook-scheme-criteria-2026', permanent: true };
+    // Deleted / merged articles: a true 301 (statusCode) to the page that replaced them.
+    // Chromebook: the keeper is the "criteria" slug; the mistyped "criterta" duplicate was deleted.
+    const slugFix = { source: '/blog/pm-youth-chromebook-scheme-criterta-2026', destination: '/blog/pm-youth-chromebook-scheme-criteria-2026', statusCode: 301 as const };
     // Older address of the same article, still linked from outside (Search Console 404, Dec 2026).
-    const chromebookOld = { source: '/blog/pm-youth-chromebook-scheme-2026', destination: '/blog/pm-youth-chromebook-scheme-criteria-2026', permanent: true };
+    const chromebookOld = { source: '/blog/pm-youth-chromebook-scheme-2026', destination: '/blog/pm-youth-chromebook-scheme-criteria-2026', statusCode: 301 as const };
+    // Honhaar: duplicate article deleted; the keeper is cm-punjab-honhaar-scholarship-2026.
+    const honhaarDup = { source: '/blog/cm-punjab-honhaar-scholarship-eligibility-2026', destination: '/blog/cm-punjab-honhaar-scholarship-2026', statusCode: 301 as const };
+    // NTS December guide merged into its job post (20 Dec 2026) and deleted.
+    const ntsGuideMerged = { source: '/blog/nts-jobs-december-2026-guide-eligibility-apply', destination: '/jobs/nts-jobs-december-2026-4-posts-apply-by-23-december', statusCode: 301 as const };
     // /privacy-policy is the URL AdSense/Google look for — one page, one address (301 to /privacy).
     const privacyAlias = { source: '/privacy-policy', destination: '/privacy', permanent: true };
     // Same for the Terms page: /terms-and-conditions (a common guess) lands on /terms.
@@ -79,10 +84,12 @@ const nextConfig: NextConfig = {
     // Empty duplicate subject record: the real General Knowledge subject is general-knowledge-2.
     const gkFix = { source: '/subject/general-knowledge', destination: '/subject/general-knowledge-2', permanent: true };
     const loginShortcut = { source: '/login', destination: `${REACT_APP}/login`, permanent: false };
-    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [slugFix, chromebookOld, gkFix, privacyAlias, termsAlias, loginShortcut];
+    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [slugFix, chromebookOld, honhaarDup, ntsGuideMerged, gkFix, privacyAlias, termsAlias, loginShortcut];
     return [
       slugFix,
       chromebookOld,
+      honhaarDup,
+      ntsGuideMerged,
       gkFix,
       termsAlias,
       privacyAlias,
