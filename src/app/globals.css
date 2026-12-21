@@ -194,3 +194,32 @@ a[href]:active { opacity: 0.85; }
 @keyframes nlShine { 0%, 70% { transform: translateX(0) skewX(-12deg); } 100% { transform: translateX(520%) skewX(-12deg); } }
 .tg-nl-shine { animation: nlShine 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .tg-nl-shine, .tg-nl-card .animate-blob-1, .tg-nl-card .animate-blob-2, .tg-nl-card .animate-ping { animation: none; } }
+
+/* ── Custom scrollbars (whole site: page, pop-ups, tables, sidebars, chat) ──────────────────
+   Brand-tinted, thin and rounded, with a transparent track so they blend with any background
+   in light and dark mode instead of the grey system bar. Two layers:
+   - scrollbar-color / scrollbar-width: Firefox and current Chrome/Edge.
+   - ::-webkit-scrollbar: Safari and older Chromium. */
+:root {
+  --tg-scroll-thumb: rgba(124, 58, 237, 0.35);
+  --tg-scroll-thumb-hover: rgba(124, 58, 237, 0.6);
+  --tg-scroll-track: transparent;
+}
+.dark {
+  --tg-scroll-thumb: rgba(167, 139, 250, 0.35);
+  --tg-scroll-thumb-hover: rgba(167, 139, 250, 0.6);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tg-scroll-thumb) var(--tg-scroll-track);
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--tg-scroll-track); }
+::-webkit-scrollbar-thumb {
+  background-color: var(--tg-scroll-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--tg-scroll-thumb-hover); }
+::-webkit-scrollbar-corner { background: transparent; }

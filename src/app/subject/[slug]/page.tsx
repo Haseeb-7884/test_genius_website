@@ -165,7 +165,7 @@ export default async function SubjectPage({ params }: Props) {
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Last updated: {new Date(subject.updated_at || subject.created_at || Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}</p>
           {subject.description && /<[a-z][\s\S]*>/i.test(subject.description)
             ? <div className="text-gray-600 dark:text-gray-400 mb-6 [&_a]:text-[#7c3aed] [&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(subject.description) }} />
-            : <ExpandableDescription title={subject.name} className="text-gray-600 dark:text-gray-400" wrapperClassName="mb-6" text={subject.description || `Practice MCQs and read articles about ${subject.name}`} />}
+            : <ExpandableDescription desktopClamp title={subject.name} className="text-gray-600 dark:text-gray-400" wrapperClassName="mb-6" text={subject.description || `Practice MCQs and read articles about ${subject.name}`} />}
 
           <div className="mb-5"><ShareButtons url={`https://testgenius.pk/subject/${subject.slug}`} title={`${mcqName(subject.name)} MCQs with Answers — TestGenius`} /></div>
 
