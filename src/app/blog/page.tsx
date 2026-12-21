@@ -9,6 +9,7 @@ import { fetchBlogsListData, fetchContentCategoriesPublic, BlogSort } from '../.
 import DayPicker from '../../components/shared/DayPicker';
 import SearchSortBar from '../../components/shared/SearchSortBar';
 import CategoryChips from '../../components/shared/CategoryChips';
+import PagerNav from '../../components/shared/PagerNav';
 
 const baseMetadata: Metadata = {
   title: 'Blog — Expert Articles & Guides',
@@ -141,21 +142,8 @@ export default async function BlogListPage({ searchParams }: Props) {
               })}
             </div>
 
-            {totalPages > 1 && (
-              <div className="flex justify-center gap-2 mt-10">
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <Link prefetch={false}
-                    key={i}
-                    href={pageHref('/blog', i, search, category, sort)}
-                    className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition ${
-                      i === page ? 'bg-[#7c3aed] text-white shadow-lg shadow-purple-900/20' : 'border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
-                    }`}
-                  >
-                    {i + 1}
-                  </Link>
-                ))}
-              </div>
-            )}
+            {/* At most 5 page numbers, with First / Prev and Next / Last (see PagerNav). */}
+            <PagerNav page={page} totalPages={totalPages} href={(i) => pageHref('/blog', i, search, category, sort)} />
           </>
         )}
       </div>
