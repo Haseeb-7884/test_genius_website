@@ -3,7 +3,7 @@ import { mcqName } from '../../../lib/mcqName';
 import ExpandableDescription from '../../../components/shared/ExpandableDescription';
 import { sanitizeHtml } from '../../../lib/sanitizeHtml';
 import { shareMetadata } from '../../../lib/shareImage';
-import { mixPhrase, levelsClause, countsList, subjectGuide, isTemplateMeta, topicsFromIntro, topicsFromMeta, subjectMeta, clipMeta } from '../../../lib/mcqText';
+import { mixPhrase, levelsClause, countsList, subjectGuide, isTemplateMeta, topicsFromIntro, topicsFromMeta, subjectMeta, clipMeta, stripIntroDate } from '../../../lib/mcqText';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -115,7 +115,7 @@ export default async function SubjectPage({ params }: Props) {
   ] : [];
 
   // When the content team has written a full description for this subject, the generic count-based blocks are not repeated.
-  const descText = (subject.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const descText = stripIntroDate(subject.description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   const hasUniqueDescription = descText.length >= 600;
 
   const jsonLd = [
@@ -164,8 +164,8 @@ export default async function SubjectPage({ params }: Props) {
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">{subject.name}</h1>
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Last updated: {new Date(subject.updated_at || subject.created_at || Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}</p>
           {subject.description && /<[a-z][\s\S]*>/i.test(subject.description)
-            ? <div className="text-gray-600 dark:text-gray-400 mb-6 [&_a]:text-[#7c3aed] [&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(subject.description) }} />
-            : <ExpandableDescription desktopClamp title={subject.name} className="text-gray-600 dark:text-gray-400" wrapperClassName="mb-6" text={subject.description || `Practice MCQs and read articles about ${subject.name}`} />}
+            ? <div className="text-gray-600 dark:text-gray-400 mb-6 [&_a]:text-[#7c3aed] [&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(stripIntroDate(subject.description)) }} />
+            : <ExpandableDescription desktopClamp title={subject.name} className="text-gray-600 dark:text-gray-400" wrapperClassName="mb-6" text={stripIntroDate(subject.description) || `Practice MCQs and read articles about ${subject.name}`} />}
 
           <div className="mb-5"><ShareButtons url={`https://testgenius.pk/subject/${subject.slug}`} title={`${mcqName(subject.name)} MCQs with Answers — TestGenius`} /></div>
 

@@ -1,4 +1,4 @@
-import { levelsClause, isTemplateMeta, clipMeta } from '../../../lib/mcqText';
+import { levelsClause, isTemplateMeta, clipMeta, stripIntroDate } from '../../../lib/mcqText';
 import { mcqName } from '../../../lib/mcqName';
 import type { Metadata } from 'next';
 import { filteredRobots } from '../../../lib/filterRobots';
@@ -178,7 +178,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
           </Link>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">{category.name}</h1>
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Last updated: {new Date(category.updated_at || category.created_at || Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}</p>
-          <ExpandableDescription title={category.name} className="text-gray-600 dark:text-gray-400" text={category.description || `${visibleSubs.length} subjects, ${totalMCQs.toLocaleString()} MCQs`} />
+          <ExpandableDescription title={category.name} className="text-gray-600 dark:text-gray-400" text={stripIntroDate(category.description) || `${visibleSubs.length} subjects, ${totalMCQs.toLocaleString()} MCQs`} />
           <div className="mt-5"><ShareButtons url={`https://testgenius.pk/categories/${category.slug}`} title={`${mcqName(category.name)} MCQs with Answers — TestGenius`} /></div>
         </div>
       </div>

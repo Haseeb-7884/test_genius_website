@@ -87,6 +87,21 @@ export function subjectMeta(o: { name: string; slug: string; parent?: string | n
   return frames[h % frames.length];
 }
 
+/**
+ * Removes a "Last updated: 8 December 2026" written inside an intro text. The page already shows its
+ * own "Last updated" date above the intro, so a second, different date would confuse readers and Google.
+ * Works on plain text and on simple HTML (a paragraph that holds only that line is removed too).
+ */
+export function stripIntroDate(text: string | null | undefined): string {
+  if (!text) return '';
+  const date = String.raw`last\s+updated\s*:?\s*(?:\d{1,2}\s+[a-z]+\s+\d{4}|[a-z]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})\.?`;
+  return text
+    .replace(new RegExp(String.raw`<p[^>]*>\s*` + date + String.raw`\s*</p>`, 'gi'), '')
+    .replace(new RegExp(String.raw`\s*` + date, 'gi'), '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
 /** Meta description cut to 158 characters at a word boundary (never mid-word). */
 export function clipMeta(text: string, max = 158): string {
   const t = text.replace(/\s+/g, ' ').trim();

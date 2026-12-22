@@ -48,6 +48,14 @@ const steps = [
 const SECTION = 'py-12 sm:py-16 px-4 sm:px-6';
 const WHITE = 'bg-white dark:bg-[#0f172a]';
 const GREY = 'bg-gray-50 dark:bg-[#0b1224] border-y border-gray-100 dark:border-gray-800';
+// Four short points taken from the mission text (no new claims).
+const MISSION_POINTS = [
+  { icon: Users, title: 'For every candidate', text: 'NTS, CSS, PPSC, FPSC, MDCAT and admission tests.', tint: 'bg-purple-100 text-[#7c3aed] dark:bg-purple-500/20 dark:text-purple-300' },
+  { icon: Heart, title: 'Always free', text: 'No fees, no paywalls and no account needed.', tint: 'bg-pink-100 text-pink-600 dark:bg-pink-500/20 dark:text-pink-300' },
+  { icon: Zap, title: 'Updated regularly', text: 'New MCQs, guides and job listings added often.', tint: 'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300' },
+  { icon: BadgeCheck, title: 'Mistakes corrected', text: 'Every reported error is reviewed and fixed.', tint: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300' },
+];
+
 const CARD = 'rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-5 sm:p-6';
 
 function SectionHead({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub?: string }) {
@@ -79,18 +87,19 @@ export default function AboutPage() {
       <header className="relative overflow-hidden bg-gradient-to-br from-[#1e3a5f] via-[#2b2f77] to-[#7c3aed] text-white">
         <div className="absolute -top-24 -right-16 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-16 w-80 h-80 rounded-full bg-purple-300/20 blur-3xl pointer-events-none" />
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 text-center">
+        <div className="relative max-w-3xl lg:max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 text-center">
           <span className="inline-block px-4 py-1.5 rounded-full bg-white/15 text-xs sm:text-sm font-medium mb-4 sm:mb-5">About us</span>
-          <h1 className="text-[1.75rem] sm:text-4xl lg:text-5xl font-bold leading-[1.2] tracking-tight mb-4 [text-wrap:balance]">
+          {/* Large screens: heading on one line, and the description below spans about the same width, so the two line up. */}
+          <h1 className="text-[1.75rem] sm:text-4xl lg:text-5xl xl:text-[2.25rem] xl:whitespace-nowrap font-bold leading-[1.2] tracking-tight mb-4 [text-wrap:balance]">
             Helping Pakistan prepare, one question at a time
           </h1>
-          <p className="max-w-xl mx-auto text-purple-100 text-sm sm:text-base lg:text-lg leading-relaxed [text-wrap:pretty]">
+          <p className="max-w-xl lg:max-w-3xl xl:max-w-[50rem] mx-auto text-purple-100 text-sm sm:text-base lg:text-lg leading-relaxed [text-wrap:pretty]">
             TestGenius is a free platform for MCQ practice, exam-preparation articles and job listings,
             built for students and job seekers across Pakistan.
           </p>
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-6 sm:mt-9 max-w-[15.5rem] sm:max-w-md mx-auto">
-            <Link prefetch={false} href="/categories" className="px-2 sm:px-6 py-2 sm:py-3 rounded-xl bg-white text-[#1e3a5f] text-sm sm:text-base font-semibold text-center hover:bg-gray-100 transition">Start practicing</Link>
-            <Link prefetch={false} href="/contact" className="px-2 sm:px-6 py-2 sm:py-3 rounded-xl border border-white/40 text-white text-sm sm:text-base font-semibold text-center hover:bg-white/10 transition">Contact us</Link>
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mt-6 sm:mt-9 max-w-[15.5rem] sm:max-w-md lg:max-w-xs mx-auto">
+            <Link prefetch={false} href="/categories" className="px-2 sm:px-6 py-2 sm:py-3 lg:py-2.5 rounded-xl bg-white text-[#1e3a5f] text-sm sm:text-base lg:text-[15px] font-semibold text-center hover:bg-gray-100 transition">Start practicing</Link>
+            <Link prefetch={false} href="/contact" className="px-2 sm:px-6 py-2 sm:py-3 lg:py-2.5 rounded-xl border border-white/40 text-white text-sm sm:text-base lg:text-[15px] font-semibold text-center hover:bg-white/10 transition">Contact us</Link>
           </div>
         </div>
       </header>
@@ -162,14 +171,30 @@ export default function AboutPage() {
 
       {/* Mission */}
       <section className={`${SECTION} ${GREY}`}>
-        <Reveal className="max-w-3xl mx-auto text-center">
-          <SectionHead title="Our mission" />
-          <p className="-mt-4 sm:-mt-6 text-gray-600 dark:text-gray-300 leading-relaxed text-base sm:text-lg">
-            TestGenius is for students and job seekers preparing for NTS, CSS, PPSC, FPSC, MDCAT and university
-            admission tests across Pakistan. Everything on the site is free to use and needs no account. New MCQs,
-            preparation guides and job listings are added regularly, and every reported mistake is reviewed and
-            corrected, so the material you practise with stays accurate and current.
-          </p>
+        {/* Compact two-part layout: mission statement card + four short points (2x2 on every screen). */}
+        <Reveal className="max-w-6xl mx-auto grid lg:grid-cols-5 gap-4 sm:gap-5 items-stretch">
+          <div className="lg:col-span-3 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1e3a5f] via-[#2b2f77] to-[#7c3aed] text-white p-5 sm:p-7 shadow-lg shadow-purple-900/10">
+            <div className="absolute -top-16 -right-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+            <div className="relative flex items-center gap-3 mb-3 sm:mb-4">
+              <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0"><Target className="w-5 h-5 sm:w-6 sm:h-6" /></span>
+              <h2 className="text-xl sm:text-2xl font-bold">Our mission</h2>
+            </div>
+            <p className="relative text-purple-50/95 leading-relaxed text-sm sm:text-base">
+              TestGenius is for students and job seekers preparing for NTS, CSS, PPSC, FPSC, MDCAT and university
+              admission tests across Pakistan. Everything on the site is free to use and needs no account. New MCQs,
+              preparation guides and job listings are added regularly, and every reported mistake is reviewed and
+              corrected, so the material you practise with stays accurate and current.
+            </p>
+          </div>
+          <ul className="lg:col-span-2 grid grid-cols-2 gap-3 sm:gap-4">
+            {MISSION_POINTS.map(({ icon: Icon, title, text, tint }) => (
+              <li key={title} className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1e293b] p-3.5 sm:p-4 flex flex-col gap-2 shadow-sm">
+                <span className={`w-9 h-9 rounded-lg flex items-center justify-center ${tint}`}><Icon className="w-[18px] h-[18px]" /></span>
+                <h3 className="text-sm sm:text-[15px] font-bold text-[#1e3a5f] dark:text-white leading-snug">{title}</h3>
+                <p className="text-xs sm:text-[13px] text-gray-500 dark:text-gray-400 leading-snug">{text}</p>
+              </li>
+            ))}
+          </ul>
         </Reveal>
       </section>
 
