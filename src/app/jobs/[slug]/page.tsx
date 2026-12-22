@@ -95,8 +95,9 @@ export default async function JobDetailPage({ params }: Props) {
   ]);
 
   // JobPosting: full address (country), closing date, salary when parseable.
+  // Google asks for JobPosting data to be removed once a job has closed, so closed jobs keep only breadcrumb/FAQ.
   const jsonLd = [
-    jobPostingLd(job, metaDescription(job.meta_description || job.description)),
+    ...(closed ? [] : [jobPostingLd(job, metaDescription(job.meta_description || job.description))]),
     breadcrumbLd([
       { name: 'Home', path: '/' },
       { name: 'Jobs', path: '/jobs' },
