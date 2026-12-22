@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
   },
-  // Ties the site to the AdSense account for the application review. (ads.txt is added after approval.)
+  // Ties the site to the AdSense account for the application review (ads.txt is served at /ads.txt).
   other: { 'google-adsense-account': `ca-${ADSENSE_PUB_ID}` },
   openGraph: {
     siteName: 'TestGenius',
