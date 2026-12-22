@@ -692,6 +692,8 @@ export interface JobPost extends JobListItem {
   meta_description?: string | null;
   content_category_id?: string | null;
   banner_image_url?: string | null;
+  attachment_url?: string | null;
+  attachment_name?: string | null;
   expires_at?: string | null;
   quick_answer?: string | null;
   faqs?: { question: string; answer: string }[] | null;

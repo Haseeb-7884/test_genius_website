@@ -4,6 +4,7 @@ import { readTimeLabel } from '../../../lib/readTime';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SmartImage from '../../../components/shared/SmartImage';
+import OfficialAdvertisement from '../../../components/jobs/OfficialAdvertisement';
 import { jobStatus, JOB_STATUS_CLASS, JOB_STATUS_LABEL } from '../../../lib/jobExpiry';
 import { bylineName } from '../../../lib/byline';
 import { notFound } from 'next/navigation';
@@ -211,6 +212,8 @@ export default async function JobDetailPage({ params }: Props) {
                   <div className="tg-content prose max-w-none min-w-0 break-words" dangerouslySetInnerHTML={{ __html: requirementsHtml }} />
                 </>
               )}
+
+              <OfficialAdvertisement url={job.attachment_url} name={job.attachment_name} title={job.title} />
 
               {!closed && (
               <div className="flex items-center gap-3 flex-wrap pt-6 mt-6 border-t border-gray-100 dark:border-gray-700">
