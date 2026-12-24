@@ -29,7 +29,7 @@ export default function OfficialAdvertisement({ url, name, title }: { url?: stri
   const btn = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer';
 
   return (
-    <section aria-labelledby="official-ad" className="mt-6 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-white/[0.03] p-4 sm:p-5">
+    <section aria-labelledby="official-ad" className="mt-6 min-w-0 max-w-full overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-white/[0.03] p-4 sm:p-5">
       <div className="flex items-center gap-3 mb-3">
         <span className="flex-shrink-0 w-9 h-9 rounded-xl bg-[#7c3aed]/10 text-[#7c3aed] dark:text-purple-300 flex items-center justify-center">
           <Newspaper className="w-5 h-5" />
@@ -41,14 +41,14 @@ export default function OfficialAdvertisement({ url, name, title }: { url?: stri
       </div>
 
       {image ? (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="block rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0a0f1e] cursor-zoom-in" title="Open full size">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="block w-full max-w-full rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0a0f1e] cursor-zoom-in" title="Open full size">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={cld ? cloudinaryTransform(url, 'f_auto,q_auto,c_limit,w_900') : url}
             alt={`Official advertisement: ${title}`}
             loading="lazy"
             decoding="async"
-            className="w-full h-auto max-h-[28rem] object-contain mx-auto"
+            className="block w-full max-w-full h-auto max-h-[28rem] object-contain"
           />
         </a>
       ) : (

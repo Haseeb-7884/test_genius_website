@@ -122,7 +122,7 @@ export default async function JobDetailPage({ params }: Props) {
           <ArrowLeft className="w-3.5 h-3.5" /> All Jobs
         </Link>
 
-        <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] gap-8 xl:gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] gap-8 xl:gap-12">
           <article className="min-w-0">
             {job.banner_image_url && (
               // Fixed 1200×630 box: the space is reserved before the image arrives, so nothing below it jumps
@@ -174,7 +174,7 @@ export default async function JobDetailPage({ params }: Props) {
               {keyFacts.length > 0 && (
                 <section aria-label="Key facts" className="mb-6 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-white/[0.03] p-4 sm:p-5">
                   <h2 className="text-sm font-bold text-[#1e3a5f] dark:text-white mb-3">Key facts</h2>
-                  <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
                     {keyFacts.map(([label, value]) => (
                       <div key={label} className="min-w-0">
                         <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{label}</dt>
@@ -252,7 +252,7 @@ export default async function JobDetailPage({ params }: Props) {
             <div className="mt-6"><CommentsSection jobId={job.id} /></div>
           </article>
 
-          <StickySidebar className="space-y-5">
+          <StickySidebar className="min-w-0 space-y-5">
             {subject && (
               <div className="min-w-0 bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
