@@ -18,7 +18,8 @@ import { QuickAnswer, FaqSection } from '../../../components/shared/AnswerBlocks
 import { optimizeContentHtml } from '../../../lib/images';
 import { withRealTitles } from '../../../lib/contentLinkTitles';
 import { buildToc, promoteLabelHeadings } from '../../../lib/toc';
-import { bylineName } from '../../../lib/byline';
+import { bylineName, DEFAULT_AUTHOR } from '../../../lib/byline';
+import { AUTHOR_PATH } from '../../../lib/author';
 import { shareMetadata } from '../../../lib/shareImage';
 import { articleLd, breadcrumbLd, faqLd, ldJson } from '../../../lib/structuredData';
 
@@ -84,7 +85,7 @@ export default async function BlogPostPage({ params }: Props) {
           <ArrowLeft className="w-3.5 h-3.5" /> All Articles
         </Link>
 
-        <div className="grid lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] gap-8 xl:gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.33fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2.6fr)_minmax(0,1fr)] gap-8 xl:gap-12">
           {/* Main article */}
           <article className="min-w-0">
             {blog.cover_image_url && (
@@ -108,7 +109,7 @@ export default async function BlogPostPage({ params }: Props) {
             <h1 className="text-2xl sm:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-4 leading-tight break-words">{blog.title}</h1>
 
             <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-6 sm:mb-8 pb-4 sm:pb-6 border-b border-gray-100 dark:border-gray-700">
-              <span>By {byline}</span>
+              <span>By {byline === DEFAULT_AUTHOR ? <Link prefetch={false} href={AUTHOR_PATH} rel="author" className="font-medium text-[#7c3aed] hover:underline">{byline}</Link> : byline}</span>
               <span>·</span>
               <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{new Date(blog.published_at || blog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
               <span>·</span>
@@ -151,7 +152,7 @@ export default async function BlogPostPage({ params }: Props) {
           </article>
 
           {/* Sidebar — related MCQs + jobs, matching the original React app's cross-linking */}
-          <StickySidebar className="space-y-5">
+          <StickySidebar className="min-w-0 space-y-5">
             {PORTAL_LINKS_ENABLED && blog.subcategory_id && subcategoryName && (
               <div className="min-w-0 bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />

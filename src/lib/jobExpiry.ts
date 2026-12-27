@@ -43,3 +43,14 @@ export function lastDateShort(expiresAt?: string | null): string {
 export function isJobClosed(expiresAt?: string | null): boolean {
   return !!expiresAt && new Date(expiresAt).getTime() <= Date.now() - CLOSE_AFTER_MS;
 }
+
+// Jobs whose last date passed this many days ago stay on the site (for reference) but are kept out of
+// Google search, so Google mostly sees pages that are still useful. Change the number here only.
+export const LONG_CLOSED_DAYS = 60;
+
+/** True when the job's last date was more than LONG_CLOSED_DAYS ago (jobs without a date never qualify). */
+export function isLongClosed(expiresAt?: string | null): boolean {
+  if (!expiresAt) return false;
+  const closedAt = new Date(expiresAt).getTime() + CLOSE_AFTER_MS;
+  return Number.isFinite(closedAt) && Date.now() - closedAt > LONG_CLOSED_DAYS * 24 * 60 * 60 * 1000;
+}

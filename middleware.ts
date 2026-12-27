@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest, type NextFetchEvent } from 'next/server';
 import { classifyBot } from './src/lib/botDetect';
+import { findSlugRedirect } from './src/lib/slugRedirects';
 
 // Robots and AI agents never run the page's JavaScript, so the visitor tracker cannot see them.
 // They are counted here instead: one tiny counter update per page they fetch (per day, per bot),
@@ -42,6 +43,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
   logBotVisit(request, event);
+  // A blog or job whose address was changed or deleted in the portal: 301 to its new home.
+  const moved = await findSlugRedirect(pathname);
+  if (moved) return NextResponse.redirect(new URL(moved, request.url), 301);
   const catMatch = pathname.match(/^\/categories\/([^/]+)$/);
   const subMatch = pathname.match(/^\/subject\/([^/]+)$/);
   const idMatch = catMatch || subMatch;

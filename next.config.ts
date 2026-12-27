@@ -81,18 +81,28 @@ const nextConfig: NextConfig = {
     // NTS December guide merged into its job post (20 Dec 2026) and deleted.
     const ntsGuideMerged = { source: '/blog/nts-jobs-december-2026-guide-eligibility-apply', destination: '/jobs/nts-jobs-december-2026-4-posts-apply-by-23-december', statusCode: 301 as const };
     // /privacy-policy is the URL AdSense/Google look for — one page, one address (301 to /privacy).
+    // Old MacBook / laptop scheme addresses (client report 27 Dec 2026: returning 404) -> the current MacBook guide.
+    const laptopOld = { source: '/blog/pm-laptop-scheme-macbook-students-2026', destination: '/blog/maryam-nawaz-macbook-for-students-cm-punjab-laptop-scheme-2026', statusCode: 301 as const };
+    const laptopApply = { source: '/blog/pm-laptop-scheme-apply-online-2026', destination: '/blog/maryam-nawaz-macbook-for-students-cm-punjab-laptop-scheme-2026', statusCode: 301 as const };
+    // Deleted posts found in the visitor log (27 Dec 2026), sent to the closest live page.
+    const laptopGuide = { source: '/blog/pm-laptop-scheme-2026-complete-guide', destination: '/blog/maryam-nawaz-macbook-for-students-cm-punjab-laptop-scheme-2026', statusCode: 301 as const };
+    const armyJob = { source: '/jobs/pakistan-army-soldier-jobs-2026-sepoy-clerk-military-police', destination: '/jobs', statusCode: 301 as const };
     const privacyAlias = { source: '/privacy-policy', destination: '/privacy', permanent: true };
     // Same for the Terms page: /terms-and-conditions (a common guess) lands on /terms.
     const termsAlias = { source: '/terms-and-conditions', destination: '/terms', permanent: true };
     // Empty duplicate subject record: the real General Knowledge subject is general-knowledge-2.
     const gkFix = { source: '/subject/general-knowledge', destination: '/subject/general-knowledge-2', permanent: true };
     const loginShortcut = { source: '/login', destination: `${REACT_APP}/login`, permanent: false };
-    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [slugFix, chromebookOld, honhaarDup, ntsGuideMerged, gkFix, privacyAlias, termsAlias, loginShortcut];
+    if (process.env.NEXT_PUBLIC_PORTAL_LINKS_ENABLED !== 'true') return [slugFix, chromebookOld, honhaarDup, ntsGuideMerged, laptopOld, laptopApply, laptopGuide, armyJob, gkFix, privacyAlias, termsAlias, loginShortcut];
     return [
       slugFix,
       chromebookOld,
       honhaarDup,
       ntsGuideMerged,
+      laptopOld,
+      laptopApply,
+      laptopGuide,
+      armyJob,
       gkFix,
       termsAlias,
       privacyAlias,

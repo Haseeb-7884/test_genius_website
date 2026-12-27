@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BookOpenCheck, Newspaper, Briefcase, ShieldCheck, Target, Heart, Zap, Users, ArrowRight, GraduationCap, Code2, BadgeCheck, Quote, MessageSquare } from 'lucide-react';
 import { ldJson, breadcrumbLd, SITE_URL } from '../../lib/structuredData';
 import Reveal from '../../components/home/Reveal';
+import { AUTHOR_PATH } from '../../lib/author';
 
 export const metadata: Metadata = {
   // The layout adds "| TestGenius", so the brand appears only once: "About Us | TestGenius".
@@ -124,6 +125,7 @@ export default function AboutPage() {
                   <div className="relative min-w-0 lg:absolute lg:inset-x-0 lg:bottom-0 lg:bg-gradient-to-t lg:from-black/75 lg:via-black/40 lg:to-transparent lg:px-6 lg:pt-20 lg:pb-6 lg:text-left">
                     <h3 className="text-xl lg:text-2xl font-bold leading-snug">Muhammad Adnan</h3>
                     <p className="inline-flex items-center gap-1.5 text-sm text-purple-200 mt-1"><BadgeCheck className="w-4 h-4 flex-shrink-0" /> Founder, TestGenius</p>
+                    <Link prefetch={false} href={AUTHOR_PATH} className="block w-fit text-xs sm:text-sm font-semibold text-white underline underline-offset-2 mt-1.5 hover:text-purple-100">View author profile →</Link>
                   </div>
                 </div>
 

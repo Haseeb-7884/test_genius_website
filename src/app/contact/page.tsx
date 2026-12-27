@@ -40,6 +40,9 @@ export default async function ContactPage() {
           <p className="max-w-2xl mx-auto text-purple-100 text-base md:text-lg">
             Questions, corrections or ideas for TestGenius? Pick the way that suits you below.
           </p>
+          <p className="max-w-2xl mx-auto mt-3 text-sm text-purple-200">
+            TestGenius is a 100% online platform run from Pakistan, with no walk-in office. Reach us by email, WhatsApp or the form below.
+          </p>
         </div>
       </div>
 

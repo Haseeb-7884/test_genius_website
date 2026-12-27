@@ -1,6 +1,7 @@
 import { plainText } from './seoText';
 import { mcqName } from './mcqName';
 import { bylineName, DEFAULT_AUTHOR } from './byline';
+import { AUTHOR_PATH } from './author';
 
 // Builders for the JSON-LD that search engines and answer engines read.
 // Only fields that are really known are emitted (Google penalises made-up or
@@ -106,7 +107,7 @@ export function articleLd(b: ArticleInput, description: string, section?: string
     dateModified: isoOrUndef(b.updated_at || b.published_at || b.created_at),
     // Same name as the visible byline (lib/byline.ts), as a Person (E-E-A-T: identifiable authorship).
     author: bylineName(b.author_name) === DEFAULT_AUTHOR
-      ? { '@type': 'Person', name: DEFAULT_AUTHOR, url: `${SITE_URL}/about` }
+      ? { '@type': 'Person', name: DEFAULT_AUTHOR, url: `${SITE_URL}${AUTHOR_PATH}` }
       : { '@type': 'Person', name: bylineName(b.author_name) },
     publisher: publisherLd(),
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },

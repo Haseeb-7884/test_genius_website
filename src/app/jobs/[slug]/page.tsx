@@ -5,8 +5,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SmartImage from '../../../components/shared/SmartImage';
 import OfficialAdvertisement from '../../../components/jobs/OfficialAdvertisement';
-import { jobStatus, JOB_STATUS_CLASS, JOB_STATUS_LABEL } from '../../../lib/jobExpiry';
-import { bylineName } from '../../../lib/byline';
+import { jobStatus, isLongClosed, JOB_STATUS_CLASS, JOB_STATUS_LABEL } from '../../../lib/jobExpiry';
+import { bylineName, DEFAULT_AUTHOR } from '../../../lib/byline';
+import { AUTHOR_PATH } from '../../../lib/author';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Building2, MapPin, Calendar, ExternalLink, Mail, Phone, MessageCircle, Brain, FileText, Star } from 'lucide-react';
 import { fetchJobBySlugData } from '../../../lib/data';
@@ -56,8 +57,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: `/jobs/${slug}` },
     ...shareMetadata({ title: seoTitle, description, path: `/jobs/${slug}`, image: job.banner_image_url || job.company_logo_url, type: 'website' }),
-    // Per-page setting from the admin ("Hide from Google"); never a default.
-    ...(job.noindex ? { robots: { index: false, follow: true } } : {}),
+    // Per-page setting from the admin ("Hide from Google"), or automatic once the last date is
+    // more than 60 days old (the page stays online; only Google search leaves it out).
+    ...(job.noindex || isLongClosed(job.expires_at) ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -165,7 +167,7 @@ export default async function JobDetailPage({ params }: Props) {
                 <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> Posted {new Date(job.published_at || job.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}{job.updated_at && new Date(job.updated_at).getTime() - new Date(job.published_at || job.created_at).getTime() > 86400000 ? ` · Updated ${new Date(job.updated_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}` : ''}</span>
               </div>
 
-              {byline && <p className="text-sm text-gray-500 dark:text-gray-400 -mt-3 mb-4">By {byline}</p>}
+              {byline && <p className="text-sm text-gray-500 dark:text-gray-400 -mt-3 mb-4">By {byline === DEFAULT_AUTHOR ? <Link prefetch={false} href={AUTHOR_PATH} rel="author" className="font-medium text-[#7c3aed] hover:underline">{byline}</Link> : byline}</p>}
 
               <div className="mb-5"><ShareButtons url={`https://testgenius.pk/jobs/${slug}`} title={job.title} /></div>
 
