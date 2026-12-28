@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import SmartImage from '../../../components/shared/SmartImage';
 import OfficialAdvertisement from '../../../components/jobs/OfficialAdvertisement';
-import { jobStatus, isLongClosed, JOB_STATUS_CLASS, JOB_STATUS_LABEL } from '../../../lib/jobExpiry';
+import { jobStatus, isLongClosed, isThinClosed, JOB_STATUS_CLASS, JOB_STATUS_LABEL } from '../../../lib/jobExpiry';
 import { bylineName, DEFAULT_AUTHOR } from '../../../lib/byline';
 import { AUTHOR_PATH } from '../../../lib/author';
 import { notFound } from 'next/navigation';
@@ -57,9 +57,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: `/jobs/${slug}` },
     ...shareMetadata({ title: seoTitle, description, path: `/jobs/${slug}`, image: job.banner_image_url || job.company_logo_url, type: 'website' }),
-    // Per-page setting from the admin ("Hide from Google"), or automatic once the last date is
-    // more than 60 days old (the page stays online; only Google search leaves it out).
-    ...(job.noindex || isLongClosed(job.expires_at) ? { robots: { index: false, follow: true } } : {}),
+    // Per-page setting from the admin ("Hide from Google"), or automatic: the last date is more than
+    // 60 days old, or the job is closed with under 300 words of text. The page stays online; only
+    // Google search leaves it out.
+    ...(job.noindex || isLongClosed(job.expires_at) || isThinClosed(job) ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

@@ -54,3 +54,25 @@ export function isLongClosed(expiresAt?: string | null): boolean {
   const closedAt = new Date(expiresAt).getTime() + CLOSE_AFTER_MS;
   return Number.isFinite(closedAt) && Date.now() - closedAt > LONG_CLOSED_DAYS * 24 * 60 * 60 * 1000;
 }
+
+// A closed job whose main text (description + requirements) is shorter than this many words is a thin
+// page: it stays on the site for people who applied, but Google search leaves it out (AdSense prep, Dec 2026).
+// Expanding the post above this length brings it back to Google automatically.
+export const THIN_CLOSED_WORDS = 300;
+
+/** Words of real text in the job's description + requirements (HTML tags and entities removed). */
+export function jobBodyWords(description?: string | null, requirements?: string | null): number {
+  const text = `${description || ''} ${requirements || ''}`
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&[a-z#0-9]+;/gi, ' ');
+  return text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/** Closed (by the admin's status or by its last date) and shorter than THIN_CLOSED_WORDS. */
+export function isThinClosed(job: { apply_status?: string | null; expires_at?: string | null; description?: string | null; requirements?: string | null }): boolean {
+  const status = job.apply_status || jobStatus(job.expires_at);
+  if (status !== 'closed' && status !== 'expired') return false;
+  return jobBodyWords(job.description, job.requirements) < THIN_CLOSED_WORDS;
+}
