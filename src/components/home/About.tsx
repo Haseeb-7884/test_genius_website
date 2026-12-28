@@ -15,7 +15,7 @@ const pointsFull = [
 ];
 
 const pointsNow = [
-  'Free MCQ practice by category and subject — no signup',
+  'Free MCQ practice by category and subject - no signup',
   'Instant answers with easy, medium and hard levels',
   'Exam-prep articles written for Pakistani test takers',
   'Latest job openings with last dates and how to apply',

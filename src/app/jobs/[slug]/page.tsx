@@ -81,7 +81,7 @@ export default async function JobDetailPage({ params }: Props) {
   const qaSaysClosed = /\b(closed|no longer accept\w*|has passed|have ended|expired|was the last date|last date (?:to apply )?was)\b/i.test(savedQa);
   const lastDateText = job.expires_at ? new Date(job.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const quickAnswer = closed && savedQa && !qaSaysClosed
-    ? `Applications for this job are closed${lastDateText ? ` — the last date was ${lastDateText}` : ''}. The details below are kept for reference; see our latest jobs for open positions.`
+    ? `Applications for this job are closed${lastDateText ? ` - the last date was ${lastDateText}` : ''}. The details below are kept for reference; see our latest jobs for open positions.`
     : savedQa;
   const byline = bylineName(job.author_name);
   // Key facts: only the fields the admin filled in; the last date comes from the date field.
@@ -131,7 +131,7 @@ export default async function JobDetailPage({ params }: Props) {
               // Fixed 1200×630 box: the space is reserved before the image arrives, so nothing below it jumps
               // (layout shift / CLS). object-contain still shows the whole image, whatever its real shape.
               <div className="relative w-full aspect-[1200/630] lg:max-w-[760px] lg:mx-auto rounded-xl sm:rounded-2xl overflow-hidden mb-5 sm:mb-6 bg-gray-100 dark:bg-black/20">
-                <SmartImage src={job.banner_image_url} alt={`${job.title} — ${job.company}`} width={1200} height={630} fill className="object-contain" sizes="(max-width: 1024px) 100vw, 760px" priority />
+                <SmartImage src={job.banner_image_url} alt={`${job.title} - ${job.company}`} width={1200} height={630} fill className="object-contain" sizes="(max-width: 1024px) 100vw, 760px" priority />
               </div>
             )}
             <div className="bg-white dark:bg-[#1e293b] rounded-xl sm:rounded-2xl border border-gray-100 dark:border-gray-700 p-4 sm:p-8 mb-6">

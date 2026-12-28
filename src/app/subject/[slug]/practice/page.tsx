@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     ...(subject
       ? {
-          title: `${subject.name} Practice Test — Free MCQs with Answers`,
+          title: `${subject.name} Practice Test - Free MCQs with Answers`,
           description: `Practise ${mcqName(subject.name)} MCQs free with instant answers on TestGenius. No signup needed.`,
         }
       : {}),

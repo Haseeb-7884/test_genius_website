@@ -13,7 +13,7 @@ import CategoryChips from '../../components/shared/CategoryChips';
 import PagerNav from '../../components/shared/PagerNav';
 
 const baseMetadata: Metadata = {
-  title: 'Jobs — Career Opportunities',
+  title: 'Jobs - Career Opportunities',
   description: 'Explore open job positions across every subject TestGenius covers. Find your next career opportunity today.',
   alternates: { canonical: '/jobs' },
   openGraph: { title: 'Jobs | TestGenius', url: '/jobs', type: 'website' },
@@ -35,7 +35,7 @@ const jobTypeBadge: Record<JobType, string> = {
 const sortOptions = [
   { value: 'newest', label: 'Newest First' },
   { value: 'featured', label: 'Featured First' },
-  { value: 'company', label: 'Company A–Z' },
+  { value: 'company', label: 'Company A-Z' },
 ];
 
 interface Props {
@@ -92,7 +92,7 @@ export default async function JobsListPage({ searchParams }: Props) {
             <Briefcase className="w-3.5 h-3.5" /> Career Opportunities
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">All Jobs</h1>
-          <p className="text-gray-600 dark:text-gray-400">{total} job{total !== 1 ? 's' : ''} listed — newest first</p>
+          <p className="text-gray-600 dark:text-gray-400">{total} job{total !== 1 ? 's' : ''} listed - newest first</p>
         </div>
       </div>
 

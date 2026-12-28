@@ -765,7 +765,7 @@ async function fetchSubjectDetailDataUncached(subjectSlug: string): Promise<{
 
   const subResult = await supabase.from('categories').select('id, name, description, slug, parent_id, updated_at, created_at').eq('slug', subjectSlug).maybeSingle();
   if (subResult.error) console.error('[fetchSubjectDetailData] subcategory query failed:', subResult.error);
-  if (!subResult.error && !subResult.data) console.error(`[fetchSubjectDetailData] no category row found for slug: "${subjectSlug}" — check this slug actually exists in the categories table`);
+  if (!subResult.error && !subResult.data) console.error(`[fetchSubjectDetailData] no category row found for slug: "${subjectSlug}" - check this slug actually exists in the categories table`);
 
   const hiddenS = await hiddenSet();
   const subjectRaw = (subResult.data as Category) || null;

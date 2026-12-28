@@ -15,7 +15,7 @@ const products = [
   {
     name: 'ResumeGenius',
     tagline: 'AI-Powered, ATS-Friendly Resume Maker',
-    desc: 'Build a professional, ATS-optimized resume in minutes with AI guidance — free to use.',
+    desc: 'Build a professional, ATS-optimized resume in minutes with AI guidance - free to use.',
     href: 'https://resumeginiues.netlify.app/',
     domain: 'resumeginiues.netlify.app',
     icon: FileCheck2,

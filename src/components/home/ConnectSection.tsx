@@ -26,7 +26,7 @@ function InstagramLogo({ className }: { className?: string }) {
 export default function ConnectSection({ phone, whatsappNumber }: { phone: string; whatsappNumber: string }) {
   const wa = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi TestGenius, I have a question about')}`;
   const cards = [
-    { href: wa, name: 'WhatsApp', title: 'Chat with us', text: `${phone} — replies within minutes`, cta: 'Message us', Icon: WhatsAppLogo, grad: 'from-[#25D366] to-[#1DA851]', shadow: 'hover:shadow-emerald-900/25', ctaText: 'text-[#1DA851]' },
+    { href: wa, name: 'WhatsApp', title: 'Chat with us', text: `${phone} - replies within minutes`, cta: 'Message us', Icon: WhatsAppLogo, grad: 'from-[#25D366] to-[#1DA851]', shadow: 'hover:shadow-emerald-900/25', ctaText: 'text-[#1DA851]' },
     { href: WHATSAPP_CHANNEL_URL, name: 'WhatsApp Channel', title: 'Join our channel', text: 'Job alerts and exam updates, first', cta: 'Join', Icon: WhatsAppLogo, grad: 'from-[#128C7E] to-[#075E54]', shadow: 'hover:shadow-teal-900/25', ctaText: 'text-[#075E54]' },
     { href: SOCIAL_LINKS.facebook, name: 'Facebook', title: 'Follow our page', text: 'Daily MCQs, job alerts and exam tips', cta: 'Follow', Icon: FacebookLogo, grad: 'from-[#1877F2] to-[#0b57c9]', shadow: 'hover:shadow-blue-900/25', ctaText: 'text-[#1877F2]' },
     { href: SOCIAL_LINKS.instagram, name: 'Instagram', title: '@testgenius.pk', text: 'Study tips and updates in your feed', cta: 'Follow', Icon: InstagramLogo, grad: 'from-[#f58529] via-[#dd2a7b] to-[#8134af]', shadow: 'hover:shadow-pink-900/25', ctaText: 'text-[#dd2a7b]' },

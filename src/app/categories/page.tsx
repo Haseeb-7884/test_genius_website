@@ -12,7 +12,7 @@ export const revalidate = 60;
 
 const baseMetadata: Metadata = {
   title: 'Browse All Categories',
-  description: 'Explore every quiz category on TestGenius — organized by subject, with thousands of MCQs to practice across every topic.',
+  description: 'Explore every quiz category on TestGenius - organized by subject, with thousands of MCQs to practice across every topic.',
   alternates: { canonical: '/categories' },
   openGraph: { title: 'Browse All Categories | TestGenius', url: '/categories', type: 'website' },
 };
@@ -24,7 +24,7 @@ const categoryColors = [
 ];
 
 const sortOptions = [
-  { value: 'name', label: 'Name A–Z' },
+  { value: 'name', label: 'Name A-Z' },
   { value: 'mcqs', label: 'Most MCQs' },
 ];
 
@@ -92,7 +92,7 @@ export default async function CategoriesPage({ searchParams }: Props) {
             <Layers className="w-3.5 h-3.5" /> All Subjects
           </span>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">Explore All Categories</h1>
-          <p className="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Browse every subject on TestGenius — practice MCQs and read expert articles for each topic</p>
+          <p className="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Browse every subject on TestGenius - practice MCQs and read expert articles for each topic</p>
         </div>
       </div>
 

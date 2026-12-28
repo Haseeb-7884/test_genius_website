@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const st = await getSiteSettings();
   return {
   title: {
-    default: `${st.site_title} — ${st.site_tagline}`,
+    default: `${st.site_title} - ${st.site_tagline}`,
     template: `%s | ${st.site_title}`,
   },
   description: 'Practice verified MCQs with explanations for FPSC, PPSC, NTS, CSS and other university admissions across Pakistan. Free exam guides and jobs, no signup.',
@@ -46,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
   openGraph: {
     siteName: 'TestGenius',
     type: 'website',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'TestGenius — Free MCQ Practice for Pakistan' }],
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'TestGenius - Free MCQ Practice for Pakistan' }],
   },
   twitter: {
     card: 'summary_large_image',

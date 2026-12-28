@@ -25,7 +25,7 @@ export default function ContactSection({ email, phone, whatsappNumber }: Contact
   const WHATSAPP_HREF = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi TestGenius, I have a question about')}`;
   const contactPoints = [
     { icon: Mail, title: 'Email Us', detail: email, sub: 'We reply within 24 hours', href: `mailto:${email}` },
-    { icon: Phone, title: 'Call Us', detail: phone, sub: 'Mon–Fri, 9am–6pm', href: `tel:${phone.replace(/[^\d+]/g, '')}` },
+    { icon: Phone, title: 'Call Us', detail: phone, sub: 'Mon-Fri, 9am-6pm', href: `tel:${phone.replace(/[^\d+]/g, '')}` },
     { icon: MapPin, title: 'Location', detail: 'Available in Pakistan', sub: '100% online platform', href: null as string | null },
   ];
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });

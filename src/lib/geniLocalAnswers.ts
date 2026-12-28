@@ -82,8 +82,8 @@ import { PORTAL_LINKS_ENABLED } from './siteConfig';
 // ── Static answers — one array of phrasing variants per topic ─────────────
 
 const SITE_OVERVIEW_FULL = [
-  "TestGenius is a free MCQ practice, learning, and job-listing platform. You can practice quizzes across different categories, read exam-prep articles on the blog, and browse job listings — all completely free.",
-  "We're a free platform for MCQ practice, exam-prep articles, and job listings. Browse categories and take practice quizzes, read the blog for study guides, or check out the jobs section — creating a free account also gets you saved history and certificates.",
+  "TestGenius is a free MCQ practice, learning, and job-listing platform. You can practice quizzes across different categories, read exam-prep articles on the blog, and browse job listings - all completely free.",
+  "We're a free platform for MCQ practice, exam-prep articles, and job listings. Browse categories and take practice quizzes, read the blog for study guides, or check out the jobs section - creating a free account also gets you saved history and certificates.",
 ];
 const SITE_OVERVIEW_NOW = [
   "TestGenius is a free exam-preparation website for Pakistan. You can practice MCQs by category and subject (no signup needed), read exam-prep articles on the blog, and browse the latest job listings.",
@@ -92,11 +92,11 @@ const SITE_OVERVIEW_NOW = [
 export const SITE_OVERVIEW = PORTAL_LINKS_ENABLED ? SITE_OVERVIEW_FULL : SITE_OVERVIEW_NOW;
 
 const HOW_QUIZZES_WORK_FULL = [
-  "MCQs are organized by category and subcategory, each with easy/medium/hard questions. Practice mode is untimed with no certificate — good for learning. Quiz mode is timed (about 90 seconds per question) and gives you a certificate once you pass a subcategory at 60% or higher. You pick the difficulty and number of questions before starting.",
-  "There are two modes: Practice (untimed, no certificate, just for learning at your own pace) and Quiz (timed at roughly 90 seconds per question — pass at 60%+ and you get a certificate for that subcategory).",
+  "MCQs are organized by category and subcategory, each with easy/medium/hard questions. Practice mode is untimed with no certificate - good for learning. Quiz mode is timed (about 90 seconds per question) and gives you a certificate once you pass a subcategory at 60% or higher. You pick the difficulty and number of questions before starting.",
+  "There are two modes: Practice (untimed, no certificate, just for learning at your own pace) and Quiz (timed at roughly 90 seconds per question - pass at 60%+ and you get a certificate for that subcategory).",
 ];
 const HOW_QUIZZES_WORK_NOW = [
-  "MCQs are organised by category and subject, with easy, medium and hard questions. Open a subject and tap Start Free Practice — you get a mix of questions, see the correct answer instantly, and there is no timer and no signup.",
+  "MCQs are organised by category and subject, with easy, medium and hard questions. Open a subject and tap Start Free Practice - you get a mix of questions, see the correct answer instantly, and there is no timer and no signup.",
 ];
 export const HOW_QUIZZES_WORK = PORTAL_LINKS_ENABLED ? HOW_QUIZZES_WORK_FULL : HOW_QUIZZES_WORK_NOW;
 
@@ -109,11 +109,11 @@ const HOW_CERTIFICATES_WORK_NOW = [
 export const HOW_CERTIFICATES_WORK = PORTAL_LINKS_ENABLED ? HOW_CERTIFICATES_WORK_FULL : HOW_CERTIFICATES_WORK_NOW;
 
 export const HOW_JOBS_WORK = [
-  "Anyone can browse the job listings, no account needed. When you hit Apply, it opens the employer's own application channel — their site, email, phone, or WhatsApp, whichever they've listed — applications aren't handled on our site directly.",
+  "Anyone can browse the job listings, no account needed. When you hit Apply, it opens the employer's own application channel - their site, email, phone, or WhatsApp, whichever they've listed - applications aren't handled on our site directly.",
 ];
 
 export const HOW_BLOG_COMMENTS_WORK = [
-  "Yes — anyone can comment on a blog article with just a name and email. Comments are moderated before they show up publicly.",
+  "Yes - anyone can comment on a blog article with just a name and email. Comments are moderated before they show up publicly.",
 ];
 
 // General/ambiguous "do I need an account" — kept as the fallback within
@@ -121,34 +121,34 @@ export const HOW_BLOG_COMMENTS_WORK = [
 // sign-up process) so two genuinely different questions ("is it free" vs.
 // "how do I sign up") don't read back the exact same paragraph.
 const ACCOUNTS_INFO_FULL = [
-  "Browsing is open to everyone — no account needed to look around. You'll need a free account (email/password or Google) if you want to actually attempt quizzes or see your history and certificates.",
+  "Browsing is open to everyone - no account needed to look around. You'll need a free account (email/password or Google) if you want to actually attempt quizzes or see your history and certificates.",
 ];
 const ACCOUNTS_INFO_NOW = [
-  "No account is needed — you can practice MCQs, read articles and browse jobs straight away.",
+  "No account is needed - you can practice MCQs, read articles and browse jobs straight away.",
 ];
 export const ACCOUNTS_INFO = PORTAL_LINKS_ENABLED ? ACCOUNTS_INFO_FULL : ACCOUNTS_INFO_NOW;
 
 const ACCOUNTS_PRICING_FULL = [
-  "Everything on TestGenius is completely free — no subscription, no hidden fees, no payment needed for browsing, quizzes, or certificates.",
+  "Everything on TestGenius is completely free - no subscription, no hidden fees, no payment needed for browsing, quizzes, or certificates.",
   "It's 100% free, no payment required anywhere on the site.",
 ];
 const ACCOUNTS_PRICING_NOW = [
-  "Everything on TestGenius is completely free — no subscription, no hidden fees, no payment needed.",
+  "Everything on TestGenius is completely free - no subscription, no hidden fees, no payment needed.",
   "It's 100% free, no payment required anywhere on the site.",
 ];
 export const ACCOUNTS_PRICING = PORTAL_LINKS_ENABLED ? ACCOUNTS_PRICING_FULL : ACCOUNTS_PRICING_NOW;
 
 const ACCOUNTS_SIGNUP_FULL = [
-  "You can sign up with just an email and password, or sign in directly with Google — it's free and takes under a minute.",
-  "Creating an account is free — use email/password or Google sign-in, whichever's easier for you.",
+  "You can sign up with just an email and password, or sign in directly with Google - it's free and takes under a minute.",
+  "Creating an account is free - use email/password or Google sign-in, whichever's easier for you.",
 ];
 const ACCOUNTS_SIGNUP_NOW = [
-  "You don't need to sign up — practice, articles and job listings are open to everyone without an account.",
+  "You don't need to sign up - practice, articles and job listings are open to everyone without an account.",
 ];
 export const ACCOUNTS_SIGNUP = PORTAL_LINKS_ENABLED ? ACCOUNTS_SIGNUP_FULL : ACCOUNTS_SIGNUP_NOW;
 
 export const CONTENT_MANAGEMENT_BOUNDARY = [
-  "Categories, quizzes, blog posts, and job listings are all managed internally by the TestGenius team — there's no self-service way to add or edit them from here. If you'd like to suggest something, reach out at support@testgenius.pk.",
+  "Categories, quizzes, blog posts, and job listings are all managed internally by the TestGenius team - there's no self-service way to add or edit them from here. If you'd like to suggest something, reach out at support@testgenius.pk.",
 ];
 
 // Kept deliberately confident, not apologetic — "I don't have access to
@@ -157,7 +157,7 @@ export const CONTENT_MANAGEMENT_BOUNDARY = [
 // dashboard. Say where to look, not what's missing.
 const PERSONAL_DATA_BOUNDARY_FULL = [
   "You can check all of that in your dashboard under My History or My Certificates once you're signed in.",
-  "That's in your dashboard — look under My History or My Certificates once you're signed in.",
+  "That's in your dashboard - look under My History or My Certificates once you're signed in.",
 ];
 const PERSONAL_DATA_BOUNDARY_NOW = [
   "Practice sessions aren't saved to a personal account on the site right now, so there's no history or scores to look up.",
@@ -170,32 +170,32 @@ export const PERSONAL_DATA_BOUNDARY = PORTAL_LINKS_ENABLED ? PERSONAL_DATA_BOUND
 // every category name and dumped the entire category list as a "no match"
 // reply — confusing for a visitor who was just asking what Geni is.
 const IDENTITY_FULL = [
-  "I'm Geni 👋 — the TestGenius support assistant. I can help with MCQ categories, quizzes, blog articles, and job listings on the site. What are you looking for?",
-  "I'm Geni, TestGenius's assistant — here to help you find categories, quizzes, study articles, and job listings. What can I help with?",
+  "I'm Geni 👋 - the TestGenius support assistant. I can help with MCQ categories, quizzes, blog articles, and job listings on the site. What are you looking for?",
+  "I'm Geni, TestGenius's assistant - here to help you find categories, quizzes, study articles, and job listings. What can I help with?",
 ];
 const IDENTITY_NOW = [
-  "I'm Geni 👋 — the TestGenius assistant. I can help with MCQ categories, practice, blog articles, and job listings on the site. What are you looking for?",
+  "I'm Geni 👋 - the TestGenius assistant. I can help with MCQ categories, practice, blog articles, and job listings on the site. What are you looking for?",
 ];
 export const IDENTITY = PORTAL_LINKS_ENABLED ? IDENTITY_FULL : IDENTITY_NOW;
 
 const GREETING_FULL = [
-  "Hey! 👋 I can help with MCQ categories, quizzes, blog articles, and job listings on TestGenius — what are you looking for?",
+  "Hey! 👋 I can help with MCQ categories, quizzes, blog articles, and job listings on TestGenius - what are you looking for?",
   "Hi there! Ask me about our categories, how quizzes work, job listings, or anything else about TestGenius.",
 ];
 const GREETING_NOW = [
-  "Hey! 👋 I can help with MCQ categories, practice, blog articles, and job listings on TestGenius — what are you looking for?",
+  "Hey! 👋 I can help with MCQ categories, practice, blog articles, and job listings on TestGenius - what are you looking for?",
 ];
 export const GREETING = PORTAL_LINKS_ENABLED ? GREETING_FULL : GREETING_NOW;
 
 export const CLOSING_REMARK = [
-  "You're welcome — good luck!",
+  "You're welcome - good luck!",
   "Anytime! Let me know if you need anything else.",
   "Glad I could help!",
 ];
 
 export const LATEST_PLACEHOLDER =
-  "I can't pull out the single newest post by name just yet — that part's being upgraded. In the meantime, you can see the newest jobs at /jobs and the newest articles at /blog, both sorted with the newest first.";
+  "I can't pull out the single newest post by name just yet - that part's being upgraded. In the meantime, you can see the newest jobs at /jobs and the newest articles at /blog, both sorted with the newest first.";
 
 export const FALLBACK = [
-  "I'm not sure about that one specifically — I can help with MCQ categories, quizzes, blog articles, job listings, or general questions about TestGenius. You can also reach our team directly at support@testgenius.pk.",
+  "I'm not sure about that one specifically - I can help with MCQ categories, quizzes, blog articles, job listings, or general questions about TestGenius. You can also reach our team directly at support@testgenius.pk.",
 ];

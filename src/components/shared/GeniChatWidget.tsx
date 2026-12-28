@@ -74,13 +74,13 @@ export default function GeniChatWidget() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'Something went wrong — please try again.');
+        setError(data.error || 'Something went wrong - please try again.');
         return;
       }
 
       setMessages((prev) => [...prev, { role: 'assistant', content: data.reply }]);
     } catch {
-      setError('Could not reach Geni AI — check your connection and try again.');
+      setError('Could not reach Geni AI - check your connection and try again.');
     } finally {
       setLoading(false);
     }

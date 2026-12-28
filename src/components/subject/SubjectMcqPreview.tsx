@@ -48,7 +48,7 @@ export default function SubjectMcqPreview({
           {heading || `${mcqName(subjectName)} MCQs with Answers`}
         </h2>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          {intro || `${questions.length} of ${total.toLocaleString()} ${subjectName} questions, shown with their correct answers — open an answer to check yourself, then practice the full set free.`}
+          {intro || `${questions.length} of ${total.toLocaleString()} ${subjectName} questions, shown with their correct answers - open an answer to check yourself, then practice the full set free.`}
         </p>
       </div>
 
@@ -106,7 +106,7 @@ export default function SubjectMcqPreview({
           href={`/subject/${subjectSlug}/practice`}
           className="inline-flex items-center gap-1.5 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition shadow-lg shadow-purple-900/20 text-sm"
         >
-          Practice all {total.toLocaleString()} {mcqName(subjectName)} MCQs — free <ArrowRight className="w-4 h-4" />
+          Practice all {total.toLocaleString()} {mcqName(subjectName)} MCQs - free <ArrowRight className="w-4 h-4" />
         </Link>
       </div>}
     </section>

@@ -56,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // Live count, rounded down the same way the Hero shows it; falls back to wording without a number.
   const lead = totalMCQs > 0 ? `Practice ${totalMCQs.toLocaleString('en-US')}+ verified MCQs` : 'Practice verified MCQs';
   return {
-  title: { absolute: 'TestGenius — Free FPSC, PPSC, NTS, CSS & Admission MCQs' },
+  title: { absolute: 'TestGenius - Free FPSC, PPSC, NTS, CSS & Admission MCQs' },
   // About 150 characters — Google truncates meta descriptions around
   // 155-160 characters (varies by pixel width), and the previous version
   // (159 chars) was right at the edge of getting cut off mid-sentence in
@@ -65,17 +65,17 @@ export async function generateMetadata(): Promise<Metadata> {
   description: `${lead} with explanations for FPSC, PPSC, NTS, CSS and other university admissions across Pakistan. Plus exam guides and jobs.`,
   alternates: { canonical: '/' },
   openGraph: {
-    title: "TestGenius — Pakistan's Free MCQ Practice Platform",
+    title: "TestGenius - Pakistan's Free MCQ Practice Platform",
     description: 'Free MCQ practice, exam-prep articles and the latest jobs in Pakistan. No signup needed.',
     url: '/',
     type: 'website',
     // Explicit here (not just relying on layout.tsx's default) since this
     // is the page most likely to actually get shared — no risk of the
     // metadata-merge behavior between layout and page silently dropping it.
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'TestGenius — Free MCQ Practice for Pakistan' }],
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'TestGenius - Free MCQ Practice for Pakistan' }],
   },
   twitter: {
-    title: "TestGenius — Pakistan's Free MCQ Practice Platform",
+    title: "TestGenius - Pakistan's Free MCQ Practice Platform",
     description: 'Practice verified MCQs with explanations for FPSC, PPSC, NTS, CSS and other university admissions across Pakistan, free.',
     images: ['/og-image.png'],
   },

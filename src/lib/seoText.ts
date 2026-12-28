@@ -5,7 +5,7 @@
 const BRAND = ' | TestGenius';
 const ENTITIES: Record<string, string> = {
   '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&apos;': "'", '&nbsp;': ' ',
-  '&ndash;': '–', '&mdash;': '—', '&rsquo;': '’', '&lsquo;': '‘', '&ldquo;': '“', '&rdquo;': '”',
+  '&ndash;': '-', '&mdash;': ' - ', '&rsquo;': '’', '&lsquo;': '‘', '&ldquo;': '“', '&rdquo;': '”',
 };
 
 // HTML -> plain text: tags removed, entities decoded (&amp; -> &), spaces collapsed.

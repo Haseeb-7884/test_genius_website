@@ -85,7 +85,7 @@ export default function QuestionCommentsSection({ questionId }: { questionId: st
         {loading ? (
           <p className="text-xs text-gray-400">Loading discussion…</p>
         ) : comments.length === 0 ? (
-          <p className="text-xs text-gray-400">No comments yet — be the first to debate this one.</p>
+          <p className="text-xs text-gray-400">No comments yet - be the first to debate this one.</p>
         ) : (
           comments.map((c, i) => (
             <div

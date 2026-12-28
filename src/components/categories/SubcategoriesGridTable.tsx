@@ -55,7 +55,7 @@ export default function SubcategoriesGridTable({ rows }: { rows: SubcategoryWith
                   <td className="px-5 py-3.5">
                     <a href={`/subject/${sub.slug}`} className="font-medium text-[#1e3a5f] dark:text-white hover:text-[#7c3aed] transition">{sub.name}</a>
                   </td>
-                  <td className="px-5 py-3.5 text-gray-500 dark:text-gray-400 max-w-xs truncate">{sub.description || '—'}</td>
+                  <td className="px-5 py-3.5 text-gray-500 dark:text-gray-400 max-w-xs truncate">{sub.description || ' - '}</td>
                   <td className="px-5 py-3.5 text-center text-emerald-600 dark:text-emerald-400">{sub.stats.easy}</td>
                   <td className="px-5 py-3.5 text-center text-amber-600 dark:text-amber-400">{sub.stats.medium}</td>
                   <td className="px-5 py-3.5 text-center text-red-600 dark:text-red-400">{sub.stats.hard}</td>

@@ -38,14 +38,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // click worse than descriptions that say what's actually on the page.
   const generated =
     `Practice ${total > 0 ? `${total.toLocaleString()}+ ` : ''}${mcqName(category.name)} MCQs with instant answers` +
-    (topNames.length ? ` — ${topNames.join(', ')} and more` : '') + '. Free, no signup needed.';
+    (topNames.length ? ` - ${topNames.join(', ')} and more` : '') + '. Free, no signup needed.';
   const meta = await fetchCategoryMeta(slug);
   // A template one-liner saved in the portal is ignored in favour of the specific text above.
   const saved = meta.meta_description && !isTemplateMeta(meta.meta_description, category.name) ? meta.meta_description : null;
   // Next best is the category's own written introduction, which is unique to it.
   const intro = category.description && category.description.replace(/<[^>]+>/g, ' ').trim().length >= 70 ? category.description.replace(/<[^>]+>/g, ' ') : null;
   const description = clipMeta(saved || intro || generated);
-  const title = meta.meta_title ? { absolute: meta.meta_title } : `${mcqName(category.name)} MCQs with Answers — Free Practice`;
+  const title = meta.meta_title ? { absolute: meta.meta_title } : `${mcqName(category.name)} MCQs with Answers - Free Practice`;
 
   return {
     title,
@@ -58,7 +58,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 const sortOptions = [
-  { value: 'name', label: 'Name A–Z' },
+  { value: 'name', label: 'Name A-Z' },
   { value: 'mcqs', label: 'Most MCQs' },
 ];
 
@@ -144,13 +144,13 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
     },
     {
       question: `Is ${category.name} MCQ practice free on TestGenius?`,
-      answer: `Yes — every ${category.name} subject on TestGenius is free to practise, and no signup or payment is needed.`,
+      answer: `Yes - every ${category.name} subject on TestGenius is free to practise, and no signup or payment is needed.`,
     },
     {
       question: `Which ${category.name} subject should I start with?`,
       answer: topSubjects.length
         ? `Start with the subject you find hardest, or with one of the most practised ${category.name} subjects: ${topSubjects.map((s) => s.name).join(', ')}. Each subject page shows a sample of its questions with answers before you start.`
-        : `Pick any ${category.name} subject from the list above — each subject page shows a sample of its questions with answers before you start.`,
+        : `Pick any ${category.name} subject from the list above - each subject page shows a sample of its questions with answers before you start.`,
     },
     {
       question: `Are the correct answers shown?`,
@@ -179,7 +179,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
           <h1 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-2">{category.name}</h1>
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Last updated: {new Date(category.updated_at || category.created_at || Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' })}</p>
           <ExpandableDescription title={category.name} className="text-gray-600 dark:text-gray-400" text={stripIntroDate(category.description) || `${visibleSubs.length} subjects, ${totalMCQs.toLocaleString()} MCQs`} />
-          <div className="mt-5"><ShareButtons url={`https://testgenius.pk/categories/${category.slug}`} title={`${mcqName(category.name)} MCQs with Answers — TestGenius`} /></div>
+          <div className="mt-5"><ShareButtons url={`https://testgenius.pk/categories/${category.slug}`} title={`${mcqName(category.name)} MCQs with Answers - TestGenius`} /></div>
         </div>
       </div>
 
@@ -212,8 +212,7 @@ export default async function CategoryDetailPage({ params, searchParams }: Props
             <h2 className="text-xl font-bold text-[#1e3a5f] dark:text-white mb-3">About {mcqName(category.name)} MCQs</h2>
             <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
               This section of TestGenius has {totalMCQs.toLocaleString()} {category.name} multiple-choice questions
-              across {visibleSubs.length} subject{visibleSubs.length === 1 ? '' : 's'}, with {levelsClause(catEasy, catMedium, catHard)}. Pick a subject, attempt a batch of questions, and see the correct answer straight away —
-              no account or signup needed.
+              across {visibleSubs.length} subject{visibleSubs.length === 1 ? '' : 's'}, with {levelsClause(catEasy, catMedium, catHard)}. Pick a subject, attempt a batch of questions, and see the correct answer straight away - no account or signup needed.
             </p>
             {topSubjects.length > 0 && (
               <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">

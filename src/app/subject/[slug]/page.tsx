@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = clipMeta(saved || generated);
 
   return {
-    title: meta.meta_title ? { absolute: meta.meta_title } : `${mcqName(subject.name)} MCQs with Answers — Free Practice Online`,
+    title: meta.meta_title ? { absolute: meta.meta_title } : `${mcqName(subject.name)} MCQs with Answers - Free Practice Online`,
     description,
     alternates: { canonical: `/subject/${subject.slug}` },
     ...shareMetadata({ title: meta.meta_title || `${mcqName(subject.name)} MCQs with Answers | TestGenius`, description, path: `/subject/${subject.slug}` }),
@@ -102,7 +102,7 @@ export default async function SubjectPage({ params }: Props) {
     },
     ...(stats.easy + stats.medium + stats.hard > 0 ? [{
       question: `How difficult are the ${mcqName(subject.name)} MCQs?`,
-      answer: `The ${subject.name} bank is split by level — ${countsList(stats.easy, stats.medium, stats.hard)}. Start with the easy ones, then move to medium and hard as your scores improve.`,
+      answer: `The ${subject.name} bank is split by level - ${countsList(stats.easy, stats.medium, stats.hard)}. Start with the easy ones, then move to medium and hard as your scores improve.`,
     }] : []),
     ...(relatedJobs.length > 0 ? [{
       question: `Which jobs need ${subject.name}?`,
@@ -167,7 +167,7 @@ export default async function SubjectPage({ params }: Props) {
             ? <div className="text-gray-600 dark:text-gray-400 mb-6 [&_a]:text-[#7c3aed] [&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(stripIntroDate(subject.description)) }} />
             : <ExpandableDescription desktopClamp title={subject.name} className="text-gray-600 dark:text-gray-400" wrapperClassName="mb-6" text={stripIntroDate(subject.description) || `Practice MCQs and read articles about ${subject.name}`} />}
 
-          <div className="mb-5"><ShareButtons url={`https://testgenius.pk/subject/${subject.slug}`} title={`${mcqName(subject.name)} MCQs with Answers — TestGenius`} /></div>
+          <div className="mb-5"><ShareButtons url={`https://testgenius.pk/subject/${subject.slug}`} title={`${mcqName(subject.name)} MCQs with Answers - TestGenius`} /></div>
 
           <div className="flex items-center gap-2 flex-wrap mb-6">
             {stats.easy > 0 && <span className="text-xs px-2.5 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">{stats.easy} Easy</span>}
@@ -183,7 +183,7 @@ export default async function SubjectPage({ params }: Props) {
               crawled, and the quiz engine needs the real id anyway. */}
           {stats.total === 0 ? (
             <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400 rounded-xl font-medium">
-              <Brain className="w-5 h-5" /> No MCQs available yet — check back soon
+              <Brain className="w-5 h-5" /> No MCQs available yet - check back soon
             </div>
           ) : PORTAL_LINKS_ENABLED && isLoggedIn ? (
             <div className="flex flex-wrap items-center gap-3">
@@ -209,7 +209,7 @@ export default async function SubjectPage({ params }: Props) {
                   <Brain className="w-4.5 h-4.5" /> Start Free Practice
                 </span>
                 <p className="text-xs text-white/80 leading-snug">
-                  Attempt {Math.min(guestLimit, stats.total)} questions{mixPhrase(stats.easy, stats.medium, stats.hard) ? ` — ${mixPhrase(stats.easy, stats.medium, stats.hard)}` : ''}. No signup needed.
+                  Attempt {Math.min(guestLimit, stats.total)} questions{mixPhrase(stats.easy, stats.medium, stats.hard) ? ` - ${mixPhrase(stats.easy, stats.medium, stats.hard)}` : ''}. No signup needed.
                 </p>
               </Link>
               <PortalLink
@@ -257,7 +257,7 @@ export default async function SubjectPage({ params }: Props) {
           <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
             Practice {stats.total.toLocaleString()} {subject.name} multiple-choice questions{parentCategoryName ? ` from ${parentCategoryName}` : ''},
             covering {levelsClause(stats.easy, stats.medium, stats.hard)}{countsList(stats.easy, stats.medium, stats.hard) ? ` (${countsList(stats.easy, stats.medium, stats.hard)})` : ''}. Attempt a batch, check
-            each answer instantly and repeat as often as you like — free, with no signup.
+            each answer instantly and repeat as often as you like - free, with no signup.
             {parentCategorySlug && parentCategoryName && (
               <> Explore more subjects in <Link prefetch={false} href={`/categories/${parentCategorySlug}`} className="text-[#7c3aed] hover:underline">{parentCategoryName}</Link>.</>
             )}

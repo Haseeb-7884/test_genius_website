@@ -17,8 +17,8 @@ export default function CTA() {
         <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to test your knowledge?</h2>
         <p className="text-lg text-white/80 mb-9 max-w-xl mx-auto">
           {PORTAL_LINKS_ENABLED
-            ? 'Join TestGenius today and start your learning journey — completely free.'
-            : 'Pick a subject and start practicing MCQs right now — completely free.'}
+            ? 'Join TestGenius today and start your learning journey - completely free.'
+            : 'Pick a subject and start practicing MCQs right now - completely free.'}
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           {PORTAL_LINKS_ENABLED ? (
@@ -28,7 +28,7 @@ export default function CTA() {
                 href="/register"
                 className="group px-8 py-3.5 bg-white text-[#1e3a5f] rounded-xl hover:bg-gray-100 hover:scale-[1.03] active:scale-[0.98] transition-all font-semibold shadow-lg shadow-black/10 flex items-center justify-center gap-2"
               >
-                Register Now — It&apos;s Free
+                Register Now - It&apos;s Free
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </PortalLink>
               <PortalLink

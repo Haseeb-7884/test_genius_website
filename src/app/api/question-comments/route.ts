@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
   if (isRateLimited(ip)) {
     return NextResponse.json(
-      { error: "You're commenting a bit too quickly — please wait a few minutes and try again." },
+      { error: "You're commenting a bit too quickly - please wait a few minutes and try again." },
       { status: 429 }
     );
   }

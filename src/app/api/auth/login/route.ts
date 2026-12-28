@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     if (!user.email_verified_at) {
       return corsJson(
         req,
-        { error: 'Please confirm your email before logging in — check your inbox for the confirmation link.', code: 'EMAIL_NOT_VERIFIED' },
+        { error: 'Please confirm your email before logging in - check your inbox for the confirmation link.', code: 'EMAIL_NOT_VERIFIED' },
         { status: 403 }
       );
     }

@@ -21,9 +21,9 @@ type Layout = 'grid' | 'list' | 'filtered';
 type DifficultyFilter = 'all' | 'easy' | 'medium' | 'hard';
 
 const layoutOptions: { id: Layout; label: string }[] = [
-  { id: 'grid', label: 'A — Grid' },
-  { id: 'list', label: 'B — List' },
-  { id: 'filtered', label: 'C — Filtered' },
+  { id: 'grid', label: 'A - Grid' },
+  { id: 'list', label: 'B - List' },
+  { id: 'filtered', label: 'C - Filtered' },
 ];
 
 // Same purpose as LatestArticles/LatestJobs — a live, real preview of the

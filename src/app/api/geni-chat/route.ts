@@ -19,7 +19,7 @@ import { matchIntent } from '../../../lib/geniIntents';
 // version — still the right behavior even with no LLM involved, since a
 // malformed request or a Supabase hiccup can still happen.
 const FALLBACK_REPLY =
-  "Sorry about that — I didn't quite catch that one. Could you try asking again? And if it keeps happening, our team's happy to help directly at support@testgenius.pk.";
+  "Sorry about that - I didn't quite catch that one. Could you try asking again? And if it keeps happening, our team's happy to help directly at support@testgenius.pk.";
 
 const MAX_MESSAGE_LENGTH = 2000; // guards against one huge message
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
   if (isRateLimited(ip)) {
     return NextResponse.json(
-      { error: "You're sending messages a bit too quickly — please wait a few minutes and try again." },
+      { error: "You're sending messages a bit too quickly - please wait a few minutes and try again." },
       { status: 429 }
     );
   }
@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
     }
     if (candidate.content.length > MAX_MESSAGE_LENGTH) {
       return NextResponse.json(
-        { error: `That message is too long — please keep messages under ${MAX_MESSAGE_LENGTH} characters.` },
+        { error: `That message is too long - please keep messages under ${MAX_MESSAGE_LENGTH} characters.` },
         { status: 400 }
       );
     }

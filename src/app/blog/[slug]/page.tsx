@@ -157,7 +157,7 @@ export default async function BlogPostPage({ params }: Props) {
               <div className="min-w-0 bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] rounded-2xl p-5 text-white">
                 <Brain className="w-6 h-6 mb-2" />
                 <h3 className="font-bold mb-1 break-words leading-snug">Practice {mcqName(subcategoryName)} MCQs</h3>
-                <p className="text-sm text-purple-100 mb-4">Put this article into practice — test your knowledge now.</p>
+                <p className="text-sm text-purple-100 mb-4">Put this article into practice - test your knowledge now.</p>
                 <PortalLink href={`/quiz/${blog.subcategory_id}`} className="block w-full text-center px-4 py-3 bg-white text-[#1e3a5f] rounded-xl font-semibold text-sm leading-snug hover:bg-gray-100 transition">
                   Attempt MCQs
                 </PortalLink>

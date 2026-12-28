@@ -44,14 +44,14 @@ export default function Hero({ totalMCQs }: HeroProps) {
 
             <p className="text-lg text-gray-600 dark:text-gray-300 mb-6 leading-relaxed max-w-xl animate-fade-up" style={{ animationDelay: '200ms' }}>
               Practice {totalMCQs.toLocaleString()}+ verified MCQs with explanations for FPSC, PPSC, NTS, CSS and other university admissions
-              across Pakistan. {PORTAL_LINKS_ENABLED ? 'Take a quiz, score above 60%, and download a verifiable certificate — all free.' : 'Pick a subject and start practicing instantly — no signup, completely free. Plus exam-prep articles and the latest job openings.'}
+              across Pakistan. {PORTAL_LINKS_ENABLED ? 'Take a quiz, score above 60%, and download a verifiable certificate - all free.' : 'Pick a subject and start practicing instantly - no signup, completely free. Plus exam-prep articles and the latest job openings.'}
             </p>
 
             <ul className="mb-8 space-y-2.5 animate-fade-up" style={{ animationDelay: '250ms' }}>
               {[
                 'Instant results after every attempt',
                 PORTAL_LINKS_ENABLED ? 'Auto-issued certificates on passing' : 'Easy, medium & hard questions mixed together',
-                'Practice mode — no timer, retake anytime',
+                'Practice mode - no timer, retake anytime',
               ].map((line) => (
                 <li key={line} className="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300">
                   <span className="w-5 h-5 rounded-full bg-[#7c3aed] flex items-center justify-center flex-shrink-0">

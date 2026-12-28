@@ -11,7 +11,7 @@ export default function WhyTestGenius({ totalMCQs }: { totalMCQs: number }) {
   const features = [
     { icon: Zap, iconCls: 'text-amber-500 bg-amber-50 dark:bg-amber-500/10', title: 'Instant Results', desc: 'See the correct answer the moment you pick an option. No waiting, no refresh.' },
     PORTAL_LINKS_ENABLED
-      ? { icon: Award, iconCls: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10', title: 'Auto-Certificates', desc: 'Pass a Quiz and get a verifiable certificate — download or share instantly.' }
+      ? { icon: Award, iconCls: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10', title: 'Auto-Certificates', desc: 'Pass a Quiz and get a verifiable certificate - download or share instantly.' }
       : { icon: Briefcase, iconCls: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10', title: 'Jobs & Exam Guides', desc: 'Latest job openings and preparation articles for Pakistani exams, in one place.' },
     { icon: BookOpen, iconCls: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10', title: `${totalMCQs.toLocaleString()}+ Questions`, desc: 'Subject-wise MCQs with easy, medium and hard levels and instant answers.' },
     { icon: Smartphone, iconCls: 'text-gray-500 bg-gray-100 dark:bg-gray-500/10', title: 'Mobile-First', desc: 'Built for slower connections. Loads fast and stays usable on any device.' },

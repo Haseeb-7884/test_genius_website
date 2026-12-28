@@ -94,7 +94,7 @@ export default function CategoriesGridTable({ rows }: { rows: CategoryRow[] }) {
                         <span className="font-medium text-[#1e3a5f] dark:text-white group-hover:text-[#7c3aed] transition">{cat.name}</span>
                       </Link>
                     </td>
-                    <td className="px-5 py-3.5 text-gray-500 dark:text-gray-400 max-w-xs truncate">{cat.description || '—'}</td>
+                    <td className="px-5 py-3.5 text-gray-500 dark:text-gray-400 max-w-xs truncate">{cat.description || ' - '}</td>
                     <td className="px-5 py-3.5 text-center text-gray-600 dark:text-gray-300">{subjectCount}</td>
                     <td className="px-5 py-3.5 text-center">
                       <span className="text-xs bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] px-2 py-0.5 rounded-full font-medium">{count.toLocaleString()}</span>

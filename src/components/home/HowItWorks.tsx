@@ -17,7 +17,7 @@ const stepsFull = [
     badgeCls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400',
     step: '01',
     title: 'Browse & Practice Freely',
-    desc: 'Pick any category, attempt MCQs at your own pace. No timer. Retake as many times as you like. No certificate — just learning.',
+    desc: 'Pick any category, attempt MCQs at your own pace. No timer. Retake as many times as you like. No certificate - just learning.',
   },
   {
     icon: Timer,

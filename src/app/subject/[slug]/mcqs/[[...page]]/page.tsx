@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { subject } = await fetchSubjectDetailData(slug);
   if (!subject || n === null) return { title: 'Not found', robots: { index: false } };
   const path = n === 1 ? `/subject/${slug}/mcqs` : `/subject/${slug}/mcqs/${n}`;
-  const title = `${mcqName(subject.name)} MCQs with Answers${n > 1 ? ` — Page ${n}` : ''} | TestGenius`;
+  const title = `${mcqName(subject.name)} MCQs with Answers${n > 1 ? ` - Page ${n}` : ''} | TestGenius`;
   return {
     // The string already ends with "| TestGenius"; absolute stops the layout adding it a second time.
     title: { absolute: title },
@@ -76,7 +76,7 @@ export default async function SubjectMcqListPage({ params }: Props) {
         </nav>
 
         <h1 className="text-2xl sm:text-3xl font-bold text-[#1e3a5f] dark:text-white mb-6">
-          {mcqName(subject.name)} MCQs with Answers{n > 1 ? ` — Page ${n}` : ''}
+          {mcqName(subject.name)} MCQs with Answers{n > 1 ? ` - Page ${n}` : ''}
         </h1>
 
         <SubjectMcqPreview
@@ -85,7 +85,7 @@ export default async function SubjectMcqListPage({ params }: Props) {
           questions={questions}
           total={stats.total}
           startIndex={start}
-          heading={`Questions ${start + 1}–${start + questions.length} of ${stats.total.toLocaleString()}`}
+          heading={`Questions ${start + 1}-${start + questions.length} of ${stats.total.toLocaleString()}`}
           intro={`Every ${subject.name} question below is shown with its correct answer${questions.some((q) => q.explanation) ? ' and, where available, an explanation' : ''}. Open an answer to check yourself.`}
           hideCta
         />
@@ -104,7 +104,7 @@ export default async function SubjectMcqListPage({ params }: Props) {
 
         <div className="mt-8 text-center">
           <Link prefetch={false} href={`/subject/${slug}/practice`} className="inline-flex items-center gap-1.5 px-6 py-3 bg-[#7c3aed] text-white rounded-xl font-semibold hover:bg-[#6d28d9] transition text-sm">
-            Practice all {stats.total.toLocaleString()} {mcqName(subject.name)} MCQs — free <ArrowRight className="w-4 h-4" />
+            Practice all {stats.total.toLocaleString()} {mcqName(subject.name)} MCQs - free <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>

@@ -96,7 +96,7 @@ export default async function BlogDayPage({ params }: Props) {
         )}
 
         {posts.length > 0 && (
-          <div className="mt-8"><ShareButtons url={url} title={`Articles published on ${label} — TestGenius`} /></div>
+          <div className="mt-8"><ShareButtons url={url} title={`Articles published on ${label} - TestGenius`} /></div>
         )}
       </div>
     </>

@@ -337,7 +337,7 @@ export default function PracticeSession({
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
                 {PORTAL_LINKS_ENABLED
-                  ? 'Want to make it official — a timed attempt and a verifiable certificate you can share?'
+                  ? 'Want to make it official - a timed attempt and a verifiable certificate you can share?'
                   : 'Nice work! Practice again to keep improving.'}
               </p>
             </div>

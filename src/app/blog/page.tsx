@@ -12,7 +12,7 @@ import CategoryChips from '../../components/shared/CategoryChips';
 import PagerNav from '../../components/shared/PagerNav';
 
 const baseMetadata: Metadata = {
-  title: 'Blog — Expert Articles & Guides',
+  title: 'Blog - Expert Articles & Guides',
   description: 'Read expert guides, tips, and articles to help you learn faster and prepare smarter for your next quiz or certification.',
   alternates: { canonical: '/blog' },
   openGraph: { title: 'Blog | TestGenius', url: '/blog', type: 'website' },
@@ -26,7 +26,7 @@ const categoryColors = [
 const sortOptions = [
   { value: 'newest', label: 'Newest First' },
   { value: 'oldest', label: 'Oldest First' },
-  { value: 'title', label: 'Title A–Z' },
+  { value: 'title', label: 'Title A-Z' },
 ];
 
 interface Props {

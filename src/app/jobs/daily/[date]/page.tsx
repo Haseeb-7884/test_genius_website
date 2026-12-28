@@ -98,7 +98,7 @@ export default async function JobsDayPage({ params }: Props) {
         )}
 
         {jobs.length > 0 && (
-          <div className="mt-8"><ShareButtons url={url} title={`Jobs posted on ${label} — TestGenius`} /></div>
+          <div className="mt-8"><ShareButtons url={url} title={`Jobs posted on ${label} - TestGenius`} /></div>
         )}
       </div>
     </>

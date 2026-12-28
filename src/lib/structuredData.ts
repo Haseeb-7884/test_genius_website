@@ -81,7 +81,7 @@ export function quizLd(subjectName: string, slug: string, questions: QuizQuestio
         name: q.question_text.trim(),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: q.explanation?.trim() ? `${correct?.option_text} — ${q.explanation.trim()}` : correct?.option_text,
+          text: q.explanation?.trim() ? `${correct?.option_text} - ${q.explanation.trim()}` : correct?.option_text,
         },
       };
     }),

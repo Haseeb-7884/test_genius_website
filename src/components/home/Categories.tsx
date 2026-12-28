@@ -27,7 +27,7 @@ export default function Categories({ categoryTree, poolStats }: { categoryTree: 
         <Reveal className="text-center mb-12">
           <span className="inline-block px-4 py-1 bg-purple-100 dark:bg-purple-900/40 text-[#7c3aed] rounded-full text-sm font-medium mb-3">Quiz Topics</span>
           <h2 className="text-3xl md:text-4xl font-bold text-[#1e3a5f] dark:text-white mb-3">Explore by Category</h2>
-          <p className="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Browse quizzes organized by subject — new categories added regularly by our admins</p>
+          <p className="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Browse quizzes organized by subject - new categories added regularly by our admins</p>
         </Reveal>
 
         {displayedCategories.length === 0 ? (

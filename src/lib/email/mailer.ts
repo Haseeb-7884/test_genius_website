@@ -29,7 +29,7 @@ function getTransporter(): nodemailer.Transporter {
 
 export async function sendMail(to: string, subject: string, html: string, text: string): Promise<boolean> {
   if (!isMailConfigured()) {
-    console.error('[mail] SMTP_HOST / SMTP_USER / SMTP_PASS are not set — email not sent.');
+    console.error('[mail] SMTP_HOST / SMTP_USER / SMTP_PASS are not set - email not sent.');
     return false;
   }
   try {
@@ -80,7 +80,7 @@ export async function sendPasswordResetEmail(to: string, name: string, url: stri
   return sendMail(
     to,
     'Reset your TestGenius password',
-    layout('Reset your password', `Hi ${first}, we received a request to reset your password. Click below to choose a new one. This link is valid for ${EMAIL_LINK_TTL_MINUTES} minutes and can be used once.`, 'Reset password', url, "If you didn't request this, you can safely ignore this email — your password won't change. Never share this link with anyone."),
+    layout('Reset your password', `Hi ${first}, we received a request to reset your password. Click below to choose a new one. This link is valid for ${EMAIL_LINK_TTL_MINUTES} minutes and can be used once.`, 'Reset password', url, "If you didn't request this, you can safely ignore this email - your password won't change. Never share this link with anyone."),
     `Hi ${name}, reset your TestGenius password (valid ${EMAIL_LINK_TTL_MINUTES} minutes, single use): ${url}\nIf you didn't request this, ignore this email. Never share this link.`
   );
 }

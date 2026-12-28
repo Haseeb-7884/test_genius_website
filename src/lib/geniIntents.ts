@@ -58,7 +58,7 @@ async function handlePlatformStats(norm: string): Promise<string> {
 
   if (askedCount === 1) {
     if (wantsQuestions) return `We currently have ${stats.totalMcqQuestions.toLocaleString()} MCQs across all categories.`;
-    if (!PORTAL_LINKS_ENABLED && (wantsStudents || wantsCertificates || wantsPassRate)) return `TestGenius is a free practice, articles and jobs website — there are no student accounts, certificates or pass rates to report right now.`;
+    if (!PORTAL_LINKS_ENABLED && (wantsStudents || wantsCertificates || wantsPassRate)) return `TestGenius is a free practice, articles and jobs website - there are no student accounts, certificates or pass rates to report right now.`;
     if (wantsStudents) return `${stats.registeredStudents.toLocaleString()} students are registered on TestGenius right now.`;
     if (wantsCertificates) return `${stats.certificatesIssued.toLocaleString()} certificates have been issued so far.`;
     if (wantsPassRate) return `The average pass rate across all quiz attempts is ${stats.averagePassRatePercent}%.`;
@@ -93,18 +93,18 @@ async function handleCategoryCheck(norm: string): Promise<string> {
     for (const sub of cat.subcategories) {
       const subLower = sub.name.toLowerCase();
       if (subLower.includes(term) || term.includes(subLower)) {
-        return `Yes — we've got ${sub.name} under ${cat.name}, with ${sub.totalMCQs} MCQs ready to practice. Check it out at /subject/${sub.slug}.`;
+        return `Yes - we've got ${sub.name} under ${cat.name}, with ${sub.totalMCQs} MCQs ready to practice. Check it out at /subject/${sub.slug}.`;
       }
     }
     const catLower = cat.name.toLowerCase();
     if (catLower.includes(term) || term.includes(catLower)) {
       const subNames = cat.subcategories.map((s) => s.name).join(', ') || 'no subcategories yet';
-      return `Yes — we have a ${cat.name} category, covering: ${subNames}. Browse it at /categories/${cat.slug}.`;
+      return `Yes - we have a ${cat.name} category, covering: ${subNames}. Browse it at /categories/${cat.slug}.`;
     }
   }
 
   const names = categories.map((c) => c.name).join(', ') || 'nothing published yet';
-  return `I don't see a category matching "${term}" specifically. What we do have right now is: ${names}. Take a look at /categories, or check back later — new subjects get added regularly.`;
+  return `I don't see a category matching "${term}" specifically. What we do have right now is: ${names}. Take a look at /categories, or check back later - new subjects get added regularly.`;
 }
 
 async function handleJobSearch(norm: string): Promise<string> {
@@ -112,9 +112,9 @@ async function handleJobSearch(norm: string): Promise<string> {
   if (!term) return `You can browse all our current job listings at /jobs.`;
   const jobs = await searchJobs(term);
   if (jobs.length === 0) {
-    return `I don't see any job listings matching "${term}" right now. New jobs get posted regularly — check /jobs, or come back and ask again later.`;
+    return `I don't see any job listings matching "${term}" right now. New jobs get posted regularly - check /jobs, or come back and ask again later.`;
   }
-  const lines = jobs.map((j) => `• ${j.title}${j.company ? ` at ${j.company}` : ''}${j.location ? ` (${j.location})` : ''} — ${j.url}`);
+  const lines = jobs.map((j) => `• ${j.title}${j.company ? ` at ${j.company}` : ''}${j.location ? ` (${j.location})` : ''} - ${j.url}`);
   return `Found ${jobs.length} job listing${jobs.length === 1 ? '' : 's'} matching "${term}":\n${lines.join('\n')}`;
 }
 
@@ -126,22 +126,22 @@ async function handleJobSearch(norm: string): Promise<string> {
 // link, collapsing the middle two conceptual steps into one lookup. ──────
 async function handleLatestJob(): Promise<string> {
   const { latestJob } = await getLatestUpdates();
-  if (!latestJob) return "We don't have any job listings published yet — check back soon, or browse what's there at /jobs.";
-  return `Latest job: "${latestJob.title}"${latestJob.company ? ` at ${latestJob.company}` : ''} — ${latestJob.url}`;
+  if (!latestJob) return "We don't have any job listings published yet - check back soon, or browse what's there at /jobs.";
+  return `Latest job: "${latestJob.title}"${latestJob.company ? ` at ${latestJob.company}` : ''} - ${latestJob.url}`;
 }
 
 async function handleLatestBlog(): Promise<string> {
   const { latestBlog } = await getLatestUpdates();
-  if (!latestBlog) return "We don't have any blog articles published yet — check back soon, or browse what's there at /blog.";
-  return `Latest article: "${latestBlog.title}" — ${latestBlog.url}`;
+  if (!latestBlog) return "We don't have any blog articles published yet - check back soon, or browse what's there at /blog.";
+  return `Latest article: "${latestBlog.title}" - ${latestBlog.url}`;
 }
 
 async function handleLatestCategory(): Promise<string> {
   const { latestCategory } = await getLatestUpdates();
-  if (!latestCategory) return "We don't have any categories published yet — check /categories for what's currently available.";
+  if (!latestCategory) return "We don't have any categories published yet - check /categories for what's currently available.";
   return latestCategory.parentName
-    ? `Latest subject added: "${latestCategory.name}" under ${latestCategory.parentName} — ${latestCategory.url}`
-    : `Latest category added: "${latestCategory.name}" — ${latestCategory.url}`;
+    ? `Latest subject added: "${latestCategory.name}" under ${latestCategory.parentName} - ${latestCategory.url}`
+    : `Latest category added: "${latestCategory.name}" - ${latestCategory.url}`;
 }
 
 // Catch-all for "what's new" style questions that don't name a specific
@@ -151,14 +151,14 @@ async function handleLatestCategory(): Promise<string> {
 async function handleLatestGeneral(): Promise<string> {
   const { latestJob, latestBlog, latestCategory } = await getLatestUpdates();
   const lines: string[] = [];
-  if (latestJob) lines.push(`• Latest job: "${latestJob.title}"${latestJob.company ? ` at ${latestJob.company}` : ''} — ${latestJob.url}`);
-  if (latestBlog) lines.push(`• Latest article: "${latestBlog.title}" — ${latestBlog.url}`);
+  if (latestJob) lines.push(`• Latest job: "${latestJob.title}"${latestJob.company ? ` at ${latestJob.company}` : ''} - ${latestJob.url}`);
+  if (latestBlog) lines.push(`• Latest article: "${latestBlog.title}" - ${latestBlog.url}`);
   if (latestCategory) {
     lines.push(latestCategory.parentName
-      ? `• Latest subject: "${latestCategory.name}" under ${latestCategory.parentName} — ${latestCategory.url}`
-      : `• Latest category: "${latestCategory.name}" — ${latestCategory.url}`);
+      ? `• Latest subject: "${latestCategory.name}" under ${latestCategory.parentName} - ${latestCategory.url}`
+      : `• Latest category: "${latestCategory.name}" - ${latestCategory.url}`);
   }
-  if (lines.length === 0) return "Nothing's been published yet — check back soon!";
+  if (lines.length === 0) return "Nothing's been published yet - check back soon!";
   return `Here's what's newest on TestGenius:\n${lines.join('\n')}`;
 }
 
@@ -233,12 +233,12 @@ function handlePageLocation(norm: string): string {
     );
     if (matches.length > 0) {
       const unique = Array.from(new Map(matches.map((m) => [`${m.page}|${m.section}`, m])).values());
-      const lines = unique.map((m) => `• "${m.section}" on the ${m.page} page — ${m.url}`);
+      const lines = unique.map((m) => `• "${m.section}" on the ${m.page} page - ${m.url}`);
       return `Here's where to find that:\n${lines.join('\n')}`;
     }
   }
 
-  return "I couldn't pin down exactly what you're looking for — our legal pages are at /terms, /privacy, and /disclaimer, or you can reach out at support@testgenius.pk.";
+  return "I couldn't pin down exactly what you're looking for - our legal pages are at /terms, /privacy, and /disclaimer, or you can reach out at support@testgenius.pk.";
 }
 
 async function handleBlogSearch(norm: string): Promise<string> {
@@ -248,7 +248,7 @@ async function handleBlogSearch(norm: string): Promise<string> {
   if (articles.length === 0) {
     return `I don't see any articles matching "${term}" right now. Check /blog to browse everything we've published, or come back and ask again later.`;
   }
-  const lines = articles.map((a) => `• ${a.title} — ${a.url}`);
+  const lines = articles.map((a) => `• ${a.title} - ${a.url}`);
   return `Found ${articles.length} article${articles.length === 1 ? '' : 's'} matching "${term}":\n${lines.join('\n')}`;
 }
 
