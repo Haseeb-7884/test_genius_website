@@ -54,15 +54,15 @@ import ConnectSection from '../components/home/ConnectSection';
 export async function generateMetadata(): Promise<Metadata> {
   const { totalMCQs } = await getHomeData();
   // Live count, rounded down the same way the Hero shows it; falls back to wording without a number.
-  const lead = totalMCQs > 0 ? `Practice ${totalMCQs.toLocaleString('en-US')}+ free MCQs` : 'Free MCQ practice';
+  const lead = totalMCQs > 0 ? `Practice ${totalMCQs.toLocaleString('en-US')}+ verified MCQs` : 'Practice verified MCQs';
   return {
-  title: { absolute: 'TestGenius — Free NTS, CSS & University Admission MCQ Practice' },
+  title: { absolute: 'TestGenius — Free FPSC, PPSC, NTS, CSS & Admission MCQs' },
   // About 150 characters — Google truncates meta descriptions around
   // 155-160 characters (varies by pixel width), and the previous version
   // (159 chars) was right at the edge of getting cut off mid-sentence in
   // search results.
-  // 148 characters with a 6-digit count (stays under the ~155 limit as the number grows to 7 digits: 150).
-  description: `${lead} with explanations for NTS, CSS, PPSC and university admissions in Pakistan. Plus exam-prep articles and the latest jobs.`,
+  // 150 characters with a 6-digit count (152 once it reaches 7 digits), under the ~155 limit. Wording approved by the client (Dec 2026).
+  description: `${lead} with explanations for FPSC, PPSC, NTS, CSS and other university admissions across Pakistan. Plus exam guides and jobs.`,
   alternates: { canonical: '/' },
   openGraph: {
     title: "TestGenius — Pakistan's Free MCQ Practice Platform",
@@ -76,7 +76,7 @@ export async function generateMetadata(): Promise<Metadata> {
   },
   twitter: {
     title: "TestGenius — Pakistan's Free MCQ Practice Platform",
-    description: 'Practice verified MCQs with explanations for NTS, CSS, and university admissions — free forever.',
+    description: 'Practice verified MCQs with explanations for FPSC, PPSC, NTS, CSS and other university admissions across Pakistan, free.',
     images: ['/og-image.png'],
   },
   };

@@ -43,8 +43,8 @@ export default function Hero({ totalMCQs }: HeroProps) {
             </h1>
 
             <p className="text-lg text-gray-600 dark:text-gray-300 mb-6 leading-relaxed max-w-xl animate-fade-up" style={{ animationDelay: '200ms' }}>
-              Practice {totalMCQs.toLocaleString()}+ verified MCQs with explanations for NTS, CSS, and university admissions across
-              Pakistan. {PORTAL_LINKS_ENABLED ? 'Take a quiz, score above 60%, and download a verifiable certificate — all free.' : 'Pick a subject and start practicing instantly — no signup, completely free. Plus exam-prep articles and the latest job openings.'}
+              Practice {totalMCQs.toLocaleString()}+ verified MCQs with explanations for FPSC, PPSC, NTS, CSS and other university admissions
+              across Pakistan. {PORTAL_LINKS_ENABLED ? 'Take a quiz, score above 60%, and download a verifiable certificate — all free.' : 'Pick a subject and start practicing instantly — no signup, completely free. Plus exam-prep articles and the latest job openings.'}
             </p>
 
             <ul className="mb-8 space-y-2.5 animate-fade-up" style={{ animationDelay: '250ms' }}>
