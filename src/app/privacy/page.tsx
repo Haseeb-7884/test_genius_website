@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Karachi' });
-const UPDATED = 'December 20, 2026';
+const UPDATED = 'January 2, 2027';
 
 export const revalidate = 3600;
 
@@ -66,9 +66,9 @@ const sections: LegalSection[] = [
           cannot identify you.
         </p>
         <ul className={ul}>
-          <li><strong>Visitors in the EEA, UK and Switzerland:</strong> Google Analytics cookies are used only after you accept them. Until then, and if you reject them, Google Analytics receives only anonymous, cookie-free measurements (Google Consent Mode).</li>
+          <li><strong>Visitors in the EEA, UK and Switzerland:</strong> Google Analytics and advertising cookies are used only after you agree. Google&rsquo;s consent message asks you first; until then, and if you do not agree, Google receives only anonymous, cookie-free measurements and ads are not personalised (Google Consent Mode).</li>
           <li><strong>Visitors elsewhere, including Pakistan:</strong> Google Analytics may set cookies to collect anonymous usage statistics unless you reject them. You can change your choice at any time with &ldquo;Cookie Settings&rdquo; in the footer.</li>
-          <li><strong>Advertising cookies</strong> are used for personalised ads only if you accept cookies.</li>
+          <li><strong>Advertising cookies (visitors outside the EEA, UK and Switzerland):</strong> Google AdSense may use cookies to show ads based on your interests. If you choose &ldquo;Reject&rdquo;, ads are shown without personalisation. You can change this at any time with &ldquo;Cookie Settings&rdquo; in the footer.</li>
         </ul>
         <p className={p}>You can also control or delete cookies from your browser settings.</p>
         <p className={p}>

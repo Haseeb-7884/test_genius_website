@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, RotateCcw, Award, Loader2
 import PortalLink from '../layout/PortalLink';
 import { PORTAL_LINKS_ENABLED } from '../../lib/siteConfig';
 import QuestionCommentsSection from './QuestionCommentsSection';
+import AdSlot, { AD_SLOTS } from '../shared/AdSlot';
 import { CategoryWithChildren } from '../../types';
 
 // ── Guest (no-login) practice — dedicated full page ─────────────────────────
@@ -84,7 +85,7 @@ function SubjectsSidebar({
   return (
     // Laptops only. The box keeps a fixed, moderate height: the grid stretches the question column to
     // match it, so a very tall cap here would make the left column artificially tall too.
-    <aside className="hidden lg:flex lg:flex-col lg:gap-4 lg:sticky lg:top-20 lg:h-full lg:max-h-[34rem] relative z-10">
+    <aside className="hidden lg:flex lg:flex-col lg:gap-4 lg:sticky lg:top-20 lg:h-full lg:max-h-[52rem] relative z-10">
       {/* Session progress */}
       <div className="rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-[#7c3aed] p-4 text-white shadow-md shadow-purple-900/20 flex-shrink-0">
         <div className="flex items-center justify-between text-xs font-semibold text-white/80">
@@ -99,6 +100,10 @@ function SubjectsSidebar({
           <span className="text-white/70"> correct so far</span>
         </p>
       </div>
+
+      {/* Ad 3: a 300×250 box under the progress card, only on screens 1280 px and wider (the sidebar is
+          narrower than 300 px below that, and an ad must never be cropped). Phones have no sidebar. */}
+      <AdSlot slot={AD_SLOTS.practiceSidebar} minHeight={250} fixed={{ width: 300, height: 250 }} minViewport={1280} className="flex-shrink-0" />
 
       {/* Browse subjects */}
       <div className="flex-1 min-h-0 flex flex-col bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
@@ -463,6 +468,10 @@ export default function PracticeSession({
 
               </div>
 
+              {/* Ad 1: below the question card, with a wide gap (mt-10) so it can never be tapped by
+                  mistake instead of an option. Stays the same while the student moves through questions. */}
+              <AdSlot slot={AD_SLOTS.practiceBelowQuiz} minHeight={280} className="mt-10 mb-2" />
+
               {/* Comments directly below the question — same column, same
                   as the reference site — not beside it. lg:flex-1 is what
                   makes the even-spacing fix above actually work: once the
@@ -473,6 +482,9 @@ export default function PracticeSession({
               <div className="mt-4 lg:flex-1 lg:flex lg:flex-col bg-white dark:bg-[#1e293b] rounded-2xl border border-gray-100 dark:border-gray-800 p-4 lg:p-6 shadow-sm">
                 <QuestionCommentsSection questionId={current.id} />
               </div>
+
+              {/* Ad 2: after the discussion, where a student finishes and looks for the next subject. */}
+              <AdSlot slot={AD_SLOTS.practiceSubjectsList} minHeight={250} className="mt-8" />
             </div>
 
             <SubjectsSidebar categoryTree={categoryTree} subjectName={subjectName} index={index} total={questions.length} score={score} answered={answered} />

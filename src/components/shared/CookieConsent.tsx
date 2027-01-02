@@ -28,7 +28,7 @@ export default function CookieConsent() {
         <div className="flex items-start gap-3 flex-1">
           <Cookie className="w-6 h-6 text-[#7c3aed] flex-shrink-0 mt-0.5" />
           <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-            We use cookies for analytics and to show ads. Accept to allow analytics and personalised ads, or reject to keep them off.{' '}
+            We use cookies for analytics and personalised ads. Accept to keep them on, or reject to turn them off.{' '}
             <Link prefetch={false} href="/privacy" className="text-[#7c3aed] underline">Privacy Policy</Link>
           </p>
         </div>

@@ -103,25 +103,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Google Analytics 4 with Consent Mode v2, by region:
             - EEA, UK and Switzerland (where prior consent is required): everything starts DENIED until the visitor accepts.
-            - Everywhere else (including Pakistan): analytics is on by default; ad storage stays off until Accept.
-            A saved choice always wins: Reject turns analytics off, Accept turns everything on (see lib/consent.ts). */}
+            - Everywhere else (including Pakistan): analytics and personalised ads are on by default (prior consent is
+              not required there); Reject turns both off.
+            A saved choice always wins: Reject turns everything off, Accept turns everything on (see lib/consent.ts). */}
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+gtag('consent','default',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',wait_for_update:500});
 gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500,region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});
 try{var c=localStorage.getItem('tg_consent');if(c==='granted'){gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});}else if(c==='denied'){gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}catch(e){}
 gtag('js',new Date());gtag('config','${GA_ID}');`,
           }}
         />
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
-        {/* Ads stay non-personalised until the visitor accepts cookies. */}
+        {/* Ads become non-personalised only for a visitor who chose Reject. (EEA/UK/CH visitors are handled
+            by Google's own consent message, set up in AdSense > Privacy and messaging.) */}
         <script
           dangerouslySetInnerHTML={{
-            __html: "try{window.adsbygoogle=window.adsbygoogle||[];if(localStorage.getItem('tg_consent')!=='granted'){window.adsbygoogle.requestNonPersonalizedAds=1}}catch(e){}",
+            __html: "try{window.adsbygoogle=window.adsbygoogle||[];if(localStorage.getItem('tg_consent')==='denied'){window.adsbygoogle.requestNonPersonalizedAds=1}}catch(e){}",
           }}
         />
-        {/* Google AdSense — every page except /subject/<slug>/practice (see components/shared/AdSenseScript.tsx). */}
+        {/* Google AdSense on every page (practice pages: only our manual units, see components/shared/AdSlot.tsx). */}
         <AdSenseScript />
         <script
           type="application/ld+json"

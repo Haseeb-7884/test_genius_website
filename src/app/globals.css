@@ -223,3 +223,7 @@ a[href]:active { opacity: 0.85; }
 }
 ::-webkit-scrollbar-thumb:hover { background-color: var(--tg-scroll-thumb-hover); }
 ::-webkit-scrollbar-corner { background: transparent; }
+
+/* Manual AdSense units (components/shared/AdSlot.tsx): when Google has no ad to show, hide the whole
+   block, label and reserved space included, so no empty box is left on the page. */
+.tg-ad:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
